@@ -7,8 +7,21 @@ class DioClient {
   static final DioClient instance = DioClient._();
   late final Dio dio;
 
-  // Base URL (Change to LAN IP if on physical device, e.g. http://192.168.1.5:8000/api/)
-  static const String baseUrl = 'http://10.0.2.2:8000/api/';
+  // Automatically adapts baseUrl based on the running platform:
+  // - Android Emulator: http://10.0.2.2:8000/api/
+  // - Windows, Web, macOS, iOS Simulator: http://127.0.0.1:8000/api/
+  // - Override with: flutter run --dart-define=API_URL=http://your-server/api/
+  static String get baseUrl {
+    const configured = String.fromEnvironment('API_URL');
+    if (configured.isNotEmpty) return configured;
+    if (kIsWeb) return 'http://127.0.0.1:8000/api/';
+    switch (defaultTargetPlatform) {
+      case TargetPlatform.android:
+        return 'http://10.0.2.2:8000/api/';
+      default:
+        return 'http://127.0.0.1:8000/api/';
+    }
+  }
 
   Function()? onUnauthenticated;
 

@@ -6,6 +6,7 @@ class ExpenseModel {
   final int categoryId;
   final String categoryName;
   final String note;
+  final String transactionType;
 
   const ExpenseModel({
     this.id,
@@ -15,15 +16,18 @@ class ExpenseModel {
     required this.categoryId,
     required this.categoryName,
     this.note = '',
+    this.transactionType = 'expense',
   });
 
   Map<String, dynamic> toJson() => {
         if (id != null) 'id': id,
         'title': title,
         'amount': amount.toStringAsFixed(2),
-        'date': '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}',
+        'date':
+            '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}',
         'category': categoryId,
         'note': note,
+        'transaction_type': transactionType,
       };
 
   factory ExpenseModel.fromJson(Map<String, dynamic> json) {
@@ -62,6 +66,7 @@ class ExpenseModel {
       categoryId: catId,
       categoryName: catName,
       note: (json['note'] as String?) ?? '',
+      transactionType: (json['transaction_type'] as String?) ?? 'expense',
     );
   }
 
@@ -73,6 +78,7 @@ class ExpenseModel {
     int? categoryId,
     String? categoryName,
     String? note,
+    String? transactionType,
   }) {
     return ExpenseModel(
       id: id ?? this.id,
@@ -82,6 +88,7 @@ class ExpenseModel {
       categoryId: categoryId ?? this.categoryId,
       categoryName: categoryName ?? this.categoryName,
       note: note ?? this.note,
+      transactionType: transactionType ?? this.transactionType,
     );
   }
 }

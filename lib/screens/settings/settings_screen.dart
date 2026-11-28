@@ -121,7 +121,7 @@ class SettingsScreen extends StatelessWidget {
                     leading: const Icon(Icons.dns_rounded,
                         color: AppColors.indigo),
                     title: const Text('Django REST Framework API'),
-                    subtitle: const Text(DioClient.baseUrl),
+                    subtitle: Text(DioClient.baseUrl),
                     trailing: Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 2),

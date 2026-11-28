@@ -61,6 +61,70 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Executive Financial Snapshot (Matches Django & React Dashboard)
+            Row(
+              children: [
+                Expanded(
+                  child: GlassCard(
+                    borderRadius: 20,
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Balance', style: TextStyle(fontSize: 11, color: theme.colorScheme.onSurfaceVariant)),
+                        const SizedBox(height: 4),
+                        Text(
+                          formatINR(summary?.balance ?? 0.0),
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                            color: (summary?.balance ?? 0.0) >= 0 ? AppColors.emerald : AppColors.rose,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: GlassCard(
+                    borderRadius: 20,
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Income', style: TextStyle(fontSize: 11, color: theme.colorScheme.onSurfaceVariant)),
+                        const SizedBox(height: 4),
+                        Text(
+                          formatINR(summary?.incomeTotal ?? 0.0),
+                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.emerald),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: GlassCard(
+                    borderRadius: 20,
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Spent', style: TextStyle(fontSize: 11, color: theme.colorScheme.onSurfaceVariant)),
+                        const SizedBox(height: 4),
+                        Text(
+                          formatINR(summary?.expenseTotal ?? totalSpent),
+                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.rose),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+
             // Monthly Target Utilization Progress Card
             GlassCard(
               borderRadius: 24,

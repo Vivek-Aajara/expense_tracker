@@ -73,8 +73,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final user = authProvider.currentUser;
     final summary = expenseProvider.summary;
     final totalSpent = summary?.total ?? 0.0;
+    final totalIncome = summary?.incomeTotal ?? 0.0;
+    final netBalance = summary?.balance ?? (totalIncome - totalSpent);
     final totalCount = summary?.count ?? 0;
-    final avgSpend = totalCount > 0 ? totalSpent / totalCount : 0.0;
     final byCat = summary?.byCategory ?? [];
 
     final topCategory = byCat.isNotEmpty ? byCat.first.category : 'N/A';
@@ -90,6 +91,27 @@ class _DashboardScreenState extends State<DashboardScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (expenseProvider.isOffline ||
+                      expenseProvider.errorMessage != null)
+                    Container(
+                      width: double.infinity,
+                      margin: const EdgeInsets.only(bottom: 12),
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: AppColors.amber.withOpacity(0.15),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        expenseProvider.errorMessage ??
+                            'Offline mode: showing your last synced data.',
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  if (expenseProvider.isLoading)
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: 12),
+                      child: LinearProgressIndicator(),
+                    ),
                   // Top Bar: Date Badge, App Logo, Month Picker & Sun/Moon Toggle
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -145,7 +167,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                   const SizedBox(height: 20),
 
-                  // Monthly Expenditure Liquid Glass Hero Card
+                  // Financial Engine Liquid Glass Hero Card (Matches Django & React Dashboard)
                   GlassCard(
                     borderRadius: 32,
                     padding: const EdgeInsets.all(22),
@@ -160,18 +182,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 Container(
                                   padding: const EdgeInsets.all(6),
                                   decoration: BoxDecoration(
-                                    color: AppColors.emerald.withOpacity(0.2),
+                                    color: (netBalance >= 0 ? AppColors.emerald : AppColors.rose).withValues(alpha: 0.2),
                                     shape: BoxShape.circle,
                                   ),
-                                  child: const Icon(
-                                    Icons.account_balance_wallet_rounded,
+                                  child: Icon(
+                                    netBalance >= 0 ? Icons.account_balance_wallet_rounded : Icons.warning_amber_rounded,
                                     size: 16,
-                                    color: AppColors.emerald,
+                                    color: netBalance >= 0 ? AppColors.emerald : AppColors.rose,
                                   ),
                                 ),
                                 const SizedBox(width: 8),
                                 Text(
-                                  'Monthly Expenditure',
+                                  'Net Balance',
                                   style: TextStyle(
                                     color: theme.colorScheme.onSurfaceVariant,
                                     fontSize: 13,
@@ -187,10 +209,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 10, vertical: 4),
                                 decoration: BoxDecoration(
-                                  color: AppColors.amber.withOpacity(0.15),
+                                  color: AppColors.amber.withValues(alpha: 0.15),
                                   borderRadius: BorderRadius.circular(20),
                                   border: Border.all(
-                                    color: AppColors.amber.withOpacity(0.3),
+                                    color: AppColors.amber.withValues(alpha: 0.3),
                                   ),
                                 ),
                                 child: Row(
@@ -214,34 +236,109 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         ),
                         const SizedBox(height: 12),
 
-                        // Giant Formatted Amount with CountUp Animation
+                        // Giant Formatted Net Balance with CountUp Animation
                         TweenAnimationBuilder<double>(
-                          tween: Tween<double>(begin: 0.0, end: totalSpent),
+                          tween: Tween<double>(begin: 0.0, end: netBalance),
                           duration: const Duration(milliseconds: 900),
                           curve: Curves.easeOutCubic,
                           builder: (context, val, _) {
+                            final isPos = val >= 0;
                             return Text(
-                              formatINR(val),
+                              '${isPos ? '' : '-'}${formatINR(val.abs())}',
                               style: theme.textTheme.displaySmall?.copyWith(
                                 fontWeight: FontWeight.w900,
                                 letterSpacing: -1,
-                                color: theme.colorScheme.onSurface,
+                                color: isPos ? AppColors.emerald : AppColors.rose,
                               ),
                             );
                           },
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 14),
 
+                        // Income and Expense Dual Breakdown Row
                         Row(
                           children: [
-                            Icon(Icons.analytics_outlined,
-                                size: 14,
-                                color: theme.colorScheme.onSurfaceVariant),
-                            const SizedBox(width: 6),
-                            Text(
-                              'Average spend: ${formatINR(avgSpend)} / transaction',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
+                            // Income Box
+                            Expanded(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                decoration: BoxDecoration(
+                                  color: AppColors.emerald.withValues(alpha: 0.1),
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: Border.all(
+                                    color: AppColors.emerald.withValues(alpha: 0.25),
+                                  ),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        const Icon(Icons.arrow_upward_rounded, size: 14, color: AppColors.emerald),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          'Income',
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w600,
+                                            color: theme.colorScheme.onSurfaceVariant,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      formatINR(totalIncome),
+                                      style: const TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w800,
+                                        color: AppColors.emerald,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            // Spent Box
+                            Expanded(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                decoration: BoxDecoration(
+                                  color: AppColors.rose.withValues(alpha: 0.1),
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: Border.all(
+                                    color: AppColors.rose.withValues(alpha: 0.25),
+                                  ),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        const Icon(Icons.arrow_downward_rounded, size: 14, color: AppColors.rose),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          'Spent',
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w600,
+                                            color: theme.colorScheme.onSurfaceVariant,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      formatINR(totalSpent),
+                                      style: const TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w800,
+                                        color: AppColors.rose,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ],
@@ -262,7 +359,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   ),
                                 ),
                                 icon: const Icon(Icons.add_rounded, size: 18),
-                                label: const Text('+ Add Expense'),
+                                label: const Text('+ Add Transaction'),
                               ),
                             ),
                             const SizedBox(width: 10),
@@ -272,7 +369,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                      builder: (_) => const TransactionsScreen(),
+                                      builder: (_) =>
+                                          const TransactionsScreen(),
                                     ),
                                   );
                                 },
@@ -358,7 +456,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                     PieChart(
                                       PieChartData(
                                         pieTouchData: PieTouchData(
-                                          touchCallback: (FlTouchEvent event, res) {
+                                          touchCallback:
+                                              (FlTouchEvent event, res) {
                                             setState(() {
                                               if (!event
                                                       .isInterestedForInteractions ||
@@ -377,7 +476,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                         sectionsSpace: 3,
                                         centerSpaceRadius: 65,
                                         sections: [
-                                          for (var i = 0; i < byCat.length; i++) ...[
+                                          for (var i = 0;
+                                              i < byCat.length;
+                                              i++) ...[
                                             (() {
                                               final c = byCat[i];
                                               final isTouched =
@@ -419,8 +520,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                         ),
                                         Text(
                                           formatCompactINR(totalSpent),
-                                          style:
-                                              theme.textTheme.titleMedium?.copyWith(
+                                          style: theme.textTheme.titleMedium
+                                              ?.copyWith(
                                             fontWeight: FontWeight.w900,
                                           ),
                                         ),

@@ -6,45 +6,33 @@ import '../models/category_model.dart';
 class CategoryProvider extends ChangeNotifier {
   List<CategoryModel> _categories = [];
   bool _isLoading = false;
+  String? _errorMessage;
 
   List<CategoryModel> get categories => _categories;
   bool get isLoading => _isLoading;
-
-  CategoryProvider() {
-    fetchCategories();
-  }
-
-  static const List<CategoryModel> _defaultCategories = [
-    CategoryModel(id: 1, name: 'Groceries'),
-    CategoryModel(id: 2, name: 'Dining Out'),
-    CategoryModel(id: 3, name: 'Transport'),
-    CategoryModel(id: 4, name: 'Utilities'),
-    CategoryModel(id: 5, name: 'Entertainment'),
-    CategoryModel(id: 6, name: 'Health'),
-  ];
+  String? get errorMessage => _errorMessage;
 
   Future<void> fetchCategories() async {
     _isLoading = true;
+    _errorMessage = null;
     notifyListeners();
 
     try {
       final response = await DioClient.instance.dio.get('categories/');
       if (response.statusCode == 200 && response.data != null) {
+        final body = response.data;
+        final items = body is List ? body : (body['results'] as List? ?? []);
         final list = <CategoryModel>[];
-        for (final item in response.data as List) {
+        for (final item in items) {
           list.add(CategoryModel.fromJson(item as Map<String, dynamic>));
         }
-        _categories = list.isNotEmpty ? list : [..._defaultCategories];
+        _categories = list;
       }
     } on DioException catch (e) {
-      debugPrint('Categories API info: $e. Using local categories.');
-      if (_categories.isEmpty) {
-        _categories = [..._defaultCategories];
-      }
+      debugPrint('Categories API info: $e');
+      _errorMessage = 'Could not load categories.';
     } catch (e) {
-      if (_categories.isEmpty) {
-        _categories = [..._defaultCategories];
-      }
+      _errorMessage = 'Could not load categories.';
     }
 
     _isLoading = false;
@@ -62,21 +50,18 @@ class CategoryProvider extends ChangeNotifier {
       );
 
       if (response.statusCode == 201 && response.data != null) {
-        final newCat = CategoryModel.fromJson(response.data as Map<String, dynamic>);
+        final newCat =
+            CategoryModel.fromJson(response.data as Map<String, dynamic>);
         _categories.add(newCat);
         notifyListeners();
         return newCat;
       }
     } on DioException catch (e) {
-      debugPrint('Add category API info: $e. Adding locally.');
+      debugPrint('Add category API info: $e');
+      _errorMessage = 'Could not add this category.';
+      notifyListeners();
     } catch (_) {}
-
-    // Fallback add
-    final nextId = _categories.fold<int>(0, (max, c) => c.id > max ? c.id : max) + 1;
-    final newCat = CategoryModel(id: nextId, name: cleanName);
-    _categories.add(newCat);
-    notifyListeners();
-    return newCat;
+    return null;
   }
 
   Future<void> deleteCategory(int id) async {

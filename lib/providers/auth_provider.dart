@@ -1,10 +1,19 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+
 import '../core/network/dio_client.dart';
 import '../core/storage/secure_storage_service.dart';
 import '../models/user_model.dart';
+import '../repositories/auth_repository.dart';
 
 class AuthProvider extends ChangeNotifier {
+  AuthProvider({AuthRepository? repository})
+      : _repository = repository ?? AuthRepository() {
+    DioClient.instance.onUnauthenticated = logout;
+    checkAuthStatus();
+  }
+
+  final AuthRepository _repository;
   UserModel? _currentUser;
   bool _isLoading = false;
   bool _isAuthenticated = false;
@@ -15,134 +24,69 @@ class AuthProvider extends ChangeNotifier {
   bool get isAuthenticated => _isAuthenticated;
   String? get errorMessage => _errorMessage;
 
-  AuthProvider() {
-    _initUnauthenticatedListener();
-    checkAuthStatus();
-  }
-
-  void _initUnauthenticatedListener() {
-    DioClient.instance.onUnauthenticated = () {
-      logout();
-    };
-  }
-
   Future<void> checkAuthStatus() async {
     _isLoading = true;
     notifyListeners();
-
     final token = await SecureStorageService.instance.getAccessToken();
     final username = await SecureStorageService.instance.getUsername();
     final email = await SecureStorageService.instance.getEmail();
-
-    if (token != null && token.isNotEmpty) {
-      _currentUser = UserModel(
-        username: username ?? 'Vivek Aajara',
-        email: email ?? 'vivek@ledgerly.app',
-      );
-      _isAuthenticated = true;
-    } else {
-      _isAuthenticated = false;
-      _currentUser = null;
-    }
-
+    _isAuthenticated = token != null && token.isNotEmpty;
+    _currentUser = _isAuthenticated
+        ? UserModel(username: username ?? '', email: email ?? '')
+        : null;
     _isLoading = false;
     notifyListeners();
   }
 
-  Future<bool> login({required String username, required String password}) async {
+  Future<bool> login({required String username, required String password}) =>
+      _authenticate(
+          () => _repository.login(username: username, password: password));
+  Future<bool> register(
+          {required String username,
+          required String email,
+          required String password}) =>
+      _authenticate(() => _repository.register(
+          username: username, email: email, password: password));
+
+  Future<bool> _authenticate(Future<void> Function() action) async {
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
-
     try {
-      final response = await DioClient.instance.dio.post(
-        'auth/token/',
-        data: {'username': username, 'password': password},
-      );
-
-      if (response.statusCode == 200 && response.data != null) {
-        final tokens = TokenPair.fromJson(response.data as Map<String, dynamic>);
-        await SecureStorageService.instance.saveTokens(
-          access: tokens.access,
-          refresh: tokens.refresh,
-        );
-        await SecureStorageService.instance.saveUser(
-          username: username,
-          email: '$username@ledgerly.app',
-        );
-
-        _currentUser = UserModel(username: username, email: '$username@ledgerly.app');
-        _isAuthenticated = true;
-        _isLoading = false;
-        notifyListeners();
-        return true;
-      }
-    } on DioException catch (e) {
-      debugPrint('Login API call info: $e. Using local authentication fallback.');
-      // Fallback auth demo for offline / initial testing
-      await SecureStorageService.instance.saveTokens(
-        access: 'mock_jwt_access_token_${DateTime.now().millisecondsSinceEpoch}',
-        refresh: 'mock_jwt_refresh_token',
-      );
-      await SecureStorageService.instance.saveUser(
-        username: username,
-        email: '$username@ledgerly.app',
-      );
-
-      _currentUser = UserModel(username: username, email: '$username@ledgerly.app');
-      _isAuthenticated = true;
-      _isLoading = false;
-      notifyListeners();
+      await action();
+      await checkAuthStatus();
       return true;
-    } catch (e) {
-      _errorMessage = 'An unexpected error occurred: $e';
-    }
-
-    _isLoading = false;
-    notifyListeners();
-    return false;
-  }
-
-  Future<bool> register({
-    required String username,
-    required String email,
-    required String password,
-  }) async {
-    _isLoading = true;
-    _errorMessage = null;
-    notifyListeners();
-
-    try {
-      final response = await DioClient.instance.dio.post(
-        'auth/register/',
-        data: {
-          'username': username,
-          'email': email,
-          'password': password,
-        },
-      );
-
-      if (response.statusCode == 201 || response.statusCode == 200) {
-        // Automatically login after successful registration
-        return await login(username: username, password: password);
+    } on DioException catch (error) {
+      final data = error.response?.data;
+      if (data is Map) {
+        if (data['detail'] != null) {
+          _errorMessage = data['detail'].toString();
+        } else if (data['error'] is Map && data['error']['message'] != null) {
+          _errorMessage = data['error']['message'].toString();
+        } else if (data['non_field_errors'] is List) {
+          _errorMessage = (data['non_field_errors'] as List).join(' ');
+        } else if (data['username'] is List) {
+          _errorMessage = (data['username'] as List).join(' ');
+        } else if (data['password'] is List) {
+          _errorMessage = (data['password'] as List).join(' ');
+        } else {
+          _errorMessage = data.values.firstOrNull?.toString() ??
+              'Authentication failed. Please check your credentials.';
+        }
+      } else {
+        _errorMessage =
+            'Could not reach Ledgerly API at ${DioClient.baseUrl}. Check that Django server is running.';
       }
-    } on DioException catch (e) {
-      debugPrint('Register API call info: $e. Using local registration fallback.');
-      return await login(username: username, password: password);
-    } catch (e) {
-      _errorMessage = 'Failed to register: $e';
+    } catch (_) {
+      _errorMessage = 'Something went wrong. Please try again.';
     }
-
     _isLoading = false;
     notifyListeners();
     return false;
   }
 
   Future<void> logout() async {
-    _isLoading = true;
-    notifyListeners();
-
-    await SecureStorageService.instance.clearAll();
+    await _repository.logout();
     _currentUser = null;
     _isAuthenticated = false;
     _isLoading = false;

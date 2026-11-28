@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AppColors {
-  // Deep Obsidian Dark Palette (From Ledgerly v2.4 Pro UI Reference)
-  static const darkBg = Color(0xFF090D16);
-  static const darkSurface = Color(0xFF0F172A);
-  static const darkCard = Color(0xFF101827);
+  // Deep Obsidian Dark Palette (Matching Django Ledgerly dashboard.css)
+  static const darkBg = Color(0xFF0B0F17);
+  static const darkSurface = Color(0xFF111827);
+  static const darkCard = Color(0xFF111827);
   static const darkCardBorder = Color(0xFF1E293B);
 
   // Crisp Frosted Light Palette
@@ -14,17 +14,18 @@ class AppColors {
   static const lightCard = Colors.white;
   static const lightCardBorder = Color(0xFFE2E8F0);
 
-  // Neo-Fintech Emerald Accents
+  // Neo-Fintech Emerald Accents (Brand Primary)
   static const emerald = Color(0xFF10B981);
   static const emeraldDark = Color(0xFF059669);
   static const emeraldGlow = Color(0xFF34D399);
 
-  // Category & Status Accents
+  // Category & Status Accents (Matching Django & React dashboard tokens)
   static const cyan = Color(0xFF06B6D4);
   static const rose = Color(0xFFF43F5E);
   static const amber = Color(0xFFF59E0B);
   static const indigo = Color(0xFF6366F1);
   static const purple = Color(0xFFA855F7);
+  static const violet = Color(0xFF8B5CF6);
 
   static const slateText = Color(0xFF0F172A);
   static const mutedText = Color(0xFF94A3B8);

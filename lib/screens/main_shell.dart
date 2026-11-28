@@ -28,6 +28,15 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int _selectedIndex = 0;
 
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<ExpenseProvider>().fetchData();
+      context.read<CategoryProvider>().fetchCategories();
+    });
+  }
+
   final List<Widget> _pages = const [
     DashboardScreen(),
     TransactionsScreen(),
@@ -43,7 +52,8 @@ class _MainShellState extends State<MainShell> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Sign Out of Ledgerly?'),
-        content: const Text('Are you sure you want to end your current session?'),
+        content:
+            const Text('Are you sure you want to end your current session?'),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         actions: [
           TextButton(
@@ -163,10 +173,13 @@ class _MainShellState extends State<MainShell> {
               margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF101827) : const Color(0xFFF1F5F9),
+                color:
+                    isDark ? const Color(0xFF101827) : const Color(0xFFF1F5F9),
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(
-                  color: isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0),
+                  color: isDark
+                      ? const Color(0xFF1E293B)
+                      : const Color(0xFFE2E8F0),
                 ),
               ),
               child: Column(
@@ -238,10 +251,13 @@ class _MainShellState extends State<MainShell> {
               margin: const EdgeInsets.fromLTRB(14, 0, 14, 16),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF101827) : const Color(0xFFF1F5F9),
+                color:
+                    isDark ? const Color(0xFF101827) : const Color(0xFFF1F5F9),
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(
-                  color: isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0),
+                  color: isDark
+                      ? const Color(0xFF1E293B)
+                      : const Color(0xFFE2E8F0),
                 ),
               ),
               child: Row(
@@ -389,7 +405,8 @@ class _NavItem extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 4),
       child: Material(
-        color: selected ? AppColors.emerald.withOpacity(0.15) : Colors.transparent,
+        color:
+            selected ? AppColors.emerald.withOpacity(0.15) : Colors.transparent,
         borderRadius: BorderRadius.circular(14),
         child: InkWell(
           onTap: onTap,
@@ -420,8 +437,8 @@ class _NavItem extends StatelessWidget {
                 ),
                 if (badge != null)
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 8, vertical: 2),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(
                       color: AppColors.emerald.withOpacity(0.2),
                       borderRadius: BorderRadius.circular(10),

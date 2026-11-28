@@ -396,11 +396,13 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                     crossAxisAlignment: CrossAxisAlignment.end,
                                     children: [
                                       Text(
-                                        formatINR(e.amount),
+                                        '${e.transactionType == 'income' ? '+' : '-'}${formatINR(e.amount)}',
                                         style: TextStyle(
                                           fontWeight: FontWeight.w900,
                                           fontSize: 15,
-                                          color: theme.colorScheme.onSurface,
+                                          color: e.transactionType == 'income'
+                                              ? AppColors.emerald
+                                              : AppColors.rose,
                                         ),
                                       ),
                                       if (e.note.isNotEmpty) ...[
