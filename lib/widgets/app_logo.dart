@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 
 class LedgerlyLogo extends StatelessWidget {
@@ -7,65 +6,66 @@ class LedgerlyLogo extends StatelessWidget {
 
   const LedgerlyLogo({
     super.key,
-    this.size = 56.0,
-    this.showText = false,
+    this.size = 40.0,
+    this.showText = true,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
 
     final logoIcon = Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: LinearGradient(
+        borderRadius: BorderRadius.circular(12),
+        gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: isDark
-              ? [
-                  const Color(0xFF10B981),
-                  const Color(0xFF06B6D4),
-                  const Color(0xFF6366F1),
-                ]
-              : [
-                  const Color(0xFF059669),
-                  const Color(0xFF0284C7),
-                  const Color(0xFF4F46E5),
-                ],
+          colors: [
+            Color(0xFF818CF8),
+            Color(0xFFEC4899),
+          ],
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF10B981).withOpacity(0.4),
-            blurRadius: 20,
-            spreadRadius: 2,
-            offset: const Offset(0, 6),
+            color: const Color(0xFF818CF8).withOpacity(0.35),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(size / 2),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-          child: Container(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: Colors.white.withOpacity(0.4),
-                width: 1.5,
-              ),
-              color: Colors.white.withOpacity(0.12),
-            ),
-            child: Center(
-              child: Icon(
-                Icons.account_balance_wallet_rounded,
-                size: size * 0.52,
-                color: Colors.white,
+      child: Padding(
+        padding: const EdgeInsets.all(8),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Container(
+              width: size * 0.12,
+              height: size * 0.35,
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.95),
+                borderRadius: BorderRadius.circular(3),
               ),
             ),
-          ),
+            Container(
+              width: size * 0.12,
+              height: size * 0.55,
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.95),
+                borderRadius: BorderRadius.circular(3),
+              ),
+            ),
+            Container(
+              width: size * 0.12,
+              height: size * 0.75,
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.95),
+                borderRadius: BorderRadius.circular(3),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -84,18 +84,17 @@ class LedgerlyLogo extends StatelessWidget {
             Text(
               'Ledgerly',
               style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w800,
                 letterSpacing: -0.5,
-                fontSize: size * 0.42,
+                fontSize: 18,
               ),
             ),
             Text(
-              'LIQUID FINANCIAL ENGINE',
+              'Expense & Budget Dashboard',
               style: TextStyle(
-                fontSize: size * 0.18,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 1.2,
-                color: const Color(0xFF10B981),
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
           ],

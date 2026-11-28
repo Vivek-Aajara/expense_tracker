@@ -15,7 +15,7 @@ class GlassCard extends StatelessWidget {
     required this.child,
     this.padding,
     this.margin,
-    this.borderRadius = 28.0,
+    this.borderRadius = 22.0,
     this.color,
     this.border,
     this.onTap,
@@ -26,28 +26,30 @@ class GlassCard extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    // Authentic iOS Liquid Glass Tint
+    // Matching CSS tokens: --glass / --glass-strong / --glass-border
     final glassColor = color ??
         (isDark
-            ? const Color(0xFF111827).withOpacity(0.68)
-            : Colors.white.withOpacity(0.78));
+            ? const Color(0xFF161B34).withOpacity(0.54)
+            : Colors.white.withOpacity(0.56));
+
+    final glassBorder = border ??
+        Border.all(
+          color: isDark
+              ? Colors.white.withOpacity(0.12)
+              : Colors.white.withOpacity(0.78),
+          width: 1.0,
+        );
 
     Widget cardBody = Container(
       padding: padding ?? const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: glassColor,
         borderRadius: BorderRadius.circular(borderRadius),
-        border: border ??
-            Border.all(
-              color: isDark
-                  ? Colors.white.withOpacity(0.12)
-                  : const Color(0xFF0F172A).withOpacity(0.1),
-              width: 1.2,
-            ),
+        border: glassBorder,
         boxShadow: [
           BoxShadow(
-            color: (isDark ? Colors.black : const Color(0xFF0F172A))
-                .withOpacity(isDark ? 0.35 : 0.06),
+            color: (isDark ? Colors.black : const Color(0xFF4F46E5))
+                .withOpacity(isDark ? 0.35 : 0.08),
             blurRadius: 28,
             spreadRadius: -2,
             offset: const Offset(0, 10),
@@ -56,17 +58,17 @@ class GlassCard extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          // Inner Liquid Reflection Highlight on Top Edge
+          // Inner Specular Reflection Line Highlight (--glass-hi)
           Positioned(
             top: 0,
             left: 0,
             right: 0,
-            height: 1,
+            height: 1.5,
             child: Container(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    Colors.white.withOpacity(isDark ? 0.25 : 0.6),
+                    Colors.white.withOpacity(isDark ? 0.25 : 0.85),
                     Colors.white.withOpacity(0.0),
                   ],
                 ),
@@ -95,7 +97,7 @@ class GlassCard extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(borderRadius),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+          filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
           child: cardBody,
         ),
       ),
