@@ -60,9 +60,8 @@ class _SunMoonToggleState extends State<SunMoonToggle>
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: isDark
-                    ? const Color(0xFF1E293B)
-                    : const Color(0xFFFEF3C7),
+                color:
+                    isDark ? const Color(0xFF1E293B) : const Color(0xFFFEF3C7),
                 boxShadow: [
                   BoxShadow(
                     color: (isDark

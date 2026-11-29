@@ -156,17 +156,16 @@ class _CategoryModalState extends State<CategoryModal> {
               spacing: 8,
               runSpacing: 8,
               children: _presets.map((preset) {
-                final cleanName = preset.replaceFirst(RegExp(r'^[^\s]+\s*'), '');
-                final exists = categoryProvider.categories
-                    .any((c) => c.name.toLowerCase() == cleanName.toLowerCase());
+                final cleanName =
+                    preset.replaceFirst(RegExp(r'^[^\s]+\s*'), '');
+                final exists = categoryProvider.categories.any(
+                    (c) => c.name.toLowerCase() == cleanName.toLowerCase());
 
                 return FilterChip(
                   label: Text(preset),
                   selected: exists,
                   selectedColor: AppColors.emerald.withOpacity(0.2),
-                  onSelected: exists
-                      ? null
-                      : (_) => _addCategory(cleanName),
+                  onSelected: exists ? null : (_) => _addCategory(cleanName),
                 );
               }).toList(),
             ),
@@ -189,7 +188,8 @@ class _CategoryModalState extends State<CategoryModal> {
                 itemBuilder: (ctx, idx) {
                   final cat = categoryProvider.categories[idx];
                   final count = expenseProvider.expenses
-                      .where((e) => e.categoryId == cat.id || e.categoryName == cat.name)
+                      .where((e) =>
+                          e.categoryId == cat.id || e.categoryName == cat.name)
                       .length;
 
                   return Container(
@@ -197,7 +197,9 @@ class _CategoryModalState extends State<CategoryModal> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     decoration: BoxDecoration(
-                      color: isDark ? Colors.white.withOpacity(0.04) : Colors.black.withOpacity(0.04),
+                      color: isDark
+                          ? Colors.white.withOpacity(0.04)
+                          : Colors.black.withOpacity(0.04),
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Row(
@@ -210,7 +212,8 @@ class _CategoryModalState extends State<CategoryModal> {
                             const SizedBox(width: 10),
                             Text(
                               cat.name,
-                              style: const TextStyle(fontWeight: FontWeight.bold),
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.bold),
                             ),
                           ],
                         ),
@@ -236,7 +239,8 @@ class _CategoryModalState extends State<CategoryModal> {
                             IconButton(
                               icon: const Icon(Icons.delete_outline_rounded,
                                   size: 18, color: AppColors.rose),
-                              onPressed: () => categoryProvider.deleteCategory(cat.id),
+                              onPressed: () =>
+                                  categoryProvider.deleteCategory(cat.id),
                             ),
                           ],
                         ),

@@ -71,14 +71,19 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Balance', style: TextStyle(fontSize: 11, color: theme.colorScheme.onSurfaceVariant)),
+                        Text('Balance',
+                            style: TextStyle(
+                                fontSize: 11,
+                                color: theme.colorScheme.onSurfaceVariant)),
                         const SizedBox(height: 4),
                         Text(
                           formatINR(summary?.balance ?? 0.0),
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
-                            color: (summary?.balance ?? 0.0) >= 0 ? AppColors.emerald : AppColors.rose,
+                            color: (summary?.balance ?? 0.0) >= 0
+                                ? AppColors.emerald
+                                : AppColors.rose,
                           ),
                         ),
                       ],
@@ -93,11 +98,17 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Income', style: TextStyle(fontSize: 11, color: theme.colorScheme.onSurfaceVariant)),
+                        Text('Income',
+                            style: TextStyle(
+                                fontSize: 11,
+                                color: theme.colorScheme.onSurfaceVariant)),
                         const SizedBox(height: 4),
                         Text(
                           formatINR(summary?.incomeTotal ?? 0.0),
-                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.emerald),
+                          style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.emerald),
                         ),
                       ],
                     ),
@@ -111,11 +122,17 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Spent', style: TextStyle(fontSize: 11, color: theme.colorScheme.onSurfaceVariant)),
+                        Text('Spent',
+                            style: TextStyle(
+                                fontSize: 11,
+                                color: theme.colorScheme.onSurfaceVariant)),
                         const SizedBox(height: 4),
                         Text(
                           formatINR(summary?.expenseTotal ?? totalSpent),
-                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.rose),
+                          style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.rose),
                         ),
                       ],
                     ),
@@ -136,9 +153,13 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        isOver ? '⚠️ Budget Alert: Exceeded!' : 'Monthly Budget Utilization',
+                        isOver
+                            ? '⚠️ Budget Alert: Exceeded!'
+                            : 'Monthly Budget Utilization',
                         style: TextStyle(
-                          color: isOver ? AppColors.rose : theme.colorScheme.onSurface,
+                          color: isOver
+                              ? AppColors.rose
+                              : theme.colorScheme.onSurface,
                           fontWeight: FontWeight.bold,
                           fontSize: 14,
                         ),
@@ -190,7 +211,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   ? const Padding(
                       padding: EdgeInsets.symmetric(vertical: 36),
                       child: Center(
-                        child: Text('No expense data available for this month.'),
+                        child:
+                            Text('No expense data available for this month.'),
                       ),
                     )
                   : Column(
@@ -205,14 +227,15 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                   pieTouchData: PieTouchData(
                                     touchCallback: (FlTouchEvent event, res) {
                                       setState(() {
-                                        if (!event.isInterestedForInteractions ||
+                                        if (!event
+                                                .isInterestedForInteractions ||
                                             res == null ||
                                             res.touchedSection == null) {
                                           _touchedPieIndex = -1;
                                           return;
                                         }
-                                        _touchedPieIndex = res
-                                            .touchedSection!.touchedSectionIndex;
+                                        _touchedPieIndex = res.touchedSection!
+                                            .touchedSectionIndex;
                                       });
                                     },
                                   ),
@@ -224,9 +247,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                       (() {
                                         final c = byCat[i];
                                         final isTouched = i == _touchedPieIndex;
-                                        final color = _getCategoryColor(c.category);
+                                        final color =
+                                            _getCategoryColor(c.category);
                                         final pct = totalSpent > 0
-                                            ? (c.total / totalSpent * 100).round()
+                                            ? (c.total / totalSpent * 100)
+                                                .round()
                                             : 0;
 
                                         return PieChartSectionData(
@@ -258,7 +283,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                   ),
                                   Text(
                                     formatCompactINR(totalSpent),
-                                    style: theme.textTheme.titleMedium?.copyWith(
+                                    style:
+                                        theme.textTheme.titleMedium?.copyWith(
                                       fontWeight: FontWeight.w900,
                                     ),
                                   ),
@@ -395,7 +421,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                           value: pct,
                           minHeight: 6,
                           color: color,
-                          backgroundColor: isDark ? Colors.white12 : Colors.black12,
+                          backgroundColor:
+                              isDark ? Colors.white12 : Colors.black12,
                         ),
                       ),
                     ],

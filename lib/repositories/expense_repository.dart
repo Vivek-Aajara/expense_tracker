@@ -25,7 +25,12 @@ class ExpenseRepository {
     try {
       final responses = await Future.wait([
         _client.get('transactions/summary/', queryParameters: {'month': month}),
-        _client.get('transactions/', queryParameters: filters)
+        _client.get('transactions/', queryParameters: {
+          ...?filters,
+          // Keep the list in step with the month used for the dashboard
+          // summary. The API accepts this explicit month filter.
+          'month': month,
+        })
       ]);
       final summary = ExpenseSummaryModel.fromJson(
           responses[0].data as Map<String, dynamic>);

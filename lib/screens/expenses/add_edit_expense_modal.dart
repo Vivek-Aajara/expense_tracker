@@ -16,7 +16,8 @@ class AddEditExpenseModal extends StatefulWidget {
 
   const AddEditExpenseModal({super.key, this.existing});
 
-  static Future<void> show(BuildContext context, {ExpenseModel? existing}) async {
+  static Future<void> show(BuildContext context,
+      {ExpenseModel? existing}) async {
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -173,7 +174,9 @@ class _AddEditExpenseModalState extends State<AddEditExpenseModal> {
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
-                          _isEditing ? Icons.edit_note_rounded : Icons.add_card_rounded,
+                          _isEditing
+                              ? Icons.edit_note_rounded
+                              : Icons.add_card_rounded,
                           color: accentColor,
                           size: 20,
                         ),
@@ -201,25 +204,34 @@ class _AddEditExpenseModalState extends State<AddEditExpenseModal> {
               Container(
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
-                  color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.04),
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.05)
+                      : Colors.black.withValues(alpha: 0.04),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.08),
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.08)
+                        : Colors.black.withValues(alpha: 0.08),
                   ),
                 ),
                 child: Row(
                   children: [
                     Expanded(
                       child: GestureDetector(
-                        onTap: () => setState(() => _transactionType = 'expense'),
+                        onTap: () =>
+                            setState(() => _transactionType = 'expense'),
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 200),
                           padding: const EdgeInsets.symmetric(vertical: 10),
                           decoration: BoxDecoration(
-                            color: isExpense ? AppColors.rose.withValues(alpha: 0.18) : Colors.transparent,
+                            color: isExpense
+                                ? AppColors.rose.withValues(alpha: 0.18)
+                                : Colors.transparent,
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: isExpense ? AppColors.rose.withValues(alpha: 0.5) : Colors.transparent,
+                              color: isExpense
+                                  ? AppColors.rose.withValues(alpha: 0.5)
+                                  : Colors.transparent,
                             ),
                           ),
                           child: Row(
@@ -228,14 +240,18 @@ class _AddEditExpenseModalState extends State<AddEditExpenseModal> {
                               Icon(
                                 Icons.arrow_downward_rounded,
                                 size: 16,
-                                color: isExpense ? AppColors.rose : AppColors.mutedText,
+                                color: isExpense
+                                    ? AppColors.rose
+                                    : AppColors.mutedText,
                               ),
                               const SizedBox(width: 6),
                               Text(
                                 'Expense',
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
-                                  color: isExpense ? AppColors.rose : AppColors.mutedText,
+                                  color: isExpense
+                                      ? AppColors.rose
+                                      : AppColors.mutedText,
                                 ),
                               ),
                             ],
@@ -246,15 +262,20 @@ class _AddEditExpenseModalState extends State<AddEditExpenseModal> {
                     const SizedBox(width: 6),
                     Expanded(
                       child: GestureDetector(
-                        onTap: () => setState(() => _transactionType = 'income'),
+                        onTap: () =>
+                            setState(() => _transactionType = 'income'),
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 200),
                           padding: const EdgeInsets.symmetric(vertical: 10),
                           decoration: BoxDecoration(
-                            color: !isExpense ? AppColors.emerald.withValues(alpha: 0.18) : Colors.transparent,
+                            color: !isExpense
+                                ? AppColors.emerald.withValues(alpha: 0.18)
+                                : Colors.transparent,
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: !isExpense ? AppColors.emerald.withValues(alpha: 0.5) : Colors.transparent,
+                              color: !isExpense
+                                  ? AppColors.emerald.withValues(alpha: 0.5)
+                                  : Colors.transparent,
                             ),
                           ),
                           child: Row(
@@ -263,14 +284,18 @@ class _AddEditExpenseModalState extends State<AddEditExpenseModal> {
                               Icon(
                                 Icons.arrow_upward_rounded,
                                 size: 16,
-                                color: !isExpense ? AppColors.emerald : AppColors.mutedText,
+                                color: !isExpense
+                                    ? AppColors.emerald
+                                    : AppColors.mutedText,
                               ),
                               const SizedBox(width: 6),
                               Text(
                                 'Income',
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
-                                  color: !isExpense ? AppColors.emerald : AppColors.mutedText,
+                                  color: !isExpense
+                                      ? AppColors.emerald
+                                      : AppColors.mutedText,
                                 ),
                               ),
                             ],
@@ -286,7 +311,8 @@ class _AddEditExpenseModalState extends State<AddEditExpenseModal> {
               // Amount Field (INR)
               TextFormField(
                 controller: _amountCtrl,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
                 inputFormatters: [
                   FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
                 ],
@@ -295,11 +321,15 @@ class _AddEditExpenseModalState extends State<AddEditExpenseModal> {
                   color: accentColor,
                 ),
                 decoration: InputDecoration(
-                  labelText: isExpense ? 'Expense Amount (â‚¹)' : 'Income Amount (â‚¹)',
+                  labelText: isExpense
+                      ? 'Expense Amount (â‚¹)'
+                      : 'Income Amount (â‚¹)',
                   prefixText: 'â‚¹ ',
                   hintText: '0.00',
                   prefixIcon: Icon(
-                    isExpense ? Icons.remove_circle_outline_rounded : Icons.add_circle_outline_rounded,
+                    isExpense
+                        ? Icons.remove_circle_outline_rounded
+                        : Icons.add_circle_outline_rounded,
                     color: accentColor,
                   ),
                 ),
@@ -316,12 +346,16 @@ class _AddEditExpenseModalState extends State<AddEditExpenseModal> {
                 controller: _titleCtrl,
                 textCapitalization: TextCapitalization.sentences,
                 decoration: InputDecoration(
-                  labelText: isExpense ? 'Title / Description' : 'Income Source',
-                  hintText: isExpense ? 'e.g. Grocery Restock, Fuel, Electric Bill' : 'e.g. Salary, Client Invoice, Dividend',
+                  labelText:
+                      isExpense ? 'Title / Description' : 'Income Source',
+                  hintText: isExpense
+                      ? 'e.g. Grocery Restock, Fuel, Electric Bill'
+                      : 'e.g. Salary, Client Invoice, Dividend',
                   prefixIcon: const Icon(Icons.description_outlined),
                 ),
-                validator: (val) =>
-                    (val == null || val.trim().isEmpty) ? 'Enter a title' : null,
+                validator: (val) => (val == null || val.trim().isEmpty)
+                    ? 'Enter a title'
+                    : null,
               ),
               const SizedBox(height: 16),
 
@@ -342,7 +376,8 @@ class _AddEditExpenseModalState extends State<AddEditExpenseModal> {
                         );
                       }).toList(),
                       onChanged: (val) {
-                        if (val != null) setState(() => _selectedCategoryId = val);
+                        if (val != null)
+                          setState(() => _selectedCategoryId = val);
                       },
                     ),
                   ),
@@ -364,10 +399,14 @@ class _AddEditExpenseModalState extends State<AddEditExpenseModal> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                   decoration: BoxDecoration(
-                    color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.04),
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.05)
+                        : Colors.black.withValues(alpha: 0.04),
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                      color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.08),
+                      color: isDark
+                          ? Colors.white.withValues(alpha: 0.08)
+                          : Colors.black.withValues(alpha: 0.08),
                     ),
                   ),
                   child: Row(
@@ -379,12 +418,14 @@ class _AddEditExpenseModalState extends State<AddEditExpenseModal> {
                               size: 18, color: AppColors.cyan),
                           const SizedBox(width: 12),
                           Text(
-                            DateFormat('EEE, d MMMM yyyy').format(_selectedDate),
+                            DateFormat('EEE, d MMMM yyyy')
+                                .format(_selectedDate),
                             style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
                         ],
                       ),
-                      const Icon(Icons.arrow_drop_down_rounded, color: Colors.grey),
+                      const Icon(Icons.arrow_drop_down_rounded,
+                          color: Colors.grey),
                     ],
                   ),
                 ),

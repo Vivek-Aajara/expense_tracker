@@ -86,10 +86,11 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   const Divider(height: 1, indent: 16, endIndent: 16),
                   ListTile(
-                    leading: const Icon(Icons.share_rounded,
-                        color: AppColors.cyan),
+                    leading:
+                        const Icon(Icons.share_rounded, color: AppColors.cyan),
                     title: const Text('Export CSV Report'),
-                    subtitle: const Text('Generate CSV backup of transaction log'),
+                    subtitle:
+                        const Text('Generate CSV backup of transaction log'),
                     trailing: const Icon(Icons.download_rounded),
                     onTap: () {
                       CsvExporter.exportAndShareExpenses(
@@ -118,8 +119,8 @@ class SettingsScreen extends StatelessWidget {
               child: Column(
                 children: [
                   ListTile(
-                    leading: const Icon(Icons.dns_rounded,
-                        color: AppColors.indigo),
+                    leading:
+                        const Icon(Icons.dns_rounded, color: AppColors.indigo),
                     title: const Text('Django REST Framework API'),
                     subtitle: Text(DioClient.baseUrl),
                     trailing: Container(
@@ -168,7 +169,7 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    'Ledgerly v2.4 Pro',
+                    'Paisio v2.4',
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),

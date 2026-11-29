@@ -131,8 +131,11 @@ class ExpenseSummaryModel {
       }
     }
 
-    final expTotal = double.tryParse((json['expense_total'] ?? json['total'] ?? '0').toString()) ?? 0.0;
-    final incTotal = double.tryParse((json['income_total'] ?? '0').toString()) ?? 0.0;
+    final expTotal = double.tryParse(
+            (json['expense_total'] ?? json['total'] ?? '0').toString()) ??
+        0.0;
+    final incTotal =
+        double.tryParse((json['income_total'] ?? '0').toString()) ?? 0.0;
     final bal = json['balance'] != null
         ? (double.tryParse(json['balance'].toString()) ?? (incTotal - expTotal))
         : (incTotal - expTotal);

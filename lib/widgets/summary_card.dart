@@ -180,8 +180,8 @@ class SummaryCard extends StatelessWidget {
                   onTap: onBudgetTap,
                   borderRadius: BorderRadius.circular(16),
                   child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 12),
                     decoration: BoxDecoration(
                       color: Colors.white.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(16),
@@ -210,7 +210,9 @@ class SummaryCard extends StatelessWidget {
                                       ),
                                       const SizedBox(width: 6),
                                       Text(
-                                        over ? 'Budget Exceeded!' : 'Monthly Budget',
+                                        over
+                                            ? 'Budget Exceeded!'
+                                            : 'Monthly Budget',
                                         style: TextStyle(
                                           color: over
                                               ? const Color(0xFFFCA5A5)

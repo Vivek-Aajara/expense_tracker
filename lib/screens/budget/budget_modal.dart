@@ -157,9 +157,13 @@ class _BudgetModalState extends State<BudgetModal> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        isOver ? '⚠️ Budget Alert: Exceeded!' : 'Budget Utilization',
+                        isOver
+                            ? '⚠️ Budget Alert: Exceeded!'
+                            : 'Budget Utilization',
                         style: TextStyle(
-                          color: isOver ? AppColors.rose : theme.colorScheme.onSurface,
+                          color: isOver
+                              ? AppColors.rose
+                              : theme.colorScheme.onSurface,
                           fontWeight: FontWeight.bold,
                           fontSize: 13,
                         ),

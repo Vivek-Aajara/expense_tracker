@@ -4,7 +4,8 @@ String formatINR(double amount, {bool showDecimals = true}) {
   final formatter = NumberFormat.currency(
     locale: 'en_IN',
     symbol: '₹',
-    decimalDigits: showDecimals ? (amount == amount.roundToDouble() ? 0 : 2) : 0,
+    decimalDigits:
+        showDecimals ? (amount == amount.roundToDouble() ? 0 : 2) : 0,
   );
   return formatter.format(amount);
 }

@@ -75,7 +75,7 @@ class AuthProvider extends ChangeNotifier {
         }
       } else {
         _errorMessage =
-            'Could not reach Ledgerly API at ${DioClient.baseUrl}. Check that Django server is running.';
+            'Could not reach the Paisio service at ${DioClient.baseUrl}. Check that the API is running.';
       }
     } catch (_) {
       _errorMessage = 'Something went wrong. Please try again.';

@@ -23,7 +23,8 @@ class Categories {
 
   static const List<AppCategory> income = [
     AppCategory('Salary', Icons.payments, Colors.green, isIncome: true),
-    AppCategory('Freelance', Icons.laptop_mac, Colors.lightGreen, isIncome: true),
+    AppCategory('Freelance', Icons.laptop_mac, Colors.lightGreen,
+        isIncome: true),
     AppCategory('Gift', Icons.card_giftcard, Colors.amber, isIncome: true),
     AppCategory('Other Income', Icons.savings, Colors.cyan, isIncome: true),
   ];

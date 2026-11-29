@@ -19,20 +19,20 @@ void main() {
         ChangeNotifierProvider(create: (_) => CategoryProvider()),
         ChangeNotifierProvider(create: (_) => ExpenseProvider()),
       ],
-      child: const LedgerlyApp(),
+      child: const PaisioApp(),
     ),
   );
 }
 
-class LedgerlyApp extends StatelessWidget {
-  const LedgerlyApp({super.key});
+class PaisioApp extends StatelessWidget {
+  const PaisioApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     final themeProvider = context.watch<ThemeProvider>();
 
     return MaterialApp(
-      title: 'Ledgerly — Financial Engine',
+      title: 'Paisio — Expense & Budget Dashboard',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,

@@ -45,7 +45,8 @@ class ScalePageRoute<T> extends PageRouteBuilder<T> {
             );
 
             return ScaleTransition(
-              scale: Tween<double>(begin: 0.92, end: 1.0).animate(curvedAnimation),
+              scale:
+                  Tween<double>(begin: 0.92, end: 1.0).animate(curvedAnimation),
               child: FadeTransition(
                 opacity: curvedAnimation,
                 child: child,

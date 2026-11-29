@@ -24,10 +24,10 @@ class TransactionTile extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     final isIncome = tx.isIncome;
-    final amountColor = isIncome ? const Color(0xFF16A34A) : const Color(0xFFDC2626);
-    final amountBg = isIncome
-        ? const Color(0xFFDCFCE7)
-        : const Color(0xFFFEE2E2);
+    final amountColor =
+        isIncome ? const Color(0xFF16A34A) : const Color(0xFFDC2626);
+    final amountBg =
+        isIncome ? const Color(0xFFDCFCE7) : const Color(0xFFFEE2E2);
 
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0.0, end: 1.0),
@@ -112,7 +112,8 @@ class TransactionTile extends StatelessWidget {
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 8, vertical: 2),
                               decoration: BoxDecoration(
-                                color: scheme.surfaceContainerHighest.withOpacity(0.6),
+                                color: scheme.surfaceContainerHighest
+                                    .withOpacity(0.6),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
@@ -131,7 +132,8 @@ class TransactionTile extends StatelessWidget {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: theme.textTheme.bodySmall?.copyWith(
-                                    color: scheme.onSurfaceVariant.withOpacity(0.8),
+                                    color: scheme.onSurfaceVariant
+                                        .withOpacity(0.8),
                                   ),
                                 ),
                               ),
@@ -155,7 +157,9 @@ class TransactionTile extends StatelessWidget {
                       '${isIncome ? '+' : '-'}${formatMoney(tx.amount)}',
                       style: TextStyle(
                         color: isDark
-                            ? (isIncome ? const Color(0xFF4ADE80) : const Color(0xFFF87171))
+                            ? (isIncome
+                                ? const Color(0xFF4ADE80)
+                                : const Color(0xFFF87171))
                             : amountColor,
                         fontWeight: FontWeight.w800,
                         fontSize: 14,

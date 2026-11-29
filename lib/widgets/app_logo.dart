@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-class LedgerlyLogo extends StatelessWidget {
+class PaisioLogo extends StatelessWidget {
   final double size;
   final bool showText;
 
-  const LedgerlyLogo({
+  const PaisioLogo({
     super.key,
     this.size = 40.0,
     this.showText = true,
@@ -19,14 +19,7 @@ class LedgerlyLogo extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF818CF8),
-            Color(0xFFEC4899),
-          ],
-        ),
+        color: Colors.white.withValues(alpha: 0.9),
         boxShadow: [
           BoxShadow(
             color: const Color(0xFF818CF8).withOpacity(0.35),
@@ -35,38 +28,10 @@ class LedgerlyLogo extends StatelessWidget {
           ),
         ],
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(8),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Container(
-              width: size * 0.12,
-              height: size * 0.35,
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.95),
-                borderRadius: BorderRadius.circular(3),
-              ),
-            ),
-            Container(
-              width: size * 0.12,
-              height: size * 0.55,
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.95),
-                borderRadius: BorderRadius.circular(3),
-              ),
-            ),
-            Container(
-              width: size * 0.12,
-              height: size * 0.75,
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.95),
-                borderRadius: BorderRadius.circular(3),
-              ),
-            ),
-          ],
-        ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child:
+            Image.asset('assets/branding/paisio-logo.png', fit: BoxFit.cover),
       ),
     );
 
@@ -82,7 +47,7 @@ class LedgerlyLogo extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'Ledgerly',
+              'Paisio',
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w800,
                 letterSpacing: -0.5,
@@ -90,7 +55,7 @@ class LedgerlyLogo extends StatelessWidget {
               ),
             ),
             Text(
-              'Expense & Budget Dashboard',
+              'Your money, clearly organised.',
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,

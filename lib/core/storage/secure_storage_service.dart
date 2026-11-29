@@ -15,7 +15,8 @@ class SecureStorageService {
   static const _keyUser = 'auth_username';
   static const _keyEmail = 'auth_email';
 
-  Future<void> saveTokens({required String access, required String refresh}) async {
+  Future<void> saveTokens(
+      {required String access, required String refresh}) async {
     if (kIsWeb) {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_keyAccess, access);
@@ -51,7 +52,8 @@ class SecureStorageService {
     return await _storage.read(key: _keyRefresh);
   }
 
-  Future<void> saveUser({required String username, required String email}) async {
+  Future<void> saveUser(
+      {required String username, required String email}) async {
     if (kIsWeb) {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_keyUser, username);

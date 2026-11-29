@@ -16,8 +16,9 @@ class ProfileScreen extends StatelessWidget {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Sign Out of Ledgerly?'),
-        content: const Text('Are you sure you want to end your current session?'),
+        title: const Text('Sign out of Paisio?'),
+        content:
+            const Text('Are you sure you want to end your current session?'),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         actions: [
           TextButton(
@@ -115,8 +116,8 @@ class ProfileScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                     decoration: BoxDecoration(
                       color: AppColors.emerald.withOpacity(0.15),
                       borderRadius: BorderRadius.circular(20),
@@ -215,8 +216,8 @@ class ProfileScreen extends StatelessWidget {
                   ),
                   const Divider(height: 1, indent: 16, endIndent: 16),
                   ListTile(
-                    leading: const Icon(Icons.email_outlined,
-                        color: AppColors.cyan),
+                    leading:
+                        const Icon(Icons.email_outlined, color: AppColors.cyan),
                     title: const Text('Email Address'),
                     subtitle: Text(user?.email ?? 'vivek@ledgerly.app'),
                     trailing: const Icon(Icons.edit_outlined, size: 18),
@@ -227,8 +228,7 @@ class ProfileScreen extends StatelessWidget {
                         color: AppColors.amber),
                     title: const Text('Security & Encryption'),
                     subtitle: const Text('JWT Auth • AES Secure Storage'),
-                    trailing:
-                        const Icon(Icons.lock_clock_outlined, size: 18),
+                    trailing: const Icon(Icons.lock_clock_outlined, size: 18),
                   ),
                 ],
               ),

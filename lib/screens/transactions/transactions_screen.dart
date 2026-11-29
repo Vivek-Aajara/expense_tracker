@@ -133,7 +133,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             children: [
               // Filter Bar Container
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: Column(
                   children: [
                     // Instant Search Input
@@ -219,7 +220,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                               DropdownMenuItem(
                                   value: 'date', child: Text('Oldest First')),
                               DropdownMenuItem(
-                                  value: '-amount', child: Text('Highest Spend')),
+                                  value: '-amount',
+                                  child: Text('Highest Spend')),
                               DropdownMenuItem(
                                   value: 'amount', child: Text('Lowest Spend')),
                             ],
@@ -413,8 +415,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                           overflow: TextOverflow.ellipsis,
                                           style: theme.textTheme.bodySmall
                                               ?.copyWith(
-                                            color: theme.colorScheme
-                                                .onSurfaceVariant,
+                                            color: theme
+                                                .colorScheme.onSurfaceVariant,
                                             fontSize: 10,
                                           ),
                                         ),

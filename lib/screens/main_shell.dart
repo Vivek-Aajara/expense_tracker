@@ -51,7 +51,7 @@ class _MainShellState extends State<MainShell> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Sign Out of Ledgerly?'),
+        title: const Text('Sign out of Paisio?'),
         content:
             const Text('Are you sure you want to end your current session?'),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -102,10 +102,12 @@ class _MainShellState extends State<MainShell> {
       return Container(
         width: 260,
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF090D16) : Colors.white,
+          color: isDark
+              ? const Color(0xFF161B34).withValues(alpha: 0.54)
+              : Colors.white.withValues(alpha: 0.56),
           border: Border(
             right: BorderSide(
-              color: isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0),
+              color: Colors.white.withValues(alpha: isDark ? 0.12 : 0.70),
             ),
           ),
         ),
@@ -114,7 +116,7 @@ class _MainShellState extends State<MainShell> {
             // Top App Logo
             const Padding(
               padding: EdgeInsets.fromLTRB(20, 20, 20, 16),
-              child: LedgerlyLogo(size: 40, showText: true),
+              child: PaisioLogo(size: 40, showText: true),
             ),
             const Divider(height: 1, indent: 16, endIndent: 16),
             const SizedBox(height: 12),
