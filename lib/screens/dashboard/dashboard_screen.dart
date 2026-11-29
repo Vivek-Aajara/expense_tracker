@@ -10,11 +10,13 @@ import '../../providers/category_provider.dart';
 import '../../providers/expense_provider.dart';
 import '../../utils/currency_formatter.dart';
 import '../../widgets/app_logo.dart';
+import '../../widgets/bouncy_tap.dart';
 import '../../widgets/glass_card.dart';
 import '../../widgets/sun_moon_toggle.dart';
 import '../budget/budget_modal.dart';
 import '../expenses/add_edit_expense_modal.dart';
 import '../transactions/transactions_screen.dart';
+import 'csv_modal.dart';
 
 /// Flutter implementation of the React dashboard composition: top glass bar,
 /// summary strip, insight cards and paired, consistently aligned panels.
@@ -177,14 +179,14 @@ class _TopBar extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: LayoutBuilder(builder: (context, box) {
           final compact = box.maxWidth < 760;
-          final brand = const PaisioLogo(size: 40);
+          final brand = const PaisioLogo(size: 38);
           final monthControl = Container(
             height: 42,
             padding: const EdgeInsets.symmetric(horizontal: 4),
             decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: .26),
+                color: Colors.white.withValues(alpha: .22),
                 borderRadius: BorderRadius.circular(999),
-                border: Border.all(color: Colors.white.withValues(alpha: .45))),
+                border: Border.all(color: Colors.white.withValues(alpha: .38))),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               _CircleIcon(
                   icon: Icons.chevron_left_rounded,
@@ -202,36 +204,63 @@ class _TopBar extends StatelessWidget {
                   onPressed: onNext),
             ]),
           );
-          final actions = Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
+
+          final actions = Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                const SunMoonToggle(),
-                _GhostButton(label: 'Import CSV', onPressed: () {}),
+                _GhostButton(
+                  label: 'Import CSV',
+                  icon: Icons.file_upload_outlined,
+                  onPressed: () => CsvModal.show(context),
+                ),
+                const SizedBox(width: 8),
                 _PressableButton(
-                    label: 'Add transaction',
-                    icon: Icons.add_rounded,
-                    onPressed: onAdd)
+                  label: 'Add transaction',
+                  icon: Icons.add_rounded,
+                  onPressed: onAdd,
+                ),
               ]);
+
           return compact
-              ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  brand,
+              ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      brand,
+                      const SunMoonToggle(),
+                    ],
+                  ),
                   const SizedBox(height: 12),
-                  Row(children: [
-                    monthControl,
-                    const Spacer(),
-                    const SunMoonToggle()
-                  ]),
+                  Center(child: monthControl),
                   const SizedBox(height: 12),
-                  actions
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _GhostButton(
+                          label: 'Import CSV',
+                          icon: Icons.file_upload_outlined,
+                          onPressed: () => CsvModal.show(context),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _PressableButton(
+                          label: 'Add transaction',
+                          icon: Icons.add_rounded,
+                          onPressed: onAdd,
+                        ),
+                      ),
+                    ],
+                  ),
                 ])
               : Row(children: [
                   brand,
                   const Spacer(),
                   monthControl,
                   const Spacer(),
-                  actions
+                  actions,
+                  const SizedBox(width: 8),
+                  const SunMoonToggle(),
                 ]);
         }),
       );
@@ -244,105 +273,171 @@ class _SummaryStrip extends StatelessWidget {
       required this.spent,
       required this.budget});
   final double balance, income, spent, budget;
+
   @override
-  Widget build(BuildContext context) => GlassCard(
-        borderRadius: 24,
-        padding: EdgeInsets.zero,
-        child: LayoutBuilder(builder: (context, box) {
-          final items = [
-            _SummaryItem(
-                label: 'Balance',
-                value: formatINR(balance),
-                detail: 'Income minus spending',
-                color: AppColors.primary,
-                large: true),
-            _SummaryItem(
-                label: 'Income',
-                value: formatINR(income),
-                detail: 'Money this month',
-                color: AppColors.income),
-            _SummaryItem(
-                label: 'Spent',
-                value: formatINR(spent),
-                detail: 'Total expenses',
-                color: AppColors.expense),
-            _SummaryItem(
-                label: 'Savings rate',
-                value: income == 0
-                    ? '—'
-                    : '${(((income - spent) / income) * 100).round()}%',
-                detail: '${formatINR(budget)} monthly budget',
-                color: AppColors.primary),
-          ];
-          final cols = box.maxWidth < 620 ? 2 : 4;
-          return GridView.count(
-              crossAxisCount: cols,
-              childAspectRatio: cols == 2 ? 2.4 : 1.65,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              children: [
-                for (var index = 0; index < items.length; index++)
-                  _SummaryItem(
-                    label: items[index].label,
-                    value: items[index].value,
-                    detail: items[index].detail,
-                    color: items[index].color,
-                    large: items[index].large,
-                    showDivider: index % cols != cols - 1,
-                  ),
-              ]);
-        }),
-      );
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final dividerColor =
+        theme.dividerColor.withValues(alpha: isDark ? 0.12 : 0.15);
+
+    return GlassCard(
+      borderRadius: 24,
+      padding: EdgeInsets.zero,
+      child: LayoutBuilder(builder: (context, box) {
+        final isCompact = box.maxWidth < 640;
+
+        final balanceItem = _SummaryItem(
+          label: 'Balance',
+          value: formatINR(balance),
+          detail: 'Income minus spending',
+          color: balance < 0 ? AppColors.expense : AppColors.primary,
+          large: true,
+          isBalance: true,
+        );
+
+        final incomeItem = _SummaryItem(
+          label: 'Income',
+          value: formatINR(income),
+          detail: 'Money this month',
+          color: AppColors.income,
+        );
+
+        final spentItem = _SummaryItem(
+          label: 'Spent',
+          value: formatINR(spent),
+          detail: 'Total expenses',
+          color: AppColors.expense,
+        );
+
+        final savingsRate = income == 0
+            ? '—'
+            : '${(((income - spent) / income) * 100).round()}%';
+        final savingsItem = _SummaryItem(
+          label: 'Savings rate',
+          value: savingsRate,
+          detail: '${formatINR(budget)} monthly budget',
+          color: AppColors.primary,
+        );
+
+        if (isCompact) {
+          return Column(
+            children: [
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: balanceItem),
+                    Container(width: 1, color: dividerColor),
+                    Expanded(child: incomeItem),
+                  ],
+                ),
+              ),
+              Container(height: 1, color: dividerColor),
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: spentItem),
+                    Container(width: 1, color: dividerColor),
+                    Expanded(child: savingsItem),
+                  ],
+                ),
+              ),
+            ],
+          );
+        }
+
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(flex: 14, child: balanceItem),
+              Container(width: 1, color: dividerColor),
+              Expanded(flex: 10, child: incomeItem),
+              Container(width: 1, color: dividerColor),
+              Expanded(flex: 10, child: spentItem),
+              Container(width: 1, color: dividerColor),
+              Expanded(flex: 10, child: savingsItem),
+            ],
+          ),
+        );
+      }),
+    );
+  }
 }
 
 class _SummaryItem extends StatelessWidget {
-  const _SummaryItem(
-      {required this.label,
-      required this.value,
-      required this.detail,
-      required this.color,
-      this.large = false,
-      this.showDivider = true});
+  const _SummaryItem({
+    required this.label,
+    required this.value,
+    required this.detail,
+    required this.color,
+    this.large = false,
+    this.isBalance = false,
+  });
+
   final String label, value, detail;
   final Color color;
   final bool large;
-  final bool showDivider;
+  final bool isBalance;
+
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-            border: Border(
-                right: showDivider
-                    ? BorderSide(
-                        color: Theme.of(context)
-                            .dividerColor
-                            .withValues(alpha: .18))
-                    : BorderSide.none)),
-        child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(label,
-                  style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant)),
-              const SizedBox(height: 4),
-              Text(value,
-                  style: TextStyle(
-                      fontSize: large ? 30 : 23,
-                      height: 1,
-                      fontWeight: FontWeight.w800,
-                      color: color)),
-              const SizedBox(height: 7),
-              Text(detail,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                      fontSize: 11.5,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant))
-            ]),
-      );
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(
+        color: isBalance
+            ? (isDark
+                ? const Color(0xFF4F46E5).withValues(alpha: 0.12)
+                : const Color(0xFFEEF2FF).withValues(alpha: 0.6))
+            : Colors.transparent,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            label.toUpperCase(),
+            style: TextStyle(
+              fontSize: 10.5,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.6,
+              color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
+            ),
+          ),
+          const SizedBox(height: 4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              style: TextStyle(
+                fontSize: large ? 26 : 21,
+                fontWeight: FontWeight.w800,
+                color: color,
+                letterSpacing: -0.5,
+              ),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            detail,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w500,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _InsightGrid extends StatelessWidget {
@@ -354,6 +449,7 @@ class _InsightGrid extends StatelessWidget {
   final int transactionCount, categoryCount;
   final String topCategory;
   final double dailyAverage;
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
         final cols = box.maxWidth < 620 ? 2 : 4;
@@ -365,9 +461,9 @@ class _InsightGrid extends StatelessWidget {
         ];
         return GridView.count(
             crossAxisCount: cols,
-            crossAxisSpacing: 14,
-            mainAxisSpacing: 14,
-            childAspectRatio: cols == 2 ? 1.65 : 2.35,
+            crossAxisSpacing: 12,
+            mainAxisSpacing: 12,
+            childAspectRatio: cols == 2 ? 1.85 : 2.35,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             children: cards
@@ -384,53 +480,84 @@ class _Insight extends StatelessWidget {
       required this.value,
       required this.detail});
   final String icon, label, value, detail;
+
   @override
-  Widget build(BuildContext context) => _HoverLift(
-        child: GlassCard(
-            borderRadius: 20,
-            padding: const EdgeInsets.all(14),
-            child: Row(children: [
-              Container(
-                  width: 40,
-                  height: 40,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: AppColors.primary.withValues(alpha: .12)),
-                  child: Text(icon,
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return BouncyTap(
+      onTap: () {},
+      child: GlassCard(
+        borderRadius: 20,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Row(
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.primary.withValues(alpha: 0.14),
+                border: Border.all(
+                  color: AppColors.primary.withValues(alpha: 0.25),
+                  width: 1,
+                ),
+              ),
+              child: Text(
+                icon,
+                style: const TextStyle(
+                  color: AppColors.primary,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 2),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      value,
                       style: const TextStyle(
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.w800))),
-              const SizedBox(width: 11),
-              Expanded(
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                    Text(label,
-                        style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w800,
-                            color:
-                                Theme.of(context).colorScheme.onSurfaceVariant),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis),
-                    const SizedBox(height: 2),
-                    Text(value,
-                        style: const TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.w800),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis),
-                    Text(detail,
-                        style: TextStyle(
-                            fontSize: 10.5,
-                            color:
-                                Theme.of(context).colorScheme.onSurfaceVariant),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis)
-                  ]))
-            ])),
-      );
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    detail,
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: theme.colorScheme.onSurfaceVariant
+                          .withValues(alpha: 0.8),
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _Panel extends StatelessWidget {
@@ -816,76 +943,109 @@ class _HoverLiftState extends State<_HoverLift> {
       );
 }
 
-class _PressableButton extends StatefulWidget {
+class _PressableButton extends StatelessWidget {
   const _PressableButton(
       {required this.label, required this.icon, required this.onPressed});
   final String label;
   final IconData icon;
   final VoidCallback onPressed;
-  @override
-  State<_PressableButton> createState() => _PressableButtonState();
-}
 
-class _PressableButtonState extends State<_PressableButton> {
-  bool hover = false, down = false;
   @override
-  Widget build(BuildContext context) => MouseRegion(
-      onEnter: (_) => setState(() => hover = true),
-      onExit: (_) => setState(() {
-            hover = false;
-            down = false;
-          }),
-      child: GestureDetector(
-          onTap: widget.onPressed,
-          onTapDown: (_) => setState(() => down = true),
-          onTapUp: (_) => setState(() => down = false),
-          child: AnimatedScale(
-              duration: 120.ms,
-              scale: down
-                  ? .96
-                  : hover
-                      ? 1.025
-                      : 1,
-              child: AnimatedContainer(
-                  duration: 160.ms,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-                  decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                          colors: [Color(0xFF6366F1), AppColors.primary]),
-                      borderRadius: BorderRadius.circular(999),
-                      boxShadow: [
-                        BoxShadow(
-                            color: AppColors.primary
-                                .withValues(alpha: hover ? .42 : .25),
-                            blurRadius: hover ? 20 : 12,
-                            offset: const Offset(0, 7))
-                      ]),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(widget.icon, size: 17, color: Colors.white),
-                    const SizedBox(width: 7),
-                    Text(widget.label,
-                        style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w800))
-                  ])))));
+  Widget build(BuildContext context) => BouncyTap(
+        onTap: onPressed,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [Color(0xFF6366F1), AppColors.primary],
+            ),
+            borderRadius: BorderRadius.circular(999),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.primary.withValues(alpha: 0.36),
+                blurRadius: 16,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 17, color: Colors.white),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
 }
 
 class _GhostButton extends StatelessWidget {
-  const _GhostButton({required this.label, required this.onPressed});
+  const _GhostButton({
+    required this.label,
+    required this.onPressed,
+    this.icon,
+  });
   final String label;
   final VoidCallback onPressed;
+  final IconData? icon;
+
   @override
-  Widget build(BuildContext context) => OutlinedButton(
-      onPressed: onPressed,
-      style: OutlinedButton.styleFrom(
-          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
-          shape: const StadiumBorder(),
-          side: BorderSide(color: Colors.white.withValues(alpha: .58)),
-          foregroundColor: Theme.of(context).colorScheme.onSurface),
-      child: Text(label,
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)));
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return BouncyTap(
+      onTap: onPressed,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+        decoration: BoxDecoration(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.08)
+              : Colors.white.withValues(alpha: 0.65),
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.16)
+                : Colors.black.withValues(alpha: 0.10),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, size: 15, color: theme.colorScheme.onSurface),
+              const SizedBox(width: 5),
+            ],
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: theme.colorScheme.onSurface,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _CircleIcon extends StatelessWidget {
@@ -895,11 +1055,20 @@ class _CircleIcon extends StatelessWidget {
   final String tooltip;
   final VoidCallback onPressed;
   @override
-  Widget build(BuildContext context) => IconButton(
-      onPressed: onPressed,
-      icon: Icon(icon, size: 18),
-      tooltip: tooltip,
-      splashRadius: 19);
+  Widget build(BuildContext context) => BouncyTap(
+        onTap: onPressed,
+        scaleDown: 0.88,
+        child: Container(
+          width: 34,
+          height: 34,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Colors.white.withValues(alpha: 0.1),
+          ),
+          child: Icon(icon, size: 18),
+        ),
+      );
 }
 
 const _colors = [

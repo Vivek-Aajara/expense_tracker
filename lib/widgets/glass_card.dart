@@ -49,35 +49,14 @@ class GlassCard extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: (isDark ? Colors.black : const Color(0xFF4F46E5))
-                .withOpacity(isDark ? 0.35 : 0.08),
+                .withValues(alpha: isDark ? 0.35 : 0.08),
             blurRadius: 28,
             spreadRadius: -2,
             offset: const Offset(0, 10),
           ),
         ],
       ),
-      child: Stack(
-        children: [
-          // Inner Specular Reflection Line Highlight (--glass-hi)
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: 1.5,
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    Colors.white.withOpacity(isDark ? 0.25 : 0.85),
-                    Colors.white.withOpacity(0.0),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          child,
-        ],
-      ),
+      child: child,
     );
 
     if (onTap != null) {

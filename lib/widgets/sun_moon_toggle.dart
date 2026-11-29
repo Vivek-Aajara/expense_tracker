@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/theme_provider.dart';
+import 'bouncy_tap.dart';
 
 class SunMoonToggle extends StatefulWidget {
   const SunMoonToggle({super.key});
@@ -47,8 +48,9 @@ class _SunMoonToggleState extends State<SunMoonToggle>
     final themeProvider = context.watch<ThemeProvider>();
     final isDark = themeProvider.isDarkMode;
 
-    return GestureDetector(
+    return BouncyTap(
       onTap: _handleTap,
+      scaleDown: 0.90,
       child: AnimatedBuilder(
         animation: _rotationAnimation,
         builder: (context, child) {
@@ -57,7 +59,7 @@ class _SunMoonToggleState extends State<SunMoonToggle>
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 350),
               curve: Curves.easeOutCubic,
-              padding: const EdgeInsets.all(10),
+              padding: const EdgeInsets.all(9),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color:
@@ -67,7 +69,7 @@ class _SunMoonToggleState extends State<SunMoonToggle>
                     color: (isDark
                             ? const Color(0xFF06B6D4)
                             : const Color(0xFFF59E0B))
-                        .withOpacity(0.35),
+                        .withValues(alpha: 0.35),
                     blurRadius: 12,
                     spreadRadius: 1,
                   ),

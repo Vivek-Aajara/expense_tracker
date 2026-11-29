@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/network/dio_client.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/ambient_circle_background.dart';
@@ -23,6 +24,47 @@ class _AuthScreenState extends State<AuthScreen> {
   bool _isSignUp = false;
   bool _obscurePassword = true;
   double _shakeOffset = 0;
+
+  Future<void> _configureApi() async {
+    final controller = TextEditingController(text: DioClient.instance.baseUrl);
+    final result = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Connect to Paisio service'),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          const Text(
+              'On a real phone, enter your computer\'s Wi-Fi address or hosted API URL.'),
+          const SizedBox(height: 16),
+          TextField(
+            controller: controller,
+            keyboardType: TextInputType.url,
+            decoration: const InputDecoration(
+              labelText: 'API address',
+              hintText: '192.168.1.20:8000/api',
+            ),
+          ),
+        ]),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(dialogContext, '__reset__'),
+              child: const Text('Use default')),
+          FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, controller.text),
+              child: const Text('Save & retry')),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (result == null) return;
+    if (result == '__reset__') {
+      await DioClient.instance.resetBaseUrl();
+    } else if (result.trim().isNotEmpty) {
+      await DioClient.instance.setBaseUrl(result);
+    } else {
+      return;
+    }
+    if (mounted) setState(() {});
+  }
 
   @override
   void dispose() {
@@ -71,8 +113,10 @@ class _AuthScreenState extends State<AuthScreen> {
     return Scaffold(
       body: AmbientCircleBackground(
         child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
+          child: Stack(
+            children: [
+              Center(
+                child: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
               child: AnimatedContainer(
                 duration: 120.ms,
@@ -217,7 +261,21 @@ class _AuthScreenState extends State<AuthScreen> {
                   .animate()
                   .fadeIn(duration: 600.ms)
                   .slideY(begin: .06, end: 0, curve: Curves.easeOutCubic),
-            ),
+                ),
+              ),
+              Positioned(
+                top: 8,
+                right: 8,
+                child: IconButton(
+                  icon: const Icon(Icons.settings_rounded, size: 22),
+                  tooltip: 'Configure API address',
+                  onPressed: _configureApi,
+                  style: IconButton.styleFrom(
+                    foregroundColor: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),

@@ -6,6 +6,7 @@ import '../../core/theme/app_theme.dart';
 import '../../providers/expense_provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../utils/csv_exporter.dart';
+import '../../widgets/app_logo.dart';
 import '../../widgets/glass_card.dart';
 import '../../widgets/sun_moon_toggle.dart';
 import '../budget/budget_modal.dart';
@@ -206,19 +207,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             Center(
               child: Column(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: AppColors.emerald.withOpacity(0.15),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.account_balance_wallet_rounded,
-                      color: AppColors.emerald,
-                      size: 28,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
+                  const PaisioLogo(size: 52, showText: false),
+                  const SizedBox(height: 12),
                   Text(
                     'Paisio v2.4',
                     style: theme.textTheme.titleMedium?.copyWith(
