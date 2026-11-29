@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'core/network/dio_client.dart';
 import 'core/theme/app_theme.dart';
 import 'providers/auth_provider.dart';
 import 'providers/category_provider.dart';
@@ -9,8 +10,9 @@ import 'providers/theme_provider.dart';
 import 'screens/auth/auth_screen.dart';
 import 'screens/main_shell.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await DioClient.instance.restoreConfiguredBaseUrl();
   runApp(
     MultiProvider(
       providers: [

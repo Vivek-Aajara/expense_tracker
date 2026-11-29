@@ -10,8 +10,56 @@ import '../../widgets/glass_card.dart';
 import '../../widgets/sun_moon_toggle.dart';
 import '../budget/budget_modal.dart';
 
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  Future<void> _configureApi() async {
+    final controller = TextEditingController(text: DioClient.instance.baseUrl);
+    final result = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Connect to Paisio service'),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          const Text(
+              'On a real phone, enter your computer’s Wi-Fi address or hosted API URL.'),
+          const SizedBox(height: 16),
+          TextField(
+            controller: controller,
+            keyboardType: TextInputType.url,
+            decoration: const InputDecoration(
+              labelText: 'API address',
+              hintText: '192.168.1.20:8000/api',
+            ),
+          ),
+        ]),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(dialogContext, '__reset__'),
+              child: const Text('Use default')),
+          FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, controller.text),
+              child: const Text('Save & retry')),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (result == null) return;
+    if (result == '__reset__') {
+      await DioClient.instance.resetBaseUrl();
+    } else if (result.trim().isNotEmpty) {
+      await DioClient.instance.setBaseUrl(result);
+    } else {
+      return;
+    }
+    if (!mounted) return;
+    await context.read<ExpenseProvider>().fetchData();
+    if (mounted) setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -122,7 +170,8 @@ class SettingsScreen extends StatelessWidget {
                     leading:
                         const Icon(Icons.dns_rounded, color: AppColors.indigo),
                     title: const Text('Django REST Framework API'),
-                    subtitle: Text(DioClient.baseUrl),
+                    subtitle: Text(DioClient.instance.baseUrl),
+                    onTap: _configureApi,
                     trailing: Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 2),
@@ -130,8 +179,10 @@ class SettingsScreen extends StatelessWidget {
                         color: AppColors.emerald.withOpacity(0.15),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Text(
-                        'Connected',
+                      child: Text(
+                        expenseProvider.errorMessage == null
+                            ? 'Ready'
+                            : 'Set up',
                         style: TextStyle(
                           fontSize: 10,
                           color: AppColors.emerald,
