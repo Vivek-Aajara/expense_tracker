@@ -14,8 +14,16 @@ class AuthRepository {
     final data = response.data as Map<String, dynamic>;
     await SecureStorageService.instance.saveTokens(
         access: data['access'] as String, refresh: data['refresh'] as String);
+    final existingEmail = await SecureStorageService.instance.getEmail();
+    final existingUser = await SecureStorageService.instance.getUsername();
+    final resolvedEmail = (existingUser == username &&
+            existingEmail != null &&
+            existingEmail.isNotEmpty &&
+            !existingEmail.endsWith('@ledgerly.app'))
+        ? existingEmail
+        : '$username@paisio.app';
     await SecureStorageService.instance
-        .saveUser(username: username, email: '$username@ledgerly.app');
+        .saveUser(username: username, email: resolvedEmail);
   }
 
   Future<void> register(
@@ -24,6 +32,8 @@ class AuthRepository {
       required String password}) async {
     await _client.post('auth/register/',
         data: {'username': username, 'email': email, 'password': password});
+    await SecureStorageService.instance
+        .saveUser(username: username, email: email);
     await login(username: username, password: password);
   }
 

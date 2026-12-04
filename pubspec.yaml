@@ -1,7 +1,7 @@
 name: expense_tracker
-description: A clean, offline-first personal expense tracker built with Flutter.
+description: Paisio — A clean, offline-first personal expense tracker built with Flutter.
 publish_to: "none"
-version: 1.0.0+1
+version: 1.0.0-beta.1+1
 
 environment:
   sdk: ">=3.4.0 <4.0.0"

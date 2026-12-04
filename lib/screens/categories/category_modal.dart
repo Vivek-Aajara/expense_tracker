@@ -51,6 +51,7 @@ class _CategoryModalState extends State<CategoryModal> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final accent = AppColors.accent(isDark);
     final categoryProvider = context.watch<CategoryProvider>();
     final expenseProvider = context.watch<ExpenseProvider>();
 
@@ -58,11 +59,18 @@ class _CategoryModalState extends State<CategoryModal> {
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
       ),
-      child: GlassCard(
-        borderRadius: 28,
-        padding: const EdgeInsets.all(24),
-        margin: const EdgeInsets.all(16),
-        child: Column(
+      child: SafeArea(
+        top: false,
+        child: GlassCard(
+          enableBlur: true,
+          blurSigma: 16,
+          borderRadius: 28,
+          padding: const EdgeInsets.all(22),
+          margin: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+          color: isDark
+              ? const Color(0xFF0E1426).withValues(alpha: 0.92)
+              : Colors.white.withValues(alpha: 0.94),
+          child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -131,9 +139,10 @@ class _CategoryModalState extends State<CategoryModal> {
                 FilledButton.icon(
                   onPressed: () => _addCategory(_controller.text),
                   style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.emerald,
+                    backgroundColor: AppColors.ctaBg(isDark),
+                    foregroundColor: AppColors.ctaFg(isDark),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                   ),
                   icon: const Icon(Icons.add, size: 18),
@@ -282,6 +291,7 @@ class _CategoryModalState extends State<CategoryModal> {
               ],
             ),
           ],
+        ),
         ),
       ),
     );

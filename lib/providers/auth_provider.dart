@@ -31,8 +31,9 @@ class AuthProvider extends ChangeNotifier {
     final username = await SecureStorageService.instance.getUsername();
     final email = await SecureStorageService.instance.getEmail();
     _isAuthenticated = token != null && token.isNotEmpty;
+    final cleanEmail = (email ?? '').replaceAll('@ledgerly.app', '@paisio.app');
     _currentUser = _isAuthenticated
-        ? UserModel(username: username ?? '', email: email ?? '')
+        ? UserModel(username: username ?? '', email: cleanEmail)
         : null;
     _isLoading = false;
     notifyListeners();

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -10,11 +11,15 @@ import '../../providers/expense_provider.dart';
 import '../../utils/csv_exporter.dart';
 import '../../utils/currency_formatter.dart';
 import '../../widgets/ambient_circle_background.dart';
+import '../../widgets/bouncy_tap.dart';
 import '../../widgets/glass_card.dart';
+import '../../widgets/paisio_picker.dart';
 import '../expenses/add_edit_expense_modal.dart';
 
 class TransactionsScreen extends StatefulWidget {
-  const TransactionsScreen({super.key});
+  final bool standalone;
+
+  const TransactionsScreen({super.key, this.standalone = false});
 
   @override
   State<TransactionsScreen> createState() => _TransactionsScreenState();
@@ -38,15 +43,17 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   Color _getCategoryColor(String categoryName) {
     switch (categoryName.toLowerCase()) {
       case 'groceries':
-        return AppColors.emerald;
+        return AppColors.income;
       case 'transport':
         return AppColors.cyan;
       case 'utilities':
         return AppColors.amber;
       case 'shopping':
-        return AppColors.indigo;
+        return AppColors.teal;
       case 'health':
-        return AppColors.rose;
+        return AppColors.expense;
+      case 'salary':
+        return AppColors.income;
       case 'dining out':
       default:
         return const Color(0xFFF97316);
@@ -65,9 +72,116 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         return Icons.shopping_bag_rounded;
       case 'health':
         return Icons.health_and_safety_rounded;
+      case 'entertainment':
+        return Icons.movie_rounded;
+      case 'salary':
+        return Icons.account_balance_wallet_rounded;
       case 'dining out':
       default:
         return Icons.restaurant_rounded;
+    }
+  }
+
+  String _orderingLabel(String ordering) {
+    switch (ordering) {
+      case 'date':
+        return 'Oldest First';
+      case '-amount':
+        return 'Highest Spend';
+      case 'amount':
+        return 'Lowest Spend';
+      case '-date':
+      default:
+        return 'Newest First';
+    }
+  }
+
+  Future<void> _openCategoryFilter(
+    BuildContext context,
+    ExpenseProvider expenseProvider,
+    CategoryProvider categoryProvider,
+  ) async {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accent = AppColors.accent(isDark);
+    const allValue = -1;
+
+    final options = <PaisioPickerOption<int>>[
+      PaisioPickerOption<int>(
+        value: allValue,
+        label: 'All Categories',
+        subtitle: 'Show every category',
+        icon: Icons.layers_rounded,
+        color: accent,
+      ),
+      ...categoryProvider.categories.map(
+        (c) => PaisioPickerOption<int>(
+          value: c.id,
+          label: c.name,
+          icon: _getCategoryIcon(c.name),
+          color: _getCategoryColor(c.name),
+        ),
+      ),
+    ];
+
+    final picked = await PaisioPickerSheet.show<int>(
+      context: context,
+      title: 'Filter by Category',
+      subtitle: 'Choose a category to narrow your transaction stream',
+      options: options,
+      selectedValue: expenseProvider.selectedCategoryId ?? allValue,
+    );
+
+    if (picked != null) {
+      expenseProvider.setCategoryFilter(picked == allValue ? null : picked);
+    }
+  }
+
+  Future<void> _openOrderingFilter(
+    BuildContext context,
+    ExpenseProvider expenseProvider,
+  ) async {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accent = AppColors.accent(isDark);
+
+    final picked = await PaisioPickerSheet.show<String>(
+      context: context,
+      title: 'Sort Transactions',
+      subtitle: 'Order entries by date or amount',
+      selectedValue: expenseProvider.ordering,
+      options: [
+        PaisioPickerOption(
+          value: '-date',
+          label: 'Newest First',
+          subtitle: 'Most recent activity on top',
+          icon: Icons.schedule_rounded,
+          color: accent,
+        ),
+        PaisioPickerOption(
+          value: 'date',
+          label: 'Oldest First',
+          subtitle: 'Earliest entries first',
+          icon: Icons.history_rounded,
+          color: AppColors.teal,
+        ),
+        const PaisioPickerOption(
+          value: '-amount',
+          label: 'Highest Spend',
+          subtitle: 'Largest amounts at the top',
+          icon: Icons.trending_up_rounded,
+          color: AppColors.rose,
+        ),
+        const PaisioPickerOption(
+          value: 'amount',
+          label: 'Lowest Spend',
+          subtitle: 'Smallest amounts first',
+          icon: Icons.trending_down_rounded,
+          color: AppColors.income,
+        ),
+      ],
+    );
+
+    if (picked != null) {
+      expenseProvider.setOrdering(picked);
     }
   }
 
@@ -86,7 +200,10 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             child: const Text('Cancel'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.rose),
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.rose,
+              foregroundColor: Colors.white,
+            ),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Delete'),
           ),
@@ -102,345 +219,454 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final accent = AppColors.accent(isDark);
     final expenseProvider = context.watch<ExpenseProvider>();
     final categoryProvider = context.watch<CategoryProvider>();
 
     final filteredList = expenseProvider.filteredExpenses;
     final totalSum = expenseProvider.filteredTotalSum;
 
+    final selectedCatName = expenseProvider.selectedCategoryId == null
+        ? 'All Categories'
+        : categoryProvider.categories
+            .where((c) => c.id == expenseProvider.selectedCategoryId)
+            .map((c) => c.name)
+            .firstOrNull ??
+            'All Categories';
+
+    final bodyContent = SafeArea(
+      bottom: widget.standalone,
+      child: Column(
+        children: [
+          // Filter Bar Container
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+            child: Column(
+              children: [
+                // Instant Search Input
+                TextField(
+                  controller: _searchCtrl,
+                  decoration: InputDecoration(
+                    hintText: 'Search by title, category or note...',
+                    prefixIcon: const Icon(Icons.search_rounded),
+                    suffixIcon: _searchCtrl.text.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.clear_rounded),
+                            onPressed: () {
+                              _searchCtrl.clear();
+                              expenseProvider.setSearchQuery('');
+                            },
+                          )
+                        : null,
+                  ),
+                  onChanged: (val) => expenseProvider.setSearchQuery(val),
+                ),
+                const SizedBox(height: 10),
+
+                // Quick Preset Pills (no right clipping, Day/Night matched)
+                SizedBox(
+                  height: 38,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    physics: const BouncingScrollPhysics(),
+                    itemCount: _presetFilters.length,
+                    separatorBuilder: (_, __) => const SizedBox(width: 8),
+                    itemBuilder: (ctx, i) {
+                      final preset = _presetFilters[i];
+                      final selected = expenseProvider.selectedPreset == preset;
+                      return BouncyTap(
+                        enableHaptic: true,
+                        scaleDown: 0.96,
+                        onTap: () => expenseProvider.setPresetFilter(preset),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          curve: Curves.easeOutCubic,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 14, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: selected
+                                ? AppColors.ctaBg(isDark)
+                                : (isDark
+                                    ? Colors.white.withValues(alpha: 0.06)
+                                    : Colors.white.withValues(alpha: 0.72)),
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(
+                              color: selected
+                                  ? Colors.transparent
+                                  : (isDark
+                                      ? Colors.white.withValues(alpha: 0.12)
+                                      : Colors.black.withValues(alpha: 0.08)),
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (selected) ...[
+                                Icon(
+                                  Icons.check_rounded,
+                                  size: 14,
+                                  color: AppColors.ctaFg(isDark),
+                                ),
+                                const SizedBox(width: 5),
+                              ],
+                              Text(
+                                preset,
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: selected
+                                      ? FontWeight.w800
+                                      : FontWeight.w600,
+                                  color: selected
+                                      ? AppColors.ctaFg(isDark)
+                                      : theme.colorScheme.onSurface,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(height: 10),
+
+                // Polished Custom Modal Picker Buttons for Category & Ordering
+                Row(
+                  children: [
+                    Expanded(
+                      child: PaisioSelectField(
+                        compact: true,
+                        valueText: selectedCatName,
+                        icon: Icons.layers_rounded,
+                        iconColor: expenseProvider.selectedCategoryId == null
+                            ? accent
+                            : _getCategoryColor(selectedCatName),
+                        dotColor: expenseProvider.selectedCategoryId == null
+                            ? null
+                            : _getCategoryColor(selectedCatName),
+                        onTap: () => _openCategoryFilter(
+                            context, expenseProvider, categoryProvider),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: PaisioSelectField(
+                        compact: true,
+                        valueText: _orderingLabel(expenseProvider.ordering),
+                        icon: Icons.swap_vert_rounded,
+                        iconColor: accent,
+                        onTap: () =>
+                            _openOrderingFilter(context, expenseProvider),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+
+                // Total Count & Filtered Sum Summary Bar
+                GlassCard(
+                  borderRadius: 16,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            width: 7,
+                            height: 7,
+                            decoration: BoxDecoration(
+                              color: accent,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            '${filteredList.length} ${filteredList.length == 1 ? 'entry' : 'expenses'} found',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              color: theme.colorScheme.onSurfaceVariant,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: accent.withValues(alpha: isDark ? 0.14 : 0.10),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          'Total: ${formatINR(totalSum)}',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                            color: accent,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // Optimized 120fps Animated List Stream
+          Expanded(
+            child: filteredList.isEmpty
+                ? Padding(
+                    padding: EdgeInsets.only(
+                        bottom: widget.standalone ? 40 : 100),
+                    child: Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                            width: 68,
+                            height: 68,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: isDark
+                                  ? Colors.white.withValues(alpha: 0.05)
+                                  : Colors.black.withValues(alpha: 0.04),
+                            ),
+                            child: Icon(
+                              Icons.receipt_long_outlined,
+                              size: 34,
+                              color: theme.colorScheme.onSurfaceVariant
+                                  .withValues(alpha: 0.6),
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          Text(
+                            'No transactions match your query.',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                : ListView.builder(
+                    physics: const BouncingScrollPhysics(
+                        parent: AlwaysScrollableScrollPhysics()),
+                    padding: EdgeInsets.fromLTRB(
+                        16, 8, 16, widget.standalone ? 96 : 168),
+                    itemCount: filteredList.length,
+                    itemBuilder: (ctx, idx) {
+                      final e = filteredList[idx];
+                      final catColor = _getCategoryColor(e.categoryName);
+                      final catIcon = _getCategoryIcon(e.categoryName);
+
+                      final card = RepaintBoundary(
+                        child: Dismissible(
+                          key: ValueKey('expense-${e.id ?? idx}'),
+                          direction: DismissDirection.endToStart,
+                          background: Container(
+                            margin: const EdgeInsets.only(bottom: 10),
+                            decoration: BoxDecoration(
+                              color: AppColors.rose,
+                              borderRadius: BorderRadius.circular(22),
+                            ),
+                            alignment: Alignment.centerRight,
+                            padding: const EdgeInsets.only(right: 20),
+                            child: const Icon(Icons.delete_forever_rounded,
+                                color: Colors.white, size: 26),
+                          ),
+                          confirmDismiss: (_) async {
+                            await _confirmDelete(e);
+                            return false;
+                          },
+                          child: GlassCard(
+                            borderRadius: 22,
+                            margin: const EdgeInsets.only(bottom: 10),
+                            padding: const EdgeInsets.all(14),
+                            onTap: () => AddEditExpenseModal.show(context,
+                                existing: e),
+                            child: Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(11),
+                                  decoration: BoxDecoration(
+                                    color: catColor.withValues(alpha: 0.14),
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: catColor.withValues(alpha: 0.28),
+                                    ),
+                                  ),
+                                  child:
+                                      Icon(catIcon, color: catColor, size: 20),
+                                ),
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        e.title,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w800,
+                                          fontSize: 15,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Row(
+                                        children: [
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 8, vertical: 2),
+                                            decoration: BoxDecoration(
+                                              color: catColor.withValues(
+                                                  alpha: 0.14),
+                                              borderRadius:
+                                                  BorderRadius.circular(8),
+                                            ),
+                                            child: Text(
+                                              e.categoryName,
+                                              style: TextStyle(
+                                                fontSize: 10.5,
+                                                color: catColor,
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Text(
+                                            DateFormat('d MMM').format(e.date),
+                                            style: theme.textTheme.bodySmall
+                                                ?.copyWith(
+                                              color: theme
+                                                  .colorScheme.onSurfaceVariant,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    Text(
+                                      '${e.transactionType == 'income' ? '+' : '-'}${formatINR(e.amount)}',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w900,
+                                        fontSize: 15,
+                                        color: e.transactionType == 'income'
+                                            ? AppColors.income
+                                            : AppColors.expense,
+                                      ),
+                                    ),
+                                    if (e.note.isNotEmpty) ...[
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        e.note,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style:
+                                            theme.textTheme.bodySmall?.copyWith(
+                                          color: theme
+                                              .colorScheme.onSurfaceVariant,
+                                          fontSize: 10.5,
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+
+                      if (idx < 8) {
+                        return card
+                            .animate()
+                            .fadeIn(duration: 240.ms, delay: (idx * 24).ms)
+                            .slideY(
+                                begin: 0.06,
+                                end: 0.0,
+                                curve: Curves.easeOutCubic);
+                      }
+                      return card;
+                    },
+                  ),
+          ),
+        ],
+      ),
+    );
+
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: const Text(
-          'Interactive Expense Stream',
-          style: TextStyle(fontWeight: FontWeight.bold),
+          'Activity & Transactions',
+          style: TextStyle(fontWeight: FontWeight.w800),
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.share_rounded),
+            icon: const Icon(Icons.ios_share_rounded, size: 20),
             tooltip: 'Export CSV Report',
             onPressed: () {
+              HapticFeedback.selectionClick();
               CsvExporter.exportAndShareExpenses(
                 expenses: filteredList,
                 month: expenseProvider.selectedMonth,
               );
             },
           ),
+          const SizedBox(width: 4),
         ],
       ),
-      body: AmbientCircleBackground(
-        child: SafeArea(
-          child: Column(
-            children: [
-              // Filter Bar Container
-              Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                child: Column(
-                  children: [
-                    // Instant Search Input
-                    TextField(
-                      controller: _searchCtrl,
-                      decoration: InputDecoration(
-                        hintText: 'Search by title, category or note...',
-                        prefixIcon: const Icon(Icons.search_rounded),
-                        suffixIcon: _searchCtrl.text.isNotEmpty
-                            ? IconButton(
-                                icon: const Icon(Icons.clear_rounded),
-                                onPressed: () {
-                                  _searchCtrl.clear();
-                                  expenseProvider.setSearchQuery('');
-                                },
-                              )
-                            : null,
-                      ),
-                      onChanged: (val) => expenseProvider.setSearchQuery(val),
-                    ),
-                    const SizedBox(height: 12),
-
-                    // Quick Preset Chips
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: _presetFilters.map((preset) {
-                          final selected =
-                              expenseProvider.selectedPreset == preset;
-                          return Padding(
-                            padding: const EdgeInsets.only(right: 8),
-                            child: ChoiceChip(
-                              label: Text(preset),
-                              selected: selected,
-                              selectedColor: AppColors.emerald.withOpacity(0.2),
-                              onSelected: (_) =>
-                                  expenseProvider.setPresetFilter(preset),
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-
-                    // Category & Ordering Selectors
-                    Row(
-                      children: [
-                        Expanded(
-                          child: DropdownButtonFormField<int?>(
-                            value: expenseProvider.selectedCategoryId,
-                            decoration: const InputDecoration(
-                              contentPadding: EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 8),
-                              hintText: 'All Categories',
-                            ),
-                            items: [
-                              const DropdownMenuItem<int?>(
-                                value: null,
-                                child: Text('All Categories'),
-                              ),
-                              ...categoryProvider.categories.map((c) {
-                                return DropdownMenuItem<int?>(
-                                  value: c.id,
-                                  child: Text(c.name),
-                                );
-                              }),
-                            ],
-                            onChanged: (val) =>
-                                expenseProvider.setCategoryFilter(val),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: DropdownButtonFormField<String>(
-                            value: expenseProvider.ordering,
-                            decoration: const InputDecoration(
-                              contentPadding: EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 8),
-                            ),
-                            items: const [
-                              DropdownMenuItem(
-                                  value: '-date', child: Text('Newest First')),
-                              DropdownMenuItem(
-                                  value: 'date', child: Text('Oldest First')),
-                              DropdownMenuItem(
-                                  value: '-amount',
-                                  child: Text('Highest Spend')),
-                              DropdownMenuItem(
-                                  value: 'amount', child: Text('Lowest Spend')),
-                            ],
-                            onChanged: (val) {
-                              if (val != null) expenseProvider.setOrdering(val);
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-
-                    // Total Count & Filtered Sum Badge
-                    GlassCard(
-                      borderRadius: 16,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 10),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            '${filteredList.length} expenses found',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: theme.colorScheme.onSurfaceVariant,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          Text(
-                            'Total: ${formatINR(totalSum)}',
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.emerald,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+      body: widget.standalone
+          ? AmbientCircleBackground(child: bodyContent)
+          : bodyContent,
+      floatingActionButton: BouncyTap(
+        enableHaptic: true,
+        onTap: () => AddEditExpenseModal.show(context),
+        child: Container(
+          height: 50,
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          decoration: BoxDecoration(
+            color: AppColors.ctaBg(isDark),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: AppColors.ctaBorder(isDark)),
+            boxShadow: [
+              BoxShadow(
+                color: (isDark ? Colors.black : const Color(0xFF0F172A))
+                    .withValues(alpha: isDark ? 0.45 : 0.20),
+                blurRadius: 18,
+                offset: const Offset(0, 6),
               ),
-
-              // Staggered Animated List Stream
-              Expanded(
-                child: filteredList.isEmpty
-                    ? Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.receipt_long_outlined,
-                              size: 64,
-                              color: theme.colorScheme.onSurfaceVariant
-                                  .withOpacity(0.4),
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              'No transactions match your query.',
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
-                        ),
-                      )
-                    : ListView.builder(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 8),
-                        itemCount: filteredList.length,
-                        itemBuilder: (ctx, idx) {
-                          final e = filteredList[idx];
-                          final catColor = _getCategoryColor(e.categoryName);
-                          final catIcon = _getCategoryIcon(e.categoryName);
-
-                          return Dismissible(
-                            key: ValueKey('expense-${e.id ?? idx}'),
-                            direction: DismissDirection.endToStart,
-                            background: Container(
-                              margin: const EdgeInsets.only(bottom: 10),
-                              decoration: BoxDecoration(
-                                color: AppColors.rose,
-                                borderRadius: BorderRadius.circular(24),
-                              ),
-                              alignment: Alignment.centerRight,
-                              padding: const EdgeInsets.only(right: 20),
-                              child: const Icon(Icons.delete_forever_rounded,
-                                  color: Colors.white, size: 28),
-                            ),
-                            confirmDismiss: (_) async {
-                              await _confirmDelete(e);
-                              return false;
-                            },
-                            child: GlassCard(
-                              borderRadius: 24,
-                              margin: const EdgeInsets.only(bottom: 10),
-                              padding: const EdgeInsets.all(14),
-                              onTap: () => AddEditExpenseModal.show(context,
-                                  existing: e),
-                              child: Row(
-                                children: [
-                                  // Category Icon Avatar
-                                  Container(
-                                    padding: const EdgeInsets.all(12),
-                                    decoration: BoxDecoration(
-                                      color: catColor.withOpacity(0.15),
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
-                                        color: catColor.withOpacity(0.3),
-                                      ),
-                                    ),
-                                    child: Icon(catIcon,
-                                        color: catColor, size: 20),
-                                  ),
-                                  const SizedBox(width: 14),
-
-                                  // Details
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          e.title,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 15,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 4),
-                                        Row(
-                                          children: [
-                                            Container(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                      horizontal: 8,
-                                                      vertical: 2),
-                                              decoration: BoxDecoration(
-                                                color:
-                                                    catColor.withOpacity(0.15),
-                                                borderRadius:
-                                                    BorderRadius.circular(8),
-                                              ),
-                                              child: Text(
-                                                e.categoryName,
-                                                style: TextStyle(
-                                                  fontSize: 10,
-                                                  color: catColor,
-                                                  fontWeight: FontWeight.bold,
-                                                ),
-                                              ),
-                                            ),
-                                            const SizedBox(width: 8),
-                                            Text(
-                                              DateFormat('d MMM')
-                                                  .format(e.date),
-                                              style: theme.textTheme.bodySmall
-                                                  ?.copyWith(
-                                                color: theme.colorScheme
-                                                    .onSurfaceVariant,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  const SizedBox(width: 10),
-
-                                  // Amount
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.end,
-                                    children: [
-                                      Text(
-                                        '${e.transactionType == 'income' ? '+' : '-'}${formatINR(e.amount)}',
-                                        style: TextStyle(
-                                          fontWeight: FontWeight.w900,
-                                          fontSize: 15,
-                                          color: e.transactionType == 'income'
-                                              ? AppColors.emerald
-                                              : AppColors.rose,
-                                        ),
-                                      ),
-                                      if (e.note.isNotEmpty) ...[
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          e.note,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: theme.textTheme.bodySmall
-                                              ?.copyWith(
-                                            color: theme
-                                                .colorScheme.onSurfaceVariant,
-                                            fontSize: 10,
-                                          ),
-                                        ),
-                                      ],
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            )
-                                .animate()
-                                .fadeIn(duration: 300.ms, delay: (idx * 35).ms)
-                                .slideY(begin: 0.1, end: 0.0),
-                          );
-                        },
-                      ),
+            ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.add_rounded,
+                  size: 20, color: AppColors.ctaFg(isDark)),
+              const SizedBox(width: 6),
+              Text(
+                'Add Expense',
+                style: TextStyle(
+                  color: AppColors.ctaFg(isDark),
+                  fontWeight: FontWeight.w800,
+                  fontSize: 13.5,
+                ),
               ),
             ],
           ),
         ),
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => AddEditExpenseModal.show(context),
-        icon: const Icon(Icons.add_rounded),
-        label: const Text('Add Expense'),
       ),
     );
   }

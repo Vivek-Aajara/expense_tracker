@@ -8,7 +8,7 @@ import '../providers/expense_provider.dart';
 import '../utils/currency_formatter.dart';
 import '../widgets/ambient_circle_background.dart';
 import '../widgets/app_logo.dart';
-import '../widgets/glass_card.dart';
+import '../widgets/paisio_bottom_nav.dart';
 import 'analytics/analytics_screen.dart';
 import 'auth/auth_screen.dart';
 import 'budget/budget_modal.dart';
@@ -37,12 +37,40 @@ class _MainShellState extends State<MainShell> {
     });
   }
 
-  final List<Widget> _pages = const [
-    DashboardScreen(),
-    TransactionsScreen(),
-    AnalyticsScreen(),
-    ProfileScreen(),
-    SettingsScreen(),
+  late final List<Widget> _pages = [
+    DashboardScreen(onViewAll: () => setState(() => _selectedIndex = 1)),
+    const TransactionsScreen(),
+    const AnalyticsScreen(),
+    const ProfileScreen(),
+    const SettingsScreen(),
+  ];
+
+  static const _navTabs = [
+    PaisioNavTab(
+      icon: Icons.grid_view_outlined,
+      activeIcon: Icons.grid_view_rounded,
+      label: 'Home',
+    ),
+    PaisioNavTab(
+      icon: Icons.receipt_long_outlined,
+      activeIcon: Icons.receipt_long_rounded,
+      label: 'Activity',
+    ),
+    PaisioNavTab(
+      icon: Icons.analytics_outlined,
+      activeIcon: Icons.analytics_rounded,
+      label: 'Analytics',
+    ),
+    PaisioNavTab(
+      icon: Icons.person_outline_rounded,
+      activeIcon: Icons.person_rounded,
+      label: 'Profile',
+    ),
+    PaisioNavTab(
+      icon: Icons.settings_outlined,
+      activeIcon: Icons.settings_rounded,
+      label: 'Settings',
+    ),
   ];
 
   Future<void> _confirmLogout(BuildContext context) async {
@@ -61,7 +89,10 @@ class _MainShellState extends State<MainShell> {
             child: const Text('Cancel'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.rose),
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.rose,
+              foregroundColor: Colors.white,
+            ),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Sign Out'),
           ),
@@ -84,6 +115,7 @@ class _MainShellState extends State<MainShell> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final accent = AppColors.accent(isDark);
     final authProvider = context.watch<AuthProvider>();
     final expenseProvider = context.watch<ExpenseProvider>();
     final categoryProvider = context.watch<CategoryProvider>();
@@ -93,27 +125,25 @@ class _MainShellState extends State<MainShell> {
     final isWide = mediaWidth >= 900;
 
     final summary = expenseProvider.summary;
-    final totalSpent = summary?.total ?? 0.0;
+    final totalSpent = summary?.expenseTotal ?? summary?.total ?? 0.0;
     final budget = expenseProvider.monthlyBudget;
     final budgetRatio = budget > 0 ? (totalSpent / budget) : 0.0;
 
-    // Left Navigation Sidebar Widget
     Widget buildSidebar() {
       return Container(
         width: 260,
         decoration: BoxDecoration(
           color: isDark
-              ? const Color(0xFF161B34).withValues(alpha: 0.54)
-              : Colors.white.withValues(alpha: 0.56),
+              ? const Color(0xFF0E1426).withValues(alpha: 0.72)
+              : Colors.white.withValues(alpha: 0.72),
           border: Border(
             right: BorderSide(
-              color: Colors.white.withValues(alpha: isDark ? 0.12 : 0.70),
+              color: Colors.white.withValues(alpha: isDark ? 0.12 : 0.78),
             ),
           ),
         ),
         child: Column(
           children: [
-            // Top App Logo
             const Padding(
               padding: EdgeInsets.fromLTRB(20, 20, 20, 16),
               child: PaisioLogo(size: 40, showText: true),
@@ -121,7 +151,6 @@ class _MainShellState extends State<MainShell> {
             const Divider(height: 1, indent: 16, endIndent: 16),
             const SizedBox(height: 12),
 
-            // Nav Menu Items
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -170,7 +199,6 @@ class _MainShellState extends State<MainShell> {
               ),
             ),
 
-            // Monthly Budget Widget Box in Sidebar
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               padding: const EdgeInsets.all(14),
@@ -202,8 +230,8 @@ class _MainShellState extends State<MainShell> {
                       InkWell(
                         onTap: () => BudgetModal.show(context),
                         borderRadius: BorderRadius.circular(8),
-                        child: const Icon(Icons.edit_note_rounded,
-                            size: 16, color: AppColors.emerald),
+                        child: Icon(Icons.edit_note_rounded,
+                            size: 16, color: accent),
                       ),
                     ],
                   ),
@@ -232,7 +260,7 @@ class _MainShellState extends State<MainShell> {
                     child: LinearProgressIndicator(
                       value: budgetRatio.clamp(0.0, 1.0),
                       minHeight: 6,
-                      color: AppColors.emerald,
+                      color: accent,
                       backgroundColor: isDark ? Colors.white12 : Colors.black12,
                     ),
                   ),
@@ -248,7 +276,6 @@ class _MainShellState extends State<MainShell> {
               ),
             ),
 
-            // Bottom Profile Box with Log Out Button
             Container(
               margin: const EdgeInsets.fromLTRB(14, 0, 14, 16),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -266,15 +293,15 @@ class _MainShellState extends State<MainShell> {
                 children: [
                   CircleAvatar(
                     radius: 16,
-                    backgroundColor: AppColors.emerald.withOpacity(0.2),
+                    backgroundColor: accent.withValues(alpha: 0.16),
                     child: Text(
                       user?.username.isNotEmpty == true
                           ? user!.username[0].toUpperCase()
                           : 'V',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.emerald,
+                        color: accent,
                       ),
                     ),
                   ),
@@ -297,7 +324,7 @@ class _MainShellState extends State<MainShell> {
                           'Active Account',
                           style: TextStyle(
                             fontSize: 10,
-                            color: AppColors.emerald,
+                            color: AppColors.income,
                           ),
                         ),
                       ],
@@ -335,51 +362,19 @@ class _MainShellState extends State<MainShell> {
       );
     }
 
-    // Mobile View with Bottom Navigation Bar
+    // Mobile View with Floating Frosted Bottom Navigation Dock
     return Scaffold(
+      extendBody: true,
       body: AmbientCircleBackground(
         child: IndexedStack(
           index: _selectedIndex,
           children: _pages,
         ),
       ),
-      bottomNavigationBar: GlassCard(
-        borderRadius: 0,
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: BottomNavigationBar(
-          currentIndex: _selectedIndex,
-          onTap: (idx) => setState(() => _selectedIndex = idx),
-          type: BottomNavigationBarType.fixed,
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          selectedItemColor: AppColors.emerald,
-          unselectedItemColor: theme.colorScheme.onSurfaceVariant,
-          selectedLabelStyle:
-              const TextStyle(fontWeight: FontWeight.bold, fontSize: 11),
-          unselectedLabelStyle: const TextStyle(fontSize: 11),
-          items: const [
-            BottomNavigationBarItem(
-              icon: Icon(Icons.grid_view_rounded),
-              label: 'Dashboard',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.receipt_long_rounded),
-              label: 'Transactions',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.analytics_rounded),
-              label: 'Analytics',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.person_rounded),
-              label: 'Profile',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.settings_rounded),
-              label: 'Settings',
-            ),
-          ],
-        ),
+      bottomNavigationBar: PaisioBottomNavBar(
+        currentIndex: _selectedIndex,
+        onTap: (idx) => setState(() => _selectedIndex = idx),
+        tabs: _navTabs,
       ),
     );
   }
@@ -403,12 +398,13 @@ class _NavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final accent = AppColors.accent(isDark);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 4),
       child: Material(
-        color:
-            selected ? AppColors.emerald.withOpacity(0.15) : Colors.transparent,
+        color: selected ? accent.withValues(alpha: 0.14) : Colors.transparent,
         borderRadius: BorderRadius.circular(14),
         child: InkWell(
           onTap: onTap,
@@ -420,9 +416,7 @@ class _NavItem extends StatelessWidget {
                 Icon(
                   icon,
                   size: 20,
-                  color: selected
-                      ? AppColors.emerald
-                      : theme.colorScheme.onSurfaceVariant,
+                  color: selected ? accent : theme.colorScheme.onSurfaceVariant,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -431,9 +425,7 @@ class _NavItem extends StatelessWidget {
                     style: TextStyle(
                       fontWeight: selected ? FontWeight.bold : FontWeight.w600,
                       fontSize: 14,
-                      color: selected
-                          ? AppColors.emerald
-                          : theme.colorScheme.onSurface,
+                      color: selected ? accent : theme.colorScheme.onSurface,
                     ),
                   ),
                 ),
@@ -442,15 +434,15 @@ class _NavItem extends StatelessWidget {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(
-                      color: AppColors.emerald.withOpacity(0.2),
+                      color: accent.withValues(alpha: 0.16),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
                       badge!,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.emerald,
+                        color: accent,
                       ),
                     ),
                   ),

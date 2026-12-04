@@ -9,6 +9,8 @@ class GlassCard extends StatelessWidget {
   final Color? color;
   final Border? border;
   final VoidCallback? onTap;
+  final bool enableBlur;
+  final double blurSigma;
 
   const GlassCard({
     super.key,
@@ -19,6 +21,8 @@ class GlassCard extends StatelessWidget {
     this.color,
     this.border,
     this.onTap,
+    this.enableBlur = false,
+    this.blurSigma = 12.0,
   });
 
   @override
@@ -26,60 +30,87 @@ class GlassCard extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    // Matching CSS tokens: --glass / --glass-strong / --glass-border
-    final glassColor = color ??
+    final baseColor = color ??
         (isDark
-            ? const Color(0xFF161B34).withOpacity(0.54)
-            : Colors.white.withOpacity(0.56));
+            ? const Color(0xFF12182B).withValues(alpha: enableBlur ? 0.68 : 0.80)
+            : Colors.white.withValues(alpha: enableBlur ? 0.72 : 0.84));
 
     final glassBorder = border ??
         Border.all(
           color: isDark
-              ? Colors.white.withOpacity(0.12)
-              : Colors.white.withOpacity(0.78),
+              ? Colors.white.withValues(alpha: 0.11)
+              : Colors.white.withValues(alpha: 0.88),
           width: 1.0,
         );
 
-    Widget cardBody = Container(
+    final decoration = BoxDecoration(
+      color: color != null ? baseColor : null,
+      gradient: color == null
+          ? LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: isDark
+                  ? [
+                      const Color(0xFF182039).withValues(
+                          alpha: enableBlur ? 0.72 : 0.84),
+                      const Color(0xFF0E1426).withValues(
+                          alpha: enableBlur ? 0.68 : 0.78),
+                    ]
+                  : [
+                      Colors.white.withValues(alpha: enableBlur ? 0.84 : 0.92),
+                      const Color(0xFFF4F7FD).withValues(
+                          alpha: enableBlur ? 0.72 : 0.80),
+                    ],
+            )
+          : null,
+      borderRadius: BorderRadius.circular(borderRadius),
+      border: glassBorder,
+      boxShadow: [
+        BoxShadow(
+          color: (isDark ? Colors.black : const Color(0xFF0F172A))
+              .withValues(alpha: isDark ? 0.30 : 0.06),
+          blurRadius: isDark ? 20 : 18,
+          spreadRadius: -3,
+          offset: const Offset(0, 8),
+        ),
+      ],
+    );
+
+    Widget content = Padding(
       padding: padding ?? const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: glassColor,
-        borderRadius: BorderRadius.circular(borderRadius),
-        border: glassBorder,
-        boxShadow: [
-          BoxShadow(
-            color: (isDark ? Colors.black : const Color(0xFF4F46E5))
-                .withValues(alpha: isDark ? 0.35 : 0.08),
-            blurRadius: 28,
-            spreadRadius: -2,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
       child: child,
     );
 
     if (onTap != null) {
-      cardBody = Material(
+      content = Material(
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(borderRadius),
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(borderRadius),
-          child: cardBody,
+          child: content,
         ),
       );
     }
 
-    return Container(
-      margin: margin ?? const EdgeInsets.all(0),
-      child: ClipRRect(
+    Widget surface = Container(
+      decoration: decoration,
+      child: content,
+    );
+
+    if (enableBlur) {
+      surface = ClipRRect(
         borderRadius: BorderRadius.circular(borderRadius),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
-          child: cardBody,
+          filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
+          child: surface,
         ),
-      ),
-    );
+      );
+    }
+
+    if (margin != null) {
+      return Padding(padding: margin!, child: surface);
+    }
+    return surface;
   }
 }

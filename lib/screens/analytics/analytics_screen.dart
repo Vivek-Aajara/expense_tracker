@@ -42,7 +42,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     final expenseProvider = context.watch<ExpenseProvider>();
 
     final summary = expenseProvider.summary;
-    final totalSpent = summary?.total ?? 0.0;
+    final totalSpent = summary?.expenseTotal ?? summary?.total ?? 0.0;
     final byCat = summary?.byCategory ?? [];
 
     final budget = expenseProvider.monthlyBudget;
@@ -50,14 +50,19 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     final isOver = budget > 0 && totalSpent > budget;
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: const Text(
           'Financial Analytics & Insights',
-          style: TextStyle(fontWeight: FontWeight.bold),
+          style: TextStyle(fontWeight: FontWeight.w800),
         ),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+      body: SafeArea(
+        bottom: false,
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(
+              parent: AlwaysScrollableScrollPhysics()),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 124),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -431,6 +436,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               })(),
             ],
           ],
+        ),
         ),
       ),
     );

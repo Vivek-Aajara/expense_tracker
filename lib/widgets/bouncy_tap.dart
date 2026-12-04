@@ -1,21 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
-/// Provides a satisfying tactile physical bounce and glass press feedback
-/// for buttons, cards, and interactive elements.
+/// Provides a tactile spring bounce feedback for buttons, cards, and chips.
 class BouncyTap extends StatefulWidget {
   final Widget child;
   final VoidCallback? onTap;
   final double scaleDown;
   final Duration duration;
   final HitTestBehavior behavior;
+  final bool enableHaptic;
 
   const BouncyTap({
     super.key,
     required this.child,
     this.onTap,
-    this.scaleDown = 0.95,
-    this.duration = const Duration(milliseconds: 140),
+    this.scaleDown = 0.96,
+    this.duration = const Duration(milliseconds: 110),
     this.behavior = HitTestBehavior.opaque,
+    this.enableHaptic = false,
   });
 
   @override
@@ -34,7 +36,7 @@ class _BouncyTapState extends State<BouncyTap>
     _controller = AnimationController(
       vsync: this,
       duration: widget.duration,
-      reverseDuration: const Duration(milliseconds: 220),
+      reverseDuration: const Duration(milliseconds: 190),
     );
     _scaleAnimation = Tween<double>(
       begin: 1.0,
@@ -63,6 +65,9 @@ class _BouncyTapState extends State<BouncyTap>
   void _handleTapUp(TapUpDetails _) {
     if (widget.onTap != null) {
       _controller.reverse();
+      if (widget.enableHaptic) {
+        HapticFeedback.selectionClick();
+      }
       widget.onTap!();
     }
   }
@@ -79,8 +84,12 @@ class _BouncyTapState extends State<BouncyTap>
       cursor: widget.onTap != null
           ? SystemMouseCursors.click
           : SystemMouseCursors.basic,
-      onEnter: (_) => setState(() => _isHovered = true),
-      onExit: (_) => setState(() => _isHovered = false),
+      onEnter: (_) {
+        if (!_isHovered) setState(() => _isHovered = true);
+      },
+      onExit: (_) {
+        if (_isHovered) setState(() => _isHovered = false);
+      },
       child: GestureDetector(
         behavior: widget.behavior,
         onTapDown: _handleTapDown,
@@ -89,7 +98,7 @@ class _BouncyTapState extends State<BouncyTap>
         child: AnimatedBuilder(
           animation: _scaleAnimation,
           builder: (context, child) {
-            final scale = _scaleAnimation.value * (_isHovered ? 1.015 : 1.0);
+            final scale = _scaleAnimation.value * (_isHovered ? 1.012 : 1.0);
             return Transform.scale(
               scale: scale,
               child: child,

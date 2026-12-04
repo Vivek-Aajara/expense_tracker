@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 
 class AmbientCircleBackground extends StatefulWidget {
   final Widget child;
@@ -13,20 +14,23 @@ class AmbientCircleBackground extends StatefulWidget {
 
 class _AmbientCircleBackgroundState extends State<AmbientCircleBackground>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
+  late final Ticker _ticker;
+  final ValueNotifier<double> _seconds = ValueNotifier<double>(0.0);
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 24),
-    )..repeat();
+    // Monotonic elapsed-time ticker avoids loop seam jumps and renders smoothly
+    // at native display refresh rates (60/90/120Hz) without widget rebuilds.
+    _ticker = createTicker((elapsed) {
+      _seconds.value = elapsed.inMicroseconds / 1000000.0;
+    })..start();
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _ticker.dispose();
+    _seconds.dispose();
     super.dispose();
   }
 
@@ -36,16 +40,26 @@ class _AmbientCircleBackgroundState extends State<AmbientCircleBackground>
 
     return Stack(
       children: [
-        // Base canvas filling entire background
+        // Static base atmospheric gradient (isolated in its own RepaintBoundary)
         Positioned.fill(
           child: RepaintBoundary(
-            child: AnimatedBuilder(
-              animation: _controller,
-              builder: (context, _) => CustomPaint(
-                painter: _ExpenseDashboardCanvasPainter(
-                  progress: _controller.value,
-                  isDark: isDark,
-                ),
+            child: CustomPaint(
+              isComplex: true,
+              willChange: false,
+              painter: _StaticAtmospherePainter(isDark: isDark),
+            ),
+          ),
+        ),
+
+        // Smooth 90/120fps animated orbs, halo rings, and rising glass bubbles
+        Positioned.fill(
+          child: RepaintBoundary(
+            child: CustomPaint(
+              isComplex: true,
+              willChange: true,
+              painter: _FluidAmbientPainter(
+                secondsListenable: _seconds,
+                isDark: isDark,
               ),
             ),
           ),
@@ -58,43 +72,13 @@ class _AmbientCircleBackgroundState extends State<AmbientCircleBackground>
   }
 }
 
-/// Multi-layered background:
-/// 1. Radial atmospheric gradients (Page theme)
-/// 2. 7 Multi-sized liquid color orbs drifting organically
-/// 3. Concentric glass halo rings pulsing gently
-/// 4. Translucent iOS-style glass bubbles rising smoothly
-class _ExpenseDashboardCanvasPainter extends CustomPainter {
-  final double progress;
+class _StaticAtmospherePainter extends CustomPainter {
   final bool isDark;
 
-  _ExpenseDashboardCanvasPainter({
-    required this.progress,
-    required this.isDark,
-  });
-
-  // [leftRatio, size, speedRatio, delayPhase, driftPx]
-  static const _bubbles = [
-    [0.05, 18.0, 1.1, 0.1, 26.0],
-    [0.12, 42.0, 0.7, 0.45, -32.0],
-    [0.20, 16.0, 1.3, 0.25, 20.0],
-    [0.28, 56.0, 0.6, 0.7, -40.0],
-    [0.36, 24.0, 0.95, 0.35, 28.0],
-    [0.44, 14.0, 1.4, 0.15, -18.0],
-    [0.52, 64.0, 0.55, 0.8, -44.0],
-    [0.60, 20.0, 1.15, 0.4, 24.0],
-    [0.68, 46.0, 0.75, 0.6, -30.0],
-    [0.76, 16.0, 1.25, 0.2, 28.0],
-    [0.84, 52.0, 0.65, 0.85, -34.0],
-    [0.92, 22.0, 1.05, 0.5, 22.0],
-    [0.16, 32.0, 0.85, 0.9, -24.0],
-    [0.64, 28.0, 0.9, 0.05, 20.0],
-  ];
+  const _StaticAtmospherePainter({required this.isDark});
 
   @override
   void paint(Canvas canvas, Size size) {
-    final t = progress * math.pi * 2;
-
-    // 1. Base Gradient Atmosphere
     final bgRect = Offset.zero & size;
     final bgPaint = Paint()
       ..shader = LinearGradient(
@@ -102,263 +86,261 @@ class _ExpenseDashboardCanvasPainter extends CustomPainter {
         end: Alignment.bottomRight,
         colors: isDark
             ? const [
-                Color(0xFF060814),
-                Color(0xFF0E1026),
-                Color(0xFF071625),
+                Color(0xFF050814),
+                Color(0xFF0B1224),
+                Color(0xFF071522),
               ]
             : const [
-                Color(0xFFE0E7FF),
-                Color(0xFFF3E8FF),
-                Color(0xFFE0F2FE),
+                Color(0xFFE7EFFA),
+                Color(0xFFF1F5FB),
+                Color(0xFFE2F2FA),
               ],
       ).createShader(bgRect);
     canvas.drawRect(bgRect, bgPaint);
 
-    // Radial accents in corners
-    final r1Center = Offset(size.width * 0.15, size.height * 0.15);
-    final r1Paint = Paint()
-      ..shader = RadialGradient(
-        colors: [
-          const Color(0xFF4F46E5).withValues(alpha: isDark ? 0.24 : 0.42),
-          Colors.transparent,
-        ],
-      ).createShader(Rect.fromCircle(center: r1Center, radius: size.width * 0.55));
-    canvas.drawCircle(r1Center, size.width * 0.55, r1Paint);
-
-    final r2Center = Offset(size.width * 0.85, size.height * 0.20);
-    final r2Paint = Paint()
-      ..shader = RadialGradient(
-        colors: [
-          const Color(0xFFEC4899).withValues(alpha: isDark ? 0.20 : 0.38),
-          Colors.transparent,
-        ],
-      ).createShader(Rect.fromCircle(center: r2Center, radius: size.width * 0.50));
-    canvas.drawCircle(r2Center, size.width * 0.50, r2Paint);
-
-    // 2. Drifting Multi-Colored Liquid Orbs
-    // Orb 1: Indigo
-    _drawOrb(
-      canvas,
-      center: Offset(
-        -40 + math.sin(t) * 36,
-        -20 + math.cos(t * 0.8) * 30,
-      ),
-      radius: 190 + math.sin(t * 1.1) * 20,
-      c1: isDark
-          ? const Color(0xFF818CF8).withValues(alpha: 0.36)
-          : const Color(0xFF4F46E5).withValues(alpha: 0.68),
-      c2: isDark
-          ? const Color(0xFF4F46E5).withValues(alpha: 0.16)
-          : const Color(0xFF818CF8).withValues(alpha: 0.32),
-    );
-
-    // Orb 2: Pink / Magenta
-    _drawOrb(
-      canvas,
-      center: Offset(
-        size.width + 30 - math.cos(t * 0.7) * 34,
-        size.height * 0.18 + math.sin(t * 0.9) * 28,
-      ),
-      radius: 160 + math.cos(t * 0.85) * 18,
-      c1: isDark
-          ? const Color(0xFFF472B6).withValues(alpha: 0.30)
-          : const Color(0xFFEC4899).withValues(alpha: 0.62),
-      c2: isDark
-          ? const Color(0xFFEC4899).withValues(alpha: 0.14)
-          : const Color(0xFFF472B6).withValues(alpha: 0.28),
-    );
-
-    // Orb 3: Sky Cyan
-    _drawOrb(
-      canvas,
-      center: Offset(
-        size.width * 0.3 + math.sin(t * 0.95 + 1.2) * 32,
-        size.height + 40 - math.cos(t * 0.8) * 30,
-      ),
-      radius: 170 + math.sin(t * 0.9) * 18,
-      c1: isDark
-          ? const Color(0xFF38BDF8).withValues(alpha: 0.30)
-          : const Color(0xFF0284C7).withValues(alpha: 0.60),
-      c2: isDark
-          ? const Color(0xFF0284C7).withValues(alpha: 0.12)
-          : const Color(0xFF38BDF8).withValues(alpha: 0.28),
-    );
-
-    // Orb 4: Warm Amber
-    _drawOrb(
-      canvas,
-      center: Offset(
-        size.width * 0.85 + math.cos(t * 1.05) * 26,
-        size.height * 0.82 + math.sin(t * 0.85) * 24,
-      ),
-      radius: 120 + math.sin(t * 1.2) * 14,
-      c1: isDark
-          ? const Color(0xFFFCD34D).withValues(alpha: 0.24)
-          : const Color(0xFFF59E0B).withValues(alpha: 0.58),
-      c2: isDark
-          ? const Color(0xFFF59E0B).withValues(alpha: 0.10)
-          : const Color(0xFFFCD34D).withValues(alpha: 0.26),
-    );
-
-    // Orb 5: Mint Green
-    _drawOrb(
-      canvas,
-      center: Offset(
-        size.width * 0.08 + math.sin(t * 1.1 + 0.6) * 22,
-        size.height * 0.52 + math.cos(t * 0.9) * 24,
-      ),
-      radius: 90 + math.cos(t) * 10,
-      c1: isDark
-          ? const Color(0xFF6EE7B7).withValues(alpha: 0.22)
-          : const Color(0xFF10B981).withValues(alpha: 0.54),
-      c2: isDark
-          ? const Color(0xFF10B981).withValues(alpha: 0.09)
-          : const Color(0xFF6EE7B7).withValues(alpha: 0.24),
-    );
-
-    // Orb 6: Rose / Coral
-    _drawOrb(
-      canvas,
-      center: Offset(
-        size.width * 0.56 + math.cos(t * 0.8 + 2.0) * 22,
-        size.height * 0.44 + math.sin(t * 1.0) * 20,
-      ),
-      radius: 75 + math.sin(t * 1.15) * 8,
-      c1: isDark
-          ? const Color(0xFFFDA4AF).withValues(alpha: 0.20)
-          : const Color(0xFFF43F5E).withValues(alpha: 0.50),
-      c2: isDark
-          ? const Color(0xFFF43F5E).withValues(alpha: 0.08)
-          : const Color(0xFFFDA4AF).withValues(alpha: 0.22),
-    );
-
-    // 3. Concentric Glass Halo Rings (Pulsing)
-    final pulseScale1 = 1.0 + math.sin(t * 0.8) * 0.08;
-    final haloPaint1 = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = isDark ? 1.5 : 2.2
-      ..color = isDark
-          ? Colors.white.withValues(
-              alpha: (0.16 + math.sin(t * 0.8) * 0.08).clamp(0.08, 0.3))
-          : const Color(0xFF4F46E5).withValues(
-              alpha: (0.42 + math.sin(t * 0.8) * 0.12).clamp(0.24, 0.58));
+    // Corner atmospheric washes
+    final r1Center = Offset(size.width * 0.14, size.height * 0.14);
     canvas.drawCircle(
-      Offset(size.width + 40, -40),
-      190 * pulseScale1,
-      haloPaint1,
+      r1Center,
+      size.width * 0.56,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            const Color(0xFF0284C7).withValues(alpha: isDark ? 0.18 : 0.22),
+            Colors.transparent,
+          ],
+        ).createShader(
+            Rect.fromCircle(center: r1Center, radius: size.width * 0.56)),
     );
 
-    final pulseScale2 = 1.0 + math.cos(t * 0.8) * 0.08;
-    final haloPaint2 = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = isDark ? 1.5 : 2.2
-      ..color = isDark
-          ? Colors.white.withValues(
-              alpha: (0.14 + math.cos(t * 0.8) * 0.07).clamp(0.06, 0.26))
-          : const Color(0xFFEC4899).withValues(
-              alpha: (0.38 + math.cos(t * 0.8) * 0.10).clamp(0.20, 0.54));
+    final r2Center = Offset(size.width * 0.88, size.height * 0.22);
     canvas.drawCircle(
-      Offset(-30, size.height + 30),
-      150 * pulseScale2,
-      haloPaint2,
+      r2Center,
+      size.width * 0.52,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            const Color(0xFF0D9488).withValues(alpha: isDark ? 0.14 : 0.20),
+            Colors.transparent,
+          ],
+        ).createShader(
+            Rect.fromCircle(center: r2Center, radius: size.width * 0.52)),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_StaticAtmospherePainter oldDelegate) =>
+      oldDelegate.isDark != isDark;
+}
+
+class _FluidAmbientPainter extends CustomPainter {
+  final ValueNotifier<double> secondsListenable;
+  final bool isDark;
+
+  _FluidAmbientPainter({
+    required this.secondsListenable,
+    required this.isDark,
+  }) : super(repaint: secondsListenable);
+
+  // [leftRatio, size, speedCyclesPerSec, initialPhase, driftPx]
+  static const _bubbles = [
+    [0.06, 16.0, 0.042, 0.10, 22.0],
+    [0.14, 38.0, 0.028, 0.45, -26.0],
+    [0.23, 14.0, 0.048, 0.25, 18.0],
+    [0.32, 50.0, 0.024, 0.70, -30.0],
+    [0.42, 22.0, 0.036, 0.35, 22.0],
+    [0.52, 56.0, 0.022, 0.80, -34.0],
+    [0.62, 18.0, 0.044, 0.40, 20.0],
+    [0.72, 42.0, 0.030, 0.60, -24.0],
+    [0.82, 16.0, 0.046, 0.20, 22.0],
+    [0.91, 46.0, 0.026, 0.85, -26.0],
+    [0.19, 28.0, 0.032, 0.90, -20.0],
+    [0.67, 26.0, 0.034, 0.05, 18.0],
+  ];
+
+  final Paint _orbPaint = Paint();
+  final Paint _haloPaint = Paint()..style = PaintingStyle.stroke;
+  final Paint _bubbleFillPaint = Paint();
+  final Paint _bubbleRingPaint = Paint()..style = PaintingStyle.stroke;
+  final Paint _glintPaint = Paint();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = secondsListenable.value;
+    // Slow, serene angular frequencies (~22-36s per full cycle, never resets)
+    final t1 = s * 0.24;
+    final t2 = s * 0.19;
+    final t3 = s * 0.29;
+
+    // 1. Drifting Liquid Orbs (Cohesive Ocean Cyan / Teal / Indigo / Warm Amber)
+    _drawOrb(
+      canvas,
+      center: Offset(
+        size.width * 0.08 + math.sin(t1) * 34,
+        size.height * 0.06 + math.cos(t2) * 28,
+      ),
+      radius: 185 + math.sin(t3 * 0.8) * 16,
+      c1: isDark
+          ? const Color(0xFF0EA5E9).withValues(alpha: 0.24)
+          : const Color(0xFF38BDF8).withValues(alpha: 0.42),
+      c2: isDark
+          ? const Color(0xFF0284C7).withValues(alpha: 0.09)
+          : const Color(0xFF7DD3FC).withValues(alpha: 0.18),
     );
 
-    // 4. Rising Translucent Glass Bubbles
+    _drawOrb(
+      canvas,
+      center: Offset(
+        size.width * 0.94 - math.cos(t2 * 0.9) * 32,
+        size.height * 0.20 + math.sin(t1 * 1.1) * 26,
+      ),
+      radius: 165 + math.cos(t2) * 14,
+      c1: isDark
+          ? const Color(0xFF4F46E5).withValues(alpha: 0.24)
+          : const Color(0xFF6366F1).withValues(alpha: 0.34),
+      c2: isDark
+          ? const Color(0xFF4338CA).withValues(alpha: 0.08)
+          : const Color(0xFFA5B4FC).withValues(alpha: 0.15),
+    );
+
+    _drawOrb(
+      canvas,
+      center: Offset(
+        size.width * 0.28 + math.sin(t2 + 1.4) * 30,
+        size.height * 0.96 - math.cos(t1 * 0.85) * 26,
+      ),
+      radius: 170 + math.sin(t1) * 15,
+      c1: isDark
+          ? const Color(0xFF14B8A6).withValues(alpha: 0.22)
+          : const Color(0xFF2DD4BF).withValues(alpha: 0.38),
+      c2: isDark
+          ? const Color(0xFF0D9488).withValues(alpha: 0.08)
+          : const Color(0xFF99F6E4).withValues(alpha: 0.16),
+    );
+
+    _drawOrb(
+      canvas,
+      center: Offset(
+        size.width * 0.84 + math.cos(t3 * 0.75) * 24,
+        size.height * 0.80 + math.sin(t2 * 1.05) * 24,
+      ),
+      radius: 125 + math.sin(t3 * 0.9) * 12,
+      c1: isDark
+          ? const Color(0xFFF59E0B).withValues(alpha: 0.15)
+          : const Color(0xFFFBBF24).withValues(alpha: 0.34),
+      c2: isDark
+          ? const Color(0xFFD97706).withValues(alpha: 0.05)
+          : const Color(0xFFFDE68A).withValues(alpha: 0.14),
+    );
+
+    _drawOrb(
+      canvas,
+      center: Offset(
+        size.width * 0.52 + math.cos(t1 * 0.7 + 2.1) * 26,
+        size.height * 0.48 + math.sin(t3 * 0.7) * 22,
+      ),
+      radius: 105 + math.cos(t2 * 1.1) * 10,
+      c1: isDark
+          ? const Color(0xFF38BDF8).withValues(alpha: 0.12)
+          : const Color(0xFF60A5FA).withValues(alpha: 0.24),
+      c2: Colors.transparent,
+    );
+
+    // 2. Smooth Breathing Halo Rings
+    final pulse1 = 1.0 + math.sin(t1 * 1.2) * 0.06;
+    _haloPaint
+      ..strokeWidth = isDark ? 1.2 : 1.8
+      ..color = isDark
+          ? Colors.white.withValues(alpha: 0.11 + math.sin(t1 * 1.2) * 0.04)
+          : const Color(0xFF0284C7)
+              .withValues(alpha: 0.22 + math.sin(t1 * 1.2) * 0.06);
+    canvas.drawCircle(
+      Offset(size.width + 36, -36),
+      188 * pulse1,
+      _haloPaint,
+    );
+
+    final pulse2 = 1.0 + math.cos(t2 * 1.2) * 0.06;
+    _haloPaint
+      ..strokeWidth = isDark ? 1.2 : 1.8
+      ..color = isDark
+          ? const Color(0xFF38BDF8)
+              .withValues(alpha: 0.11 + math.cos(t2 * 1.2) * 0.04)
+          : const Color(0xFF0D9488)
+              .withValues(alpha: 0.20 + math.cos(t2 * 1.2) * 0.06);
+    canvas.drawCircle(
+      Offset(-28, size.height + 28),
+      152 * pulse2,
+      _haloPaint,
+    );
+
+    // 3. Silky Rising Translucent Glass Bubbles (no MaskFilter.blur overhead)
     for (final b in _bubbles) {
       final leftRatio = b[0];
       final bSize = b[1];
       final speed = b[2];
-      final delay = b[3];
+      final phase = b[3];
       final driftPx = b[4];
 
-      final cycle = (progress * speed + delay) % 1.0;
-      final y = size.height - cycle * (size.height + bSize * 2);
+      final cycle = (s * speed + phase) % 1.0;
+      final y = size.height + bSize - cycle * (size.height + bSize * 2.2);
       final drift = math.sin(cycle * math.pi * 2) * driftPx;
       final x = size.width * leftRatio + drift;
 
-      // Opacity fades in at bottom and out at top
+      // Smooth cosine ease-in/out envelope
       double opacity;
-      if (cycle < 0.1) {
-        opacity = cycle / 0.1;
-      } else if (cycle > 0.85) {
-        opacity = (1.0 - cycle) / 0.15;
+      if (cycle < 0.12) {
+        opacity = Curves.easeOut.transform(cycle / 0.12);
+      } else if (cycle > 0.84) {
+        opacity = Curves.easeIn.transform((1.0 - cycle) / 0.16);
       } else {
         opacity = 1.0;
       }
 
+      final center = Offset(x, y);
+      final radius = bSize / 2;
+      final bubbleRect = Rect.fromCenter(center: center, width: bSize, height: bSize);
+
       if (isDark) {
-        // NIGHT MODE: EXACT SAME CODE & VISUALS AS BEFORE
-        opacity = (opacity * 0.35).clamp(0.0, 1.0);
+        final a = (opacity * 0.30).clamp(0.0, 1.0);
+        _bubbleFillPaint.shader = RadialGradient(
+          center: const Alignment(-0.35, -0.35),
+          colors: [
+            Colors.white.withValues(alpha: a * 0.85),
+            const Color(0xFF38BDF8).withValues(alpha: a * 0.20),
+            Colors.transparent,
+          ],
+          stops: const [0.0, 0.55, 1.0],
+        ).createShader(bubbleRect);
+        canvas.drawCircle(center, radius, _bubbleFillPaint);
 
-        final bubbleRect = Rect.fromCenter(
-          center: Offset(x, y),
-          width: bSize,
-          height: bSize,
-        );
-
-        final bubbleFill = Paint()
-          ..shader = RadialGradient(
-            center: const Alignment(-0.35, -0.35),
-            colors: [
-              Colors.white.withValues(alpha: opacity * 0.9),
-              Colors.white.withValues(alpha: opacity * 0.18),
-              Colors.white.withValues(alpha: 0.02),
-            ],
-            stops: const [0.0, 0.55, 1.0],
-          ).createShader(bubbleRect);
-        canvas.drawCircle(Offset(x, y), bSize / 2, bubbleFill);
-
-        final bubbleRing = Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.0
-          ..color = Colors.white.withValues(alpha: opacity * 0.7);
-        canvas.drawCircle(Offset(x, y), bSize / 2, bubbleRing);
+        _bubbleRingPaint
+          ..strokeWidth = 0.9
+          ..color = Colors.white.withValues(alpha: a * 0.55);
+        canvas.drawCircle(center, radius, _bubbleRingPaint);
       } else {
-        // DAY MODE: ENHANCED CONTRAST, PRISMATIC SHEEN & CRISP EDGES
-        opacity = (opacity * 0.75).clamp(0.0, 1.0);
+        final a = (opacity * 0.65).clamp(0.0, 1.0);
+        _bubbleFillPaint.shader = RadialGradient(
+          center: const Alignment(-0.35, -0.35),
+          colors: [
+            Colors.white.withValues(alpha: a * 0.95),
+            const Color(0xFFBAE6FD).withValues(alpha: a * 0.42),
+            const Color(0xFFE0F2FE).withValues(alpha: a * 0.12),
+          ],
+          stops: const [0.0, 0.55, 1.0],
+        ).createShader(bubbleRect);
+        canvas.drawCircle(center, radius, _bubbleFillPaint);
 
-        final center = Offset(x, y);
-        final radius = bSize / 2;
+        _bubbleRingPaint
+          ..strokeWidth = 1.2
+          ..color = const Color(0xFF0284C7).withValues(alpha: a * 0.38);
+        canvas.drawCircle(center, radius, _bubbleRingPaint);
 
-        // Subtle ambient glass drop-shadow so the bubble lifts from light background
+        _glintPaint.color = Colors.white.withValues(alpha: a * 0.92);
         canvas.drawCircle(
-          Offset(x, y + 2.5),
-          radius,
-          Paint()
-            ..color = const Color(0xFF4F46E5).withValues(alpha: opacity * 0.18)
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.0),
-        );
-
-        // Pearlescent glass fill (translucent white highlight with soft lavender/cyan depth)
-        final bubbleRect = Rect.fromCenter(
-          center: center,
-          width: bSize,
-          height: bSize,
-        );
-        final bubbleFill = Paint()
-          ..shader = RadialGradient(
-            center: const Alignment(-0.35, -0.35),
-            colors: [
-              Colors.white.withValues(alpha: opacity * 0.95),
-              const Color(0xFFC7D2FE).withValues(alpha: opacity * 0.40),
-              const Color(0xFFE0E7FF).withValues(alpha: opacity * 0.15),
-            ],
-            stops: const [0.0, 0.50, 1.0],
-          ).createShader(bubbleRect);
-        canvas.drawCircle(center, radius, bubbleFill);
-
-        // Specular reflection ring (crisp violet/indigo glass edge)
-        final bubbleRing = Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.4
-          ..color = const Color(0xFF6366F1).withValues(alpha: opacity * 0.55);
-        canvas.drawCircle(center, radius, bubbleRing);
-
-        // Tiny glossy glint on the upper-left of each bubble
-        canvas.drawCircle(
-          Offset(x - radius * 0.35, y - radius * 0.35),
-          (radius * 0.28).clamp(1.5, 5.0),
-          Paint()..color = Colors.white.withValues(alpha: opacity * 0.95),
+          Offset(x - radius * 0.34, y - radius * 0.34),
+          (radius * 0.25).clamp(1.4, 4.5),
+          _glintPaint,
         );
       }
     }
@@ -372,15 +354,15 @@ class _ExpenseDashboardCanvasPainter extends CustomPainter {
     required Color c2,
   }) {
     final rect = Rect.fromCircle(center: center, radius: radius);
-    final paint = Paint()
-      ..shader = RadialGradient(
-        colors: [c1, c2, Colors.transparent],
-        stops: const [0.0, 0.6, 1.0],
-      ).createShader(rect);
-    canvas.drawCircle(center, radius, paint);
+    _orbPaint.shader = RadialGradient(
+      colors: [c1, c2, Colors.transparent],
+      stops: const [0.0, 0.58, 1.0],
+    ).createShader(rect);
+    canvas.drawCircle(center, radius, _orbPaint);
   }
 
   @override
-  bool shouldRepaint(_ExpenseDashboardCanvasPainter oldDelegate) =>
-      oldDelegate.progress != progress || oldDelegate.isDark != isDark;
+  bool shouldRepaint(_FluidAmbientPainter oldDelegate) =>
+      oldDelegate.isDark != isDark ||
+      oldDelegate.secondsListenable != secondsListenable;
 }

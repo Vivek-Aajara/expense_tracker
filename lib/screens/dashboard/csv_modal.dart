@@ -405,42 +405,45 @@ Coffee with Team,350,Food,2026-11-18,expense''';
                     ),
                     const SizedBox(width: 8),
                     BouncyTap(
+                      enableHaptic: true,
                       onTap: _isImporting ? null : _handleImport,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 20, vertical: 12),
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFF6366F1), AppColors.primary],
-                          ),
-                          borderRadius: BorderRadius.circular(999),
+                          color: AppColors.ctaBg(isDark),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: AppColors.ctaBorder(isDark)),
                           boxShadow: [
                             BoxShadow(
-                              color: AppColors.primary.withValues(alpha: 0.35),
+                              color: (isDark
+                                      ? Colors.black
+                                      : const Color(0xFF0F172A))
+                                  .withValues(alpha: isDark ? 0.45 : 0.18),
                               blurRadius: 14,
                               offset: const Offset(0, 4),
                             ),
                           ],
                         ),
                         child: _isImporting
-                            ? const SizedBox(
+                            ? SizedBox(
                                 width: 18,
                                 height: 18,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: Colors.white,
+                                  color: AppColors.ctaFg(isDark),
                                 ),
                               )
-                            : const Row(
+                            : Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(Icons.file_upload_outlined,
-                                      size: 16, color: Colors.white),
-                                  SizedBox(width: 6),
+                                      size: 16, color: AppColors.ctaFg(isDark)),
+                                  const SizedBox(width: 6),
                                   Text(
                                     'Import Rows',
                                     style: TextStyle(
-                                      color: Colors.white,
+                                      color: AppColors.ctaFg(isDark),
                                       fontWeight: FontWeight.w800,
                                       fontSize: 13,
                                     ),

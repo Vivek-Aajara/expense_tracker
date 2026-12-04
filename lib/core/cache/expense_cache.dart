@@ -14,7 +14,7 @@ class ExpenseCache {
   Database? _database;
 
   Future<Database> get _db async => _database ??= await openDatabase(
-        join(await getDatabasesPath(), 'ledgerly_cache.db'),
+        join(await getDatabasesPath(), 'paisio_cache.db'),
         version: 1,
         onCreate: (db, _) async {
           await db.execute(

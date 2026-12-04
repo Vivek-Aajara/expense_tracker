@@ -62,11 +62,18 @@ class _BudgetModalState extends State<BudgetModal> {
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
       ),
-      child: GlassCard(
-        borderRadius: 28,
-        padding: const EdgeInsets.all(24),
-        margin: const EdgeInsets.all(16),
-        child: Column(
+      child: SafeArea(
+        top: false,
+        child: GlassCard(
+          enableBlur: true,
+          blurSigma: 16,
+          borderRadius: 28,
+          padding: const EdgeInsets.all(22),
+          margin: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+          color: isDark
+              ? const Color(0xFF0E1426).withValues(alpha: 0.92)
+              : Colors.white.withValues(alpha: 0.94),
+          child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -219,7 +226,8 @@ class _BudgetModalState extends State<BudgetModal> {
                   child: FilledButton(
                     onPressed: _save,
                     style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.amber,
+                      backgroundColor: AppColors.ctaBg(isDark),
+                      foregroundColor: AppColors.ctaFg(isDark),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),
                       ),
@@ -230,6 +238,7 @@ class _BudgetModalState extends State<BudgetModal> {
               ],
             ),
           ],
+        ),
         ),
       ),
     );

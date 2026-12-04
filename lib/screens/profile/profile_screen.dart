@@ -26,7 +26,10 @@ class ProfileScreen extends StatelessWidget {
             child: const Text('Cancel'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.rose),
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.rose,
+              foregroundColor: Colors.white,
+            ),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Sign Out'),
           ),
@@ -48,213 +51,229 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final accent = AppColors.accent(isDark);
     final authProvider = context.watch<AuthProvider>();
     final expenseProvider = context.watch<ExpenseProvider>();
     final user = authProvider.currentUser;
+    final displayEmail =
+        (user?.email.isNotEmpty == true ? user!.email : 'vivek@paisio.app')
+            .replaceAll('@ledgerly.app', '@paisio.app');
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: const Text(
           'Account & Profile',
-          style: TextStyle(fontWeight: FontWeight.bold),
+          style: TextStyle(fontWeight: FontWeight.w800),
         ),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          children: [
-            // Avatar & User Details Hero Card
-            GlassCard(
-              borderRadius: 28,
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                children: [
-                  Stack(
-                    alignment: Alignment.bottomRight,
-                    children: [
-                      CircleAvatar(
-                        radius: 44,
-                        backgroundColor: AppColors.emerald.withOpacity(0.2),
-                        child: Text(
-                          user?.username.isNotEmpty == true
-                              ? user!.username[0].toUpperCase()
-                              : 'V',
-                          style: const TextStyle(
-                            fontSize: 36,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.emerald,
+      body: SafeArea(
+        bottom: false,
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(
+              parent: AlwaysScrollableScrollPhysics()),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 124),
+          child: Column(
+            children: [
+              // Avatar & User Details Hero Card
+              GlassCard(
+                borderRadius: 26,
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  children: [
+                    Stack(
+                      alignment: Alignment.bottomRight,
+                      children: [
+                        CircleAvatar(
+                          radius: 42,
+                          backgroundColor: accent.withValues(alpha: 0.16),
+                          child: Text(
+                            user?.username.isNotEmpty == true
+                                ? user!.username[0].toUpperCase()
+                                : 'V',
+                            style: TextStyle(
+                              fontSize: 34,
+                              fontWeight: FontWeight.w800,
+                              color: accent,
+                            ),
                           ),
                         ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: const BoxDecoration(
-                          color: AppColors.emerald,
-                          shape: BoxShape.circle,
+                        Container(
+                          padding: const EdgeInsets.all(5),
+                          decoration: const BoxDecoration(
+                            color: AppColors.income,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.verified_user_rounded,
+                            size: 15,
+                            color: Colors.white,
+                          ),
                         ),
-                        child: const Icon(
-                          Icons.verified_user_rounded,
-                          size: 16,
-                          color: Colors.white,
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      user?.username ?? 'Vivek Aajara',
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      displayEmail,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: AppColors.income.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: AppColors.income.withValues(alpha: 0.30),
                         ),
                       ),
-                    ],
+                      child: const Text(
+                        '• Active JWT Isolated Session',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          color: AppColors.income,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // Account Statistics Grid
+              Row(
+                children: [
+                  Expanded(
+                    child: GlassCard(
+                      borderRadius: 20,
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(Icons.receipt_long_rounded,
+                              color: accent, size: 20),
+                          const SizedBox(height: 8),
+                          Text(
+                            '${expenseProvider.expenses.length}',
+                            style: theme.textTheme.headlineSmall?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          Text(
+                            'Total Expenses Logged',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                  const SizedBox(height: 16),
-                  Text(
-                    user?.username ?? 'Vivek Aajara',
-                    style: theme.textTheme.titleLarge?.copyWith(
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: GlassCard(
+                      borderRadius: 20,
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(Icons.currency_rupee_rounded,
+                              color: AppColors.amber, size: 20),
+                          const SizedBox(height: 8),
+                          Text(
+                            'INR (\u20B9)',
+                            style: theme.textTheme.headlineSmall?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          Text(
+                            'Base Currency',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+
+              // Profile Details Card
+              GlassCard(
+                borderRadius: 24,
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Column(
+                  children: [
+                    ListTile(
+                      leading: Icon(Icons.person_outline_rounded, color: accent),
+                      title: const Text('Username'),
+                      subtitle: Text(user?.username ?? 'Vivek Aajara'),
+                      trailing: const Icon(Icons.verified_rounded,
+                          size: 18, color: AppColors.income),
+                    ),
+                    const Divider(height: 1, indent: 16, endIndent: 16),
+                    ListTile(
+                      leading:
+                          const Icon(Icons.email_outlined, color: AppColors.cyan),
+                      title: const Text('Email Address'),
+                      subtitle: Text(displayEmail),
+                    ),
+                    const Divider(height: 1, indent: 16, endIndent: 16),
+                    const ListTile(
+                      leading:
+                          Icon(Icons.security_rounded, color: AppColors.amber),
+                      title: Text('Security & Encryption'),
+                      subtitle: Text('JWT Auth • AES Secure Storage'),
+                      trailing: Icon(Icons.shield_outlined, size: 18),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 24),
+
+              // High-Contrast Sign Out Button (crisp white text on crimson)
+              SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: FilledButton.icon(
+                  onPressed: () => _confirmLogout(context),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.expense,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+                  icon: const Icon(Icons.logout_rounded,
+                      size: 20, color: Colors.white),
+                  label: const Text(
+                    'Log Out of Account',
+                    style: TextStyle(
+                      fontSize: 15,
                       fontWeight: FontWeight.w800,
+                      color: Colors.white,
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    user?.email ?? 'vivek@ledgerly.app',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: AppColors.emerald.withOpacity(0.15),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: AppColors.emerald.withOpacity(0.3),
-                      ),
-                    ),
-                    child: const Text(
-                      '• Active JWT Isolated Session',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: AppColors.emerald,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
-
-            // Account Statistics Grid
-            Row(
-              children: [
-                Expanded(
-                  child: GlassCard(
-                    borderRadius: 20,
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Icon(Icons.receipt_long_rounded,
-                            color: AppColors.cyan, size: 20),
-                        const SizedBox(height: 8),
-                        Text(
-                          '${expenseProvider.expenses.length}',
-                          style: theme.textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        Text(
-                          'Total Expenses Logged',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: GlassCard(
-                    borderRadius: 20,
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Icon(Icons.currency_rupee_rounded,
-                            color: AppColors.amber, size: 20),
-                        const SizedBox(height: 8),
-                        Text(
-                          'INR (₹)',
-                          style: theme.textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        Text(
-                          'Base Currency',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-
-            // Profile Options Card
-            GlassCard(
-              borderRadius: 24,
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Column(
-                children: [
-                  ListTile(
-                    leading: const Icon(Icons.person_outline_rounded,
-                        color: AppColors.emerald),
-                    title: const Text('Username'),
-                    subtitle: Text(user?.username ?? 'Vivek Aajara'),
-                    trailing: const Icon(Icons.edit_outlined, size: 18),
-                  ),
-                  const Divider(height: 1, indent: 16, endIndent: 16),
-                  ListTile(
-                    leading:
-                        const Icon(Icons.email_outlined, color: AppColors.cyan),
-                    title: const Text('Email Address'),
-                    subtitle: Text(user?.email ?? 'vivek@ledgerly.app'),
-                    trailing: const Icon(Icons.edit_outlined, size: 18),
-                  ),
-                  const Divider(height: 1, indent: 16, endIndent: 16),
-                  ListTile(
-                    leading: const Icon(Icons.security_rounded,
-                        color: AppColors.amber),
-                    title: const Text('Security & Encryption'),
-                    subtitle: const Text('JWT Auth • AES Secure Storage'),
-                    trailing: const Icon(Icons.lock_clock_outlined, size: 18),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 28),
-
-            // Prominent Log Out Button
-            SizedBox(
-              width: double.infinity,
-              height: 52,
-              child: FilledButton.icon(
-                onPressed: () => _confirmLogout(context),
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.rose,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                ),
-                icon: const Icon(Icons.logout_rounded, size: 20),
-                label: const Text(
-                  'Log Out of Account',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

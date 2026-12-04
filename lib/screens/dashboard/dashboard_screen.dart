@@ -21,7 +21,9 @@ import 'csv_modal.dart';
 /// Flutter implementation of the React dashboard composition: top glass bar,
 /// summary strip, insight cards and paired, consistently aligned panels.
 class DashboardScreen extends StatelessWidget {
-  const DashboardScreen({super.key});
+  final VoidCallback? onViewAll;
+
+  const DashboardScreen({super.key, this.onViewAll});
 
   @override
   Widget build(BuildContext context) {
@@ -38,6 +40,7 @@ class DashboardScreen extends StatelessWidget {
         ? summary!.byCategory.first
         : null;
     final monthText = DateFormat('MMMM yyyy').format(expenses.selectedMonth);
+    final isWide = MediaQuery.of(context).size.width >= 900;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -47,11 +50,13 @@ class DashboardScreen extends StatelessWidget {
         onPressed: () => AddEditExpenseModal.show(context),
       ),
       body: SafeArea(
+        bottom: isWide,
         child: RefreshIndicator(
           onRefresh: expenses.fetchData,
           child: SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 100),
+            physics: const BouncingScrollPhysics(
+                parent: AlwaysScrollableScrollPhysics()),
+            padding: EdgeInsets.fromLTRB(16, 14, 16, isWide ? 40 : 168),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 1380),
@@ -144,10 +149,17 @@ class DashboardScreen extends StatelessWidget {
                           '${expenses.expenses.length} entries shown this month',
                       action: _GhostButton(
                           label: 'View all',
-                          onPressed: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (_) => const TransactionsScreen()))),
+                          onPressed: () {
+                            if (onViewAll != null) {
+                              onViewAll!();
+                            } else {
+                              Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                      builder: (_) => const TransactionsScreen(
+                                          standalone: true)));
+                            }
+                          }),
                       child: _RecentTransactions(items: expenses.expenses),
                     )
                         .animate()
@@ -392,8 +404,8 @@ class _SummaryItem extends StatelessWidget {
       decoration: BoxDecoration(
         color: isBalance
             ? (isDark
-                ? const Color(0xFF4F46E5).withValues(alpha: 0.12)
-                : const Color(0xFFEEF2FF).withValues(alpha: 0.6))
+                ? AppColors.primaryLight.withValues(alpha: 0.10)
+                : AppColors.primary.withValues(alpha: 0.08))
             : Colors.transparent,
       ),
       child: Column(
@@ -951,41 +963,48 @@ class _PressableButton extends StatelessWidget {
   final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) => BouncyTap(
-        onTap: onPressed,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF6366F1), AppColors.primary],
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bg = AppColors.ctaBg(isDark);
+    final fg = AppColors.ctaFg(isDark);
+
+    return BouncyTap(
+      enableHaptic: true,
+      onTap: onPressed,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 12),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: AppColors.ctaBorder(isDark)),
+          boxShadow: [
+            BoxShadow(
+              color: (isDark ? Colors.black : const Color(0xFF0F172A))
+                  .withValues(alpha: isDark ? 0.45 : 0.20),
+              blurRadius: 16,
+              offset: const Offset(0, 5),
             ),
-            borderRadius: BorderRadius.circular(999),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.primary.withValues(alpha: 0.36),
-                blurRadius: 16,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 17, color: Colors.white),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ],
-          ),
+          ],
         ),
-      );
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 18, color: fg),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: TextStyle(
+                color: fg,
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _GhostButton extends StatelessWidget {

@@ -205,25 +205,29 @@ class _AuthScreenState extends State<AuthScreen> {
                                                       FontWeight.w600))),
                                     const SizedBox(height: 20),
                                     SizedBox(
-                                        height: 48,
+                                        height: 50,
                                         child: FilledButton(
                                             onPressed:
                                                 auth.isLoading ? null : _submit,
                                             style: FilledButton.styleFrom(
-                                                backgroundColor:
-                                                    theme.colorScheme.primary,
-                                                foregroundColor: Colors.white,
+                                                backgroundColor: AppColors.ctaBg(
+                                                    theme.brightness ==
+                                                        Brightness.dark),
+                                                foregroundColor: AppColors.ctaFg(
+                                                    theme.brightness ==
+                                                        Brightness.dark),
                                                 shape: const StadiumBorder(),
-                                                elevation: 8,
-                                                shadowColor: theme
-                                                    .colorScheme.primary
-                                                    .withValues(alpha: 0.45)),
+                                                elevation: 4,
+                                                shadowColor: Colors.black
+                                                    .withValues(alpha: 0.28)),
                                             child: auth.isLoading
-                                                ? const SizedBox.square(
+                                                ? SizedBox.square(
                                                     dimension: 20,
                                                     child: CircularProgressIndicator(
                                                         strokeWidth: 2,
-                                                        color: Colors.white))
+                                                        color: AppColors.ctaFg(
+                                                            theme.brightness ==
+                                                                Brightness.dark)))
                                                 : Text(_isSignUp ? 'Create account' : 'Sign in',
                                                     style: const TextStyle(
                                                         fontWeight:

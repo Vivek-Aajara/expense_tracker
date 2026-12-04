@@ -1,53 +1,78 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// Design tokens shared with the React Paisio dashboard.
+/// Design tokens for Paisio — crisp dual-mode fintech palette.
 class AppColors {
-  static const lightBg = Color(0xFFEEF2FF);
-  static const darkBg = Color(0xFF070915);
+  static const lightBg = Color(0xFFEEF3FA);
+  static const darkBg = Color(0xFF060914);
   static const ink = Color(0xFF0F172A);
   static const lightCard = Color(0xFFFFFFFF);
-  static const darkCard = Color(0xFF161B34);
-  static const primary = Color(0xFF4F46E5);
-  static const primaryLight = Color(0xFF818CF8);
+  static const darkCard = Color(0xFF11182C);
+
+  // Brand accents: Ocean Cyan / Teal instead of generic purple
+  static const primary = Color(0xFF0284C7);
+  static const primaryLight = Color(0xFF38BDF8);
+  static const teal = Color(0xFF0D9488);
+  static const tealLight = Color(0xFF2DD4BF);
+
   static const pink = Color(0xFFEC4899);
-  static const income = Color(0xFF059669);
+  static const income = Color(0xFF10B981);
   static const expense = Color(0xFFE11D48);
-  static const amber = Color(0xFFD97706);
-  static const cyan = Color(0xFF0284C7);
-  static const indigo = primary;
-  static const purple = Color(0xFF8B5CF6);
-  static const violet = primaryLight;
+  static const expenseLight = Color(0xFFF43F5E);
+  static const amber = Color(0xFFF59E0B);
+  static const cyan = Color(0xFF0EA5E9);
+  static const indigo = Color(0xFF0284C7);
+  static const purple = Color(0xFF0D9488);
+  static const violet = Color(0xFF38BDF8);
   static const slateText = ink;
   static const mutedText = Color(0xFF64748B);
 
-  // Compatibility aliases used by the existing feature screens.
-  static const emerald = primary;
-  static const emeraldDark = Color(0xFF4338CA);
-  static const emeraldGlow = primaryLight;
+  // Semantic helpers
+  static const emerald = income;
+  static const emeraldDark = Color(0xFF059669);
+  static const emeraldGlow = Color(0xFF34D399);
   static const rose = expense;
+
+  static Color accent(bool isDark) => isDark ? primaryLight : primary;
+  static Color ctaBg(bool isDark) =>
+      isDark ? const Color(0xFFF1F5F9) : const Color(0xFF0F172A);
+  static Color ctaFg(bool isDark) =>
+      isDark ? const Color(0xFF090E1A) : Colors.white;
+  static Color ctaBorder(bool isDark) => isDark
+      ? Colors.white.withValues(alpha: 0.35)
+      : Colors.white.withValues(alpha: 0.16);
 }
 
 class AppTheme {
   static ThemeData _build(Brightness brightness) {
     final dark = brightness == Brightness.dark;
+    final accent = AppColors.accent(dark);
+    final ctaBg = AppColors.ctaBg(dark);
+    final ctaFg = AppColors.ctaFg(dark);
+
     final scheme = ColorScheme.fromSeed(
-      seedColor: dark ? AppColors.primaryLight : AppColors.primary,
+      seedColor: accent,
       brightness: brightness,
       surface: dark ? AppColors.darkCard : AppColors.lightCard,
       error: dark ? const Color(0xFFFB7185) : AppColors.expense,
     );
+
     final text = GoogleFonts.manropeTextTheme(
       ThemeData(brightness: brightness).textTheme,
     );
+
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
       colorScheme: scheme.copyWith(
-        primary: dark ? AppColors.primaryLight : AppColors.primary,
-        secondary: dark ? AppColors.primaryLight : AppColors.primary,
-        tertiary: AppColors.pink,
-        onSurfaceVariant: dark ? const Color(0xFF9AA7C7) : AppColors.mutedText,
+        primary: accent,
+        onPrimary: dark ? const Color(0xFF06131F) : Colors.white,
+        secondary: dark ? AppColors.tealLight : AppColors.teal,
+        onSecondary: dark ? const Color(0xFF041C1A) : Colors.white,
+        tertiary: AppColors.amber,
+        onSurface: dark ? const Color(0xFFF1F5F9) : AppColors.ink,
+        onSurfaceVariant:
+            dark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
       ),
       scaffoldBackgroundColor: dark ? AppColors.darkBg : AppColors.lightBg,
       textTheme: text
@@ -64,45 +89,117 @@ class AppTheme {
           ),
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
+        scrolledUnderElevation: 0,
         centerTitle: false,
         iconTheme: IconThemeData(color: dark ? Colors.white : AppColors.ink),
+        titleTextStyle: text.titleLarge?.copyWith(
+          color: dark ? const Color(0xFFF8FAFC) : AppColors.ink,
+          fontWeight: FontWeight.w800,
+          fontSize: 20,
+          letterSpacing: -0.4,
+        ),
       ),
       cardTheme: CardThemeData(
         color: dark
-            ? AppColors.darkCard.withValues(alpha: 0.7)
-            : Colors.white.withValues(alpha: 0.72),
+            ? AppColors.darkCard.withValues(alpha: 0.78)
+            : Colors.white.withValues(alpha: 0.82),
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(24),
           side: BorderSide(
-              color: Colors.white.withValues(alpha: dark ? 0.15 : 0.78)),
+              color: Colors.white.withValues(alpha: dark ? 0.12 : 0.82)),
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: ctaBg,
+          foregroundColor: ctaFg,
+          elevation: 0,
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: dark ? const Color(0xFFE2E8F0) : AppColors.ink,
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+          side: BorderSide(
+            color: dark
+                ? Colors.white.withValues(alpha: 0.16)
+                : Colors.black.withValues(alpha: 0.14),
+          ),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: accent,
+          textStyle: const TextStyle(fontWeight: FontWeight.w700),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: dark
-            ? Colors.white.withValues(alpha: 0.06)
-            : Colors.white.withValues(alpha: 0.62),
+            ? Colors.white.withValues(alpha: 0.055)
+            : Colors.white.withValues(alpha: 0.72),
         contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+        labelStyle: TextStyle(
+          color: dark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
+          fontWeight: FontWeight.w600,
+          fontSize: 14,
+        ),
+        floatingLabelStyle: TextStyle(
+          color: accent,
+          fontWeight: FontWeight.w700,
+          fontSize: 13,
+        ),
+        hintStyle: TextStyle(
+          color: dark
+              ? const Color(0xFF64748B)
+              : const Color(0xFF94A3B8),
+          fontSize: 14,
+        ),
         border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(15),
             borderSide: BorderSide.none),
         enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(15),
             borderSide: BorderSide(
-                color: Colors.white.withValues(alpha: dark ? 0.12 : 0.68))),
+                color: dark
+                    ? Colors.white.withValues(alpha: 0.11)
+                    : Colors.black.withValues(alpha: 0.08))),
         focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: BorderSide(
-                color: dark ? AppColors.primaryLight : AppColors.primary,
-                width: 1.5)),
+            borderRadius: BorderRadius.circular(15),
+            borderSide: BorderSide(color: accent, width: 1.6)),
+        errorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(15),
+            borderSide: const BorderSide(color: AppColors.expense, width: 1.2)),
+        focusedErrorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(15),
+            borderSide: const BorderSide(color: AppColors.expense, width: 1.6)),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: dark ? AppColors.primaryLight : AppColors.primary,
-        foregroundColor: Colors.white,
+        backgroundColor: ctaBg,
+        foregroundColor: ctaFg,
+        elevation: 6,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: dark ? const Color(0xFF0F172A) : Colors.white,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
       ),
     );
   }
