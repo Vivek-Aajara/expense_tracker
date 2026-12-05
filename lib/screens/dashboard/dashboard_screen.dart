@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../models/category.dart';
 import '../../models/summary_model.dart';
 import '../../providers/category_provider.dart';
 import '../../providers/expense_provider.dart';
@@ -18,8 +19,6 @@ import '../expenses/add_edit_expense_modal.dart';
 import '../transactions/transactions_screen.dart';
 import 'csv_modal.dart';
 
-/// Flutter implementation of the React dashboard composition: top glass bar,
-/// summary strip, insight cards and paired, consistently aligned panels.
 class DashboardScreen extends StatelessWidget {
   final VoidCallback? onViewAll;
 
@@ -188,6 +187,8 @@ class _TopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => GlassCard(
         borderRadius: 24,
+        enableBlur: true,
+        blurSigma: 16,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: LayoutBuilder(builder: (context, box) {
           final compact = box.maxWidth < 760;
@@ -196,9 +197,9 @@ class _TopBar extends StatelessWidget {
             height: 42,
             padding: const EdgeInsets.symmetric(horizontal: 4),
             decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: .22),
+                color: Colors.white.withOpacity(.18),
                 borderRadius: BorderRadius.circular(999),
-                border: Border.all(color: Colors.white.withValues(alpha: .38))),
+                border: Border.all(color: Colors.white.withOpacity(.30))),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               _CircleIcon(
                   icon: Icons.chevron_left_rounded,
@@ -288,148 +289,149 @@ class _SummaryStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final dividerColor =
-        theme.dividerColor.withValues(alpha: isDark ? 0.12 : 0.15);
+    return LayoutBuilder(builder: (context, box) {
+      final isCompact = box.maxWidth < 680;
 
-    return GlassCard(
-      borderRadius: 24,
-      padding: EdgeInsets.zero,
-      child: LayoutBuilder(builder: (context, box) {
-        final isCompact = box.maxWidth < 640;
+      final balanceCard = _SummaryGlassCard(
+        label: 'Balance',
+        value: formatINR(balance),
+        detail: 'Income minus spending',
+        icon: Icons.account_balance_wallet_rounded,
+        color: balance < 0 ? AppColors.expense : AppColors.primary,
+        large: true,
+      );
 
-        final balanceItem = _SummaryItem(
-          label: 'Balance',
-          value: formatINR(balance),
-          detail: 'Income minus spending',
-          color: balance < 0 ? AppColors.expense : AppColors.primary,
-          large: true,
-          isBalance: true,
+      final incomeCard = _SummaryGlassCard(
+        label: 'Income',
+        value: formatINR(income),
+        detail: 'Money this month',
+        icon: Icons.south_west_rounded,
+        color: AppColors.income,
+      );
+
+      final spentCard = _SummaryGlassCard(
+        label: 'Spent',
+        value: formatINR(spent),
+        detail: 'Total expenses',
+        icon: Icons.north_east_rounded,
+        color: AppColors.expense,
+      );
+
+      final savingsRate = income == 0
+          ? '—'
+          : '${(((income - spent) / income) * 100).round()}%';
+      final savingsCard = _SummaryGlassCard(
+        label: 'Savings Rate',
+        value: savingsRate,
+        detail: '${formatINR(budget)} monthly budget',
+        icon: Icons.savings_rounded,
+        color: AppColors.cyan,
+      );
+
+      if (isCompact) {
+        return Column(
+          children: [
+            Row(
+              children: [
+                Expanded(child: balanceCard),
+                const SizedBox(width: 10),
+                Expanded(child: incomeCard),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(child: spentCard),
+                const SizedBox(width: 10),
+                Expanded(child: savingsCard),
+              ],
+            ),
+          ],
         );
+      }
 
-        final incomeItem = _SummaryItem(
-          label: 'Income',
-          value: formatINR(income),
-          detail: 'Money this month',
-          color: AppColors.income,
-        );
-
-        final spentItem = _SummaryItem(
-          label: 'Spent',
-          value: formatINR(spent),
-          detail: 'Total expenses',
-          color: AppColors.expense,
-        );
-
-        final savingsRate = income == 0
-            ? '—'
-            : '${(((income - spent) / income) * 100).round()}%';
-        final savingsItem = _SummaryItem(
-          label: 'Savings rate',
-          value: savingsRate,
-          detail: '${formatINR(budget)} monthly budget',
-          color: AppColors.primary,
-        );
-
-        if (isCompact) {
-          return Column(
-            children: [
-              IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(child: balanceItem),
-                    Container(width: 1, color: dividerColor),
-                    Expanded(child: incomeItem),
-                  ],
-                ),
-              ),
-              Container(height: 1, color: dividerColor),
-              IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(child: spentItem),
-                    Container(width: 1, color: dividerColor),
-                    Expanded(child: savingsItem),
-                  ],
-                ),
-              ),
-            ],
-          );
-        }
-
-        return IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(flex: 14, child: balanceItem),
-              Container(width: 1, color: dividerColor),
-              Expanded(flex: 10, child: incomeItem),
-              Container(width: 1, color: dividerColor),
-              Expanded(flex: 10, child: spentItem),
-              Container(width: 1, color: dividerColor),
-              Expanded(flex: 10, child: savingsItem),
-            ],
-          ),
-        );
-      }),
-    );
+      return Row(
+        children: [
+          Expanded(flex: 13, child: balanceCard),
+          const SizedBox(width: 10),
+          Expanded(flex: 10, child: incomeCard),
+          const SizedBox(width: 10),
+          Expanded(flex: 10, child: spentCard),
+          const SizedBox(width: 10),
+          Expanded(flex: 10, child: savingsCard),
+        ],
+      );
+    });
   }
 }
 
-class _SummaryItem extends StatelessWidget {
-  const _SummaryItem({
+class _SummaryGlassCard extends StatelessWidget {
+  const _SummaryGlassCard({
     required this.label,
     required this.value,
     required this.detail,
+    required this.icon,
     required this.color,
     this.large = false,
-    this.isBalance = false,
   });
 
   final String label, value, detail;
+  final IconData icon;
   final Color color;
   final bool large;
-  final bool isBalance;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    return Container(
+    return GlassCard(
+      enableBlur: true,
+      blurSigma: 16,
+      borderRadius: 22,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(
-        color: isBalance
-            ? (isDark
-                ? AppColors.primaryLight.withValues(alpha: 0.10)
-                : AppColors.primary.withValues(alpha: 0.08))
-            : Colors.transparent,
+      color: isDark
+          ? const Color(0xFF10172A).withOpacity(0.65)
+          : Colors.white.withOpacity(0.76),
+      border: Border.all(
+        color: color.withOpacity(isDark ? 0.30 : 0.22),
+        width: 1.1,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(
-            label.toUpperCase(),
-            style: TextStyle(
-              fontSize: 10.5,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.6,
-              color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
-            ),
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(5),
+                decoration: BoxDecoration(
+                  color: color.withOpacity(0.18),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, size: 14, color: color),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                label.toUpperCase(),
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.6,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: Text(
               value,
               style: TextStyle(
-                fontSize: large ? 26 : 21,
-                fontWeight: FontWeight.w800,
+                fontSize: large ? 24 : 20,
+                fontWeight: FontWeight.w900,
                 color: color,
                 letterSpacing: -0.5,
               ),
@@ -500,6 +502,8 @@ class _Insight extends StatelessWidget {
       onTap: () {},
       child: GlassCard(
         borderRadius: 20,
+        enableBlur: true,
+        blurSigma: 16,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         child: Row(
           children: [
@@ -509,9 +513,9 @@ class _Insight extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppColors.primary.withValues(alpha: 0.14),
+                color: AppColors.primary.withOpacity(0.16),
                 border: Border.all(
-                  color: AppColors.primary.withValues(alpha: 0.25),
+                  color: AppColors.primary.withOpacity(0.30),
                   width: 1,
                 ),
               ),
@@ -557,7 +561,7 @@ class _Insight extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 10,
                       color: theme.colorScheme.onSurfaceVariant
-                          .withValues(alpha: 0.8),
+                          .withOpacity(0.8),
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -581,11 +585,14 @@ class _Panel extends StatelessWidget {
   final String title, subtitle;
   final Widget child;
   final Widget? action;
+
   @override
   Widget build(BuildContext context) => _HoverLift(
       lift: 3,
       child: GlassCard(
           borderRadius: 24,
+          enableBlur: true,
+          blurSigma: 16,
           padding: const EdgeInsets.all(20),
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -612,12 +619,14 @@ class _Panel extends StatelessWidget {
 class _CategoryBreakdown extends StatelessWidget {
   const _CategoryBreakdown({required this.items});
   final List<CategorySummary> items;
+
   @override
   Widget build(BuildContext context) {
-    if (items.isEmpty)
+    if (items.isEmpty) {
       return const _EmptyState(
           message:
               'No spending this month. Add an expense to see the breakdown.');
+    }
     final total = items.fold<double>(0, (sum, item) => sum + item.total);
     return SizedBox(
         height: 245,
@@ -643,18 +652,22 @@ class _CategoryBreakdown extends StatelessWidget {
                   separatorBuilder: (_, __) => const SizedBox(height: 10),
                   itemBuilder: (_, i) {
                     final item = items[i];
+                    final emoji = CategoryEmojiHelper.getEmoji(item.category);
+                    final clean = CategoryEmojiHelper.getCleanName(item.category);
                     final percent =
                         total == 0 ? 0 : (item.total / total * 100).round();
                     return Row(children: [
                       Container(
-                          width: 9,
-                          height: 9,
+                          width: 10,
+                          height: 10,
                           decoration: BoxDecoration(
                               color: _colors[i % _colors.length],
                               shape: BoxShape.circle)),
                       const SizedBox(width: 8),
+                      Text(emoji, style: const TextStyle(fontSize: 12)),
+                      const SizedBox(width: 4),
                       Expanded(
-                          child: Text(item.category,
+                          child: Text(clean,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
@@ -679,17 +692,18 @@ class _BudgetPanel extends StatelessWidget {
       required this.categories});
   final double ratio, spent, budget;
   final List<CategorySummary> categories;
+
   @override
   Widget build(BuildContext context) =>
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: .2),
+                color: Colors.white.withOpacity(.12),
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(
                     color:
-                        Theme.of(context).dividerColor.withValues(alpha: .25))),
+                        Theme.of(context).dividerColor.withOpacity(.20))),
             child: Row(children: [
               SizedBox(
                   width: 58,
@@ -700,7 +714,7 @@ class _BudgetPanel extends StatelessWidget {
                         strokeWidth: 7,
                         backgroundColor: Theme.of(context)
                             .dividerColor
-                            .withValues(alpha: .2)),
+                            .withOpacity(.18)),
                     Center(
                         child: Text('${(ratio * 100).round()}%',
                             style: const TextStyle(
@@ -729,6 +743,8 @@ class _BudgetPanel extends StatelessWidget {
                   'Set a budget and add transactions to track your progress.')
         else
           ...categories.take(4).map((item) {
+            final emoji = CategoryEmojiHelper.getEmoji(item.category);
+            final clean = CategoryEmojiHelper.getCleanName(item.category);
             final v = budget == 0
                 ? 0.0
                 : (item.total / budget).clamp(0.0, 1.0).toDouble();
@@ -736,8 +752,10 @@ class _BudgetPanel extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 12),
                 child: Column(children: [
                   Row(children: [
+                    Text(emoji, style: const TextStyle(fontSize: 12)),
+                    const SizedBox(width: 4),
                     Expanded(
-                        child: Text(item.category,
+                        child: Text(clean,
                             style: const TextStyle(
                                 fontSize: 12.5, fontWeight: FontWeight.w700))),
                     Text(formatINR(item.total),
@@ -752,7 +770,7 @@ class _BudgetPanel extends StatelessWidget {
                           minHeight: 7,
                           backgroundColor: Theme.of(context)
                               .dividerColor
-                              .withValues(alpha: .18),
+                              .withOpacity(.18),
                           color: v > .8 ? AppColors.amber : AppColors.primary))
                 ]));
           })
@@ -762,15 +780,20 @@ class _BudgetPanel extends StatelessWidget {
 class _RecentTransactions extends StatelessWidget {
   const _RecentTransactions({required this.items});
   final List<dynamic> items;
+
   @override
   Widget build(BuildContext context) {
-    if (items.isEmpty)
+    if (items.isEmpty) {
       return const _EmptyState(
           message:
               'No transactions yet. Choose Add transaction to record your first one.');
+    }
     return Column(
         children: items.take(5).map((item) {
       final income = item.transactionType == 'income';
+      final emoji = CategoryEmojiHelper.getEmoji(item.categoryName);
+      final clean = CategoryEmojiHelper.getCleanName(item.categoryName);
+
       return Container(
           padding: const EdgeInsets.symmetric(vertical: 11),
           decoration: BoxDecoration(
@@ -778,22 +801,24 @@ class _RecentTransactions extends StatelessWidget {
                   bottom: BorderSide(
                       color: Theme.of(context)
                           .dividerColor
-                          .withValues(alpha: .2)))),
+                          .withOpacity(.18)))),
           child: Row(children: [
             Container(
-                width: 38,
-                height: 38,
+                width: 40,
+                height: 40,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: (income ? AppColors.income : AppColors.expense)
-                        .withValues(alpha: .12)),
-                child: Icon(
-                    income
-                        ? Icons.south_west_rounded
-                        : Icons.north_east_rounded,
-                    size: 18,
-                    color: income ? AppColors.income : AppColors.expense)),
+                        .withOpacity(.14),
+                    border: Border.all(
+                      color: (income ? AppColors.income : AppColors.expense)
+                          .withOpacity(.28),
+                    )),
+                child: Text(
+                  emoji,
+                  style: const TextStyle(fontSize: 18),
+                )),
             const SizedBox(width: 11),
             Expanded(
                 child: Column(
@@ -801,7 +826,7 @@ class _RecentTransactions extends StatelessWidget {
                     children: [
                   Text(item.title,
                       style: const TextStyle(fontWeight: FontWeight.w800)),
-                  Text(item.categoryName,
+                  Text(clean,
                       style: TextStyle(
                           fontSize: 11.5,
                           color:
@@ -819,6 +844,7 @@ class _RecentTransactions extends StatelessWidget {
 class _EmptyState extends StatelessWidget {
   const _EmptyState({required this.message});
   final String message;
+
   @override
   Widget build(BuildContext context) => SizedBox(
       height: 190,
@@ -836,8 +862,6 @@ class _EmptyState extends StatelessWidget {
       ])));
 }
 
-/// A small, calm equivalent of the React empty-state motion: it enters with
-/// the panel and then breathes without constantly competing with the content.
 class _EmptyStateOrb extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
@@ -846,13 +870,13 @@ class _EmptyStateOrb extends StatelessWidget {
           decoration: BoxDecoration(
               shape: BoxShape.circle,
               gradient: RadialGradient(colors: [
-                Colors.white.withValues(alpha: .9),
-                AppColors.primary.withValues(alpha: .16)
+                Colors.white.withOpacity(.9),
+                AppColors.primary.withOpacity(.16)
               ]),
-              border: Border.all(color: Colors.white.withValues(alpha: .7)),
+              border: Border.all(color: Colors.white.withOpacity(.7)),
               boxShadow: [
                 BoxShadow(
-                    color: AppColors.primary.withValues(alpha: .20),
+                    color: AppColors.primary.withOpacity(.20),
                     blurRadius: 18,
                     spreadRadius: 2)
               ]),
@@ -871,12 +895,14 @@ class _Notice extends StatelessWidget {
   const _Notice({required this.message, required this.retry});
   final String message;
   final Future<void> Function() retry;
+
   @override
   Widget build(BuildContext context) => GlassCard(
         borderRadius: 18,
+        enableBlur: true,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        color: AppColors.expense.withValues(alpha: .12),
-        border: Border.all(color: AppColors.expense.withValues(alpha: .28)),
+        color: AppColors.expense.withOpacity(.12),
+        border: Border.all(color: AppColors.expense.withOpacity(.28)),
         child: Row(children: [
           Container(
                   width: 32,
@@ -884,7 +910,7 @@ class _Notice extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: AppColors.expense.withValues(alpha: .14)),
+                      color: AppColors.expense.withOpacity(.14)),
                   child: const Icon(Icons.cloud_off_rounded,
                       size: 18, color: AppColors.expense))
               .animate(onPlay: (controller) => controller.repeat(reverse: true))
@@ -911,8 +937,6 @@ class _Notice extends StatelessWidget {
       );
 }
 
-/// Adds a restrained desktop hover response to information cards and panels.
-/// It is deliberately inert on touch screens so scrolling remains natural.
 class _HoverLift extends StatefulWidget {
   const _HoverLift({required this.child, this.lift = 5});
   final Widget child;
@@ -945,7 +969,7 @@ class _HoverLiftState extends State<_HoverLift> {
                           ? [
                               BoxShadow(
                                   color:
-                                      AppColors.primary.withValues(alpha: .15),
+                                      AppColors.primary.withOpacity(.15),
                                   blurRadius: 26,
                                   offset: Offset(0, widget.lift))
                             ]
@@ -980,7 +1004,7 @@ class _PressableButton extends StatelessWidget {
           boxShadow: [
             BoxShadow(
               color: (isDark ? Colors.black : const Color(0xFF0F172A))
-                  .withValues(alpha: isDark ? 0.45 : 0.20),
+                  .withOpacity(isDark ? 0.45 : 0.20),
               blurRadius: 16,
               offset: const Offset(0, 5),
             ),
@@ -1028,17 +1052,17 @@ class _GhostButton extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
         decoration: BoxDecoration(
           color: isDark
-              ? Colors.white.withValues(alpha: 0.08)
-              : Colors.white.withValues(alpha: 0.65),
+              ? Colors.white.withOpacity(0.08)
+              : Colors.white.withOpacity(0.65),
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
             color: isDark
-                ? Colors.white.withValues(alpha: 0.16)
-                : Colors.black.withValues(alpha: 0.10),
+                ? Colors.white.withOpacity(0.16)
+                : Colors.black.withOpacity(0.10),
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
+              color: Colors.black.withOpacity(isDark ? 0.2 : 0.04),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -1073,6 +1097,7 @@ class _CircleIcon extends StatelessWidget {
   final IconData icon;
   final String tooltip;
   final VoidCallback onPressed;
+
   @override
   Widget build(BuildContext context) => BouncyTap(
         onTap: onPressed,
@@ -1083,7 +1108,7 @@ class _CircleIcon extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: Colors.white.withValues(alpha: 0.1),
+            color: Colors.white.withOpacity(0.1),
           ),
           child: Icon(icon, size: 18),
         ),

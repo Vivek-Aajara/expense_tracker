@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../models/category.dart';
 import '../../models/category_model.dart';
 import '../../models/expense_model.dart';
 import '../../providers/category_provider.dart';
@@ -71,46 +72,6 @@ class _AddEditExpenseModalState extends State<AddEditExpenseModal> {
     super.dispose();
   }
 
-  Color _getCategoryColor(String name) {
-    switch (name.toLowerCase()) {
-      case 'groceries':
-        return AppColors.income;
-      case 'transport':
-        return AppColors.cyan;
-      case 'utilities':
-        return AppColors.amber;
-      case 'shopping':
-        return AppColors.teal;
-      case 'health':
-        return AppColors.expense;
-      case 'salary':
-        return AppColors.income;
-      default:
-        return const Color(0xFFF97316);
-    }
-  }
-
-  IconData _getCategoryIcon(String name) {
-    switch (name.toLowerCase()) {
-      case 'groceries':
-        return Icons.shopping_cart_rounded;
-      case 'transport':
-        return Icons.directions_car_rounded;
-      case 'utilities':
-        return Icons.lightbulb_rounded;
-      case 'shopping':
-        return Icons.shopping_bag_rounded;
-      case 'health':
-        return Icons.health_and_safety_rounded;
-      case 'entertainment':
-        return Icons.movie_rounded;
-      case 'salary':
-        return Icons.account_balance_wallet_rounded;
-      default:
-        return Icons.category_rounded;
-    }
-  }
-
   Future<void> _pickCategory(List<CategoryModel> categories) async {
     FocusScope.of(context).unfocus();
     final picked = await PaisioPickerSheet.show<int>(
@@ -126,16 +87,18 @@ class _AddEditExpenseModalState extends State<AddEditExpenseModal> {
         icon: const Icon(Icons.add_rounded, size: 16),
         label: const Text('New'),
       ),
-      options: categories
-          .map(
-            (c) => PaisioPickerOption<int>(
-              value: c.id,
-              label: c.name,
-              icon: _getCategoryIcon(c.name),
-              color: _getCategoryColor(c.name),
-            ),
-          )
-          .toList(),
+      options: categories.map((c) {
+        final emoji = CategoryEmojiHelper.getEmoji(c.name);
+        final clean = CategoryEmojiHelper.getCleanName(c.name);
+        final appCat = Categories.byName(c.name);
+
+        return PaisioPickerOption<int>(
+          value: c.id,
+          label: '$emoji  $clean',
+          icon: appCat.icon,
+          color: appCat.color,
+        );
+      }).toList(),
     );
     if (picked != null && mounted) {
       setState(() => _selectedCategoryId = picked);
@@ -214,6 +177,16 @@ class _AddEditExpenseModalState extends State<AddEditExpenseModal> {
             orElse: () => categories.first,
           );
 
+    final selectedEmoji = selectedCat != null
+        ? CategoryEmojiHelper.getEmoji(selectedCat.name)
+        : '🏷️';
+    final selectedCleanName = selectedCat != null
+        ? CategoryEmojiHelper.getCleanName(selectedCat.name)
+        : 'Select Category';
+    final selectedAppCat = selectedCat != null
+        ? Categories.byName(selectedCat.name)
+        : null;
+
     final isExpense = _transactionType == 'expense';
     final accentColor = isExpense ? AppColors.expense : AppColors.income;
     final media = MediaQuery.of(context);
@@ -232,8 +205,8 @@ class _AddEditExpenseModalState extends State<AddEditExpenseModal> {
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 18),
             margin: const EdgeInsets.fromLTRB(12, 0, 12, 10),
             color: isDark
-                ? const Color(0xFF0E1426).withValues(alpha: 0.92)
-                : Colors.white.withValues(alpha: 0.94),
+                ? const Color(0xFF0E1426).withValues(alpha: 0.94)
+                : Colors.white.withValues(alpha: 0.96),
             child: Form(
               key: _formKey,
               child: Column(
@@ -292,7 +265,7 @@ class _AddEditExpenseModalState extends State<AddEditExpenseModal> {
                   ),
                   const SizedBox(height: 10),
 
-                  // Scrollable Form Body (resizes cleanly with mobile keyboard)
+                  // Scrollable Form Body
                   Flexible(
                     child: SingleChildScrollView(
                       physics: const BouncingScrollPhysics(),
@@ -429,7 +402,7 @@ class _AddEditExpenseModalState extends State<AddEditExpenseModal> {
                           ),
                           const SizedBox(height: 14),
 
-                          // Amount Field (Clean INR Symbol, No Label Clipping)
+                          // Amount Field
                           _FieldLabel(
                             text: isExpense
                                 ? 'Expense Amount (\u20B9)'
@@ -498,21 +471,19 @@ class _AddEditExpenseModalState extends State<AddEditExpenseModal> {
                           ),
                           const SizedBox(height: 14),
 
-                          // Custom Category Picker Field + Quick Create Button
+                          // Emoji Category Picker Field + Quick Create Category Button
                           const _FieldLabel(text: 'Category'),
                           const SizedBox(height: 6),
                           Row(
                             children: [
                               Expanded(
                                 child: PaisioSelectField(
-                                  valueText: selectedCat?.name ?? 'Select Category',
-                                  icon: _getCategoryIcon(
-                                      selectedCat?.name ?? 'General'),
-                                  iconColor: _getCategoryColor(
-                                      selectedCat?.name ?? 'General'),
-                                  dotColor: selectedCat != null
-                                      ? _getCategoryColor(selectedCat.name)
-                                      : null,
+                                  valueText: '$selectedEmoji  $selectedCleanName',
+                                  icon: selectedAppCat?.icon ??
+                                      Icons.category_rounded,
+                                  iconColor: selectedAppCat?.color ??
+                                      AppColors.accent(isDark),
+                                  dotColor: selectedAppCat?.color,
                                   onTap: () => _pickCategory(categories),
                                 ),
                               ),
@@ -577,7 +548,7 @@ class _AddEditExpenseModalState extends State<AddEditExpenseModal> {
 
                   const SizedBox(height: 16),
 
-                  // Action Buttons: Cancel and Save (Crisp white contrast)
+                  // Action Buttons
                   Row(
                     children: [
                       Expanded(

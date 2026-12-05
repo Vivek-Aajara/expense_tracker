@@ -1,5 +1,8 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../providers/theme_provider.dart';
 
 class GlassCard extends StatelessWidget {
   final Widget child;
@@ -17,12 +20,12 @@ class GlassCard extends StatelessWidget {
     required this.child,
     this.padding,
     this.margin,
-    this.borderRadius = 22.0,
+    this.borderRadius = 24.0,
     this.color,
     this.border,
     this.onTap,
-    this.enableBlur = false,
-    this.blurSigma = 12.0,
+    this.enableBlur = true,
+    this.blurSigma = 16.0,
   });
 
   @override
@@ -30,17 +33,24 @@ class GlassCard extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
+    bool isLowEnd = false;
+    try {
+      isLowEnd = context.watch<ThemeProvider>().isLowEndMode;
+    } catch (_) {}
+
+    final shouldBlur = enableBlur && !isLowEnd;
+
     final baseColor = color ??
         (isDark
-            ? const Color(0xFF12182B).withValues(alpha: enableBlur ? 0.68 : 0.80)
-            : Colors.white.withValues(alpha: enableBlur ? 0.72 : 0.84));
+            ? const Color(0xFF10172A).withOpacity(shouldBlur ? 0.62 : 0.88)
+            : Colors.white.withOpacity(shouldBlur ? 0.70 : 0.94));
 
     final glassBorder = border ??
         Border.all(
           color: isDark
-              ? Colors.white.withValues(alpha: 0.11)
-              : Colors.white.withValues(alpha: 0.88),
-          width: 1.0,
+              ? Colors.white.withOpacity(0.14)
+              : Colors.white.withOpacity(0.92),
+          width: 1.1,
         );
 
     final decoration = BoxDecoration(
@@ -51,15 +61,15 @@ class GlassCard extends StatelessWidget {
               end: Alignment.bottomRight,
               colors: isDark
                   ? [
-                      const Color(0xFF182039).withValues(
-                          alpha: enableBlur ? 0.72 : 0.84),
-                      const Color(0xFF0E1426).withValues(
-                          alpha: enableBlur ? 0.68 : 0.78),
+                      const Color(0xFF17203B).withOpacity(
+                          shouldBlur ? 0.65 : 0.92),
+                      const Color(0xFF0C1224).withOpacity(
+                          shouldBlur ? 0.58 : 0.86),
                     ]
                   : [
-                      Colors.white.withValues(alpha: enableBlur ? 0.84 : 0.92),
-                      const Color(0xFFF4F7FD).withValues(
-                          alpha: enableBlur ? 0.72 : 0.80),
+                      Colors.white.withOpacity(shouldBlur ? 0.78 : 0.96),
+                      const Color(0xFFF1F5FD).withOpacity(
+                          shouldBlur ? 0.62 : 0.88),
                     ],
             )
           : null,
@@ -68,9 +78,9 @@ class GlassCard extends StatelessWidget {
       boxShadow: [
         BoxShadow(
           color: (isDark ? Colors.black : const Color(0xFF0F172A))
-              .withValues(alpha: isDark ? 0.30 : 0.06),
-          blurRadius: isDark ? 20 : 18,
-          spreadRadius: -3,
+              .withOpacity(isDark ? 0.35 : 0.08),
+          blurRadius: isDark ? 22 : 18,
+          spreadRadius: -2,
           offset: const Offset(0, 8),
         ),
       ],
@@ -98,7 +108,7 @@ class GlassCard extends StatelessWidget {
       child: content,
     );
 
-    if (enableBlur) {
+    if (shouldBlur) {
       surface = ClipRRect(
         borderRadius: BorderRadius.circular(borderRadius),
         child: BackdropFilter(

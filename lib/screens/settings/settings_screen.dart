@@ -119,6 +119,43 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const SizedBox(height: 22),
 
               Text(
+                'Performance & Frame Rate Optimization',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 10),
+
+              GlassCard(
+                borderRadius: 22,
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Column(
+                  children: [
+                    SwitchListTile(
+                      secondary: const Icon(Icons.speed_rounded, color: AppColors.cyan),
+                      title: const Text('High Refresh Rate (90Hz / 120Hz)',
+                          style: TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: const Text('Enable compact 90 & 120 FPS display modes'),
+                      value: themeProvider.isHighFpsEnabled,
+                      activeColor: accent,
+                      onChanged: (_) => themeProvider.toggleHighFps(),
+                    ),
+                    const Divider(height: 1, indent: 16, endIndent: 16),
+                    SwitchListTile(
+                      secondary: const Icon(Icons.bolt_rounded, color: AppColors.amber),
+                      title: const Text('Low-End Device Optimization',
+                          style: TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: const Text('Bypass backdrop blurs for zero-lag performance'),
+                      value: themeProvider.isLowEndMode,
+                      activeColor: AppColors.amber,
+                      onChanged: (_) => themeProvider.toggleLowEndMode(),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 22),
+
+              Text(
                 'Financial Engine Targets',
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w800,

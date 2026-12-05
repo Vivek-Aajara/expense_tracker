@@ -19,23 +19,27 @@ class TransactionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cat = Categories.byName(tx.category);
+    final emoji = CategoryEmojiHelper.getEmoji(tx.category);
+    final cleanCategory = CategoryEmojiHelper.getCleanName(tx.category);
+
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
 
     final isIncome = tx.isIncome;
     final amountColor =
-        isIncome ? const Color(0xFF16A34A) : const Color(0xFFDC2626);
-    final amountBg =
-        isIncome ? const Color(0xFFDCFCE7) : const Color(0xFFFEE2E2);
+        isIncome ? const Color(0xFF10B981) : const Color(0xFFE11D48);
+    final amountBg = isDark
+        ? amountColor.withOpacity(0.18)
+        : (isIncome ? const Color(0xFFDCFCE7) : const Color(0xFFFEE2E2));
 
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0.0, end: 1.0),
-      duration: Duration(milliseconds: 300 + (index % 6) * 50),
+      duration: Duration(milliseconds: 260 + (index % 6) * 40),
       curve: Curves.easeOutCubic,
       builder: (context, animValue, child) {
         return Transform.translate(
-          offset: Offset(0, 16 * (1 - animValue)),
+          offset: Offset(0, 14 * (1 - animValue)),
           child: Opacity(
             opacity: animValue,
             child: child,
@@ -45,47 +49,60 @@ class TransactionTile extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
         decoration: BoxDecoration(
-          color: scheme.surface,
-          borderRadius: BorderRadius.circular(20),
+          color: isDark
+              ? const Color(0xFF12182B).withOpacity(0.85)
+              : Colors.white.withOpacity(0.90),
+          borderRadius: BorderRadius.circular(22),
           border: Border.all(
-            color: scheme.outlineVariant.withOpacity(isDark ? 0.2 : 0.4),
+            color: isDark
+                ? Colors.white.withOpacity(0.10)
+                : Colors.white.withOpacity(0.85),
+            width: 1.1,
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(isDark ? 0.2 : 0.03),
-              blurRadius: 10,
-              offset: const Offset(0, 3),
+              color: (isDark ? Colors.black : const Color(0xFF0F172A))
+                  .withOpacity(isDark ? 0.28 : 0.05),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
             ),
           ],
         ),
         child: Material(
           color: Colors.transparent,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(22),
           child: InkWell(
             onTap: onTap,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(22),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               child: Row(
                 children: [
-                  // Hero animated Category Avatar
+                  // Hero Category Emoji Badge
                   Hero(
                     tag: 'tx-cat-icon-${tx.id ?? tx.hashCode}',
                     child: Container(
                       width: 48,
                       height: 48,
+                      alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: cat.color.withOpacity(isDark ? 0.2 : 0.12),
+                        color: cat.color.withOpacity(isDark ? 0.20 : 0.14),
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: cat.color.withOpacity(0.3),
+                          color: cat.color.withOpacity(0.35),
                           width: 1.5,
                         ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: cat.color.withOpacity(0.18),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
                       ),
-                      child: Icon(
-                        cat.icon,
-                        color: cat.color,
-                        size: 22,
+                      child: Text(
+                        emoji,
+                        style: const TextStyle(fontSize: 22),
                       ),
                     ),
                   ),
@@ -101,7 +118,7 @@ class TransactionTile extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w800,
                             fontSize: 15,
                           ),
                         ),
@@ -110,18 +127,30 @@ class TransactionTile extends StatelessWidget {
                           children: [
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 2),
+                                  horizontal: 8, vertical: 3),
                               decoration: BoxDecoration(
-                                color: scheme.surfaceContainerHighest
-                                    .withOpacity(0.6),
+                                color: isDark
+                                    ? Colors.white.withOpacity(0.08)
+                                    : Colors.black.withOpacity(0.05),
                                 borderRadius: BorderRadius.circular(8),
                               ),
-                              child: Text(
-                                tx.category,
-                                style: theme.textTheme.labelSmall?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: scheme.onSurfaceVariant,
-                                ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    emoji,
+                                    style: const TextStyle(fontSize: 11),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    cleanCategory,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                      color: scheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                             if (tx.note.isNotEmpty) ...[
@@ -145,24 +174,28 @@ class TransactionTile extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
 
-                  // Amount Pill
+                  // Amount Badge Pill
                   Container(
                     padding:
                         const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
-                      color: isDark ? amountColor.withOpacity(0.2) : amountBg,
-                      borderRadius: BorderRadius.circular(12),
+                      color: amountBg,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: amountColor.withOpacity(isDark ? 0.35 : 0.25),
+                      ),
                     ),
                     child: Text(
                       '${isIncome ? '+' : '-'}${formatMoney(tx.amount)}',
                       style: TextStyle(
                         color: isDark
                             ? (isIncome
-                                ? const Color(0xFF4ADE80)
-                                : const Color(0xFFF87171))
+                                ? const Color(0xFF34D399)
+                                : const Color(0xFFFB7185))
                             : amountColor,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w900,
                         fontSize: 14,
+                        letterSpacing: -0.2,
                       ),
                     ),
                   ),

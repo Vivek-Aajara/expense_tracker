@@ -11,11 +11,11 @@ void main() {
         const CategorySummary(category: 'Utilities', total: 100.0, count: 1),
       ];
 
-      final pcts = _AnalyticsScreenState.computeExactPercentages(categories);
+      final pcts = AnalyticsMath.computeExactPercentages(categories);
       final sum = pcts.values.fold(0, (a, b) => a + b);
 
       expect(sum, equals(100));
-      expect(pcts['Groceries'], equals(34)); // 33.33% rounded up
+      expect(pcts['Groceries'], equals(34)); // 33.33% rounded up by remainder
       expect(pcts['Transport'], equals(33)); // 33.33%
       expect(pcts['Utilities'], equals(33)); // 33.33%
     });
@@ -28,7 +28,7 @@ void main() {
         const CategorySummary(category: 'Dining Out', total: 150.0, count: 2),
       ];
 
-      final pcts = _AnalyticsScreenState.computeExactPercentages(categories);
+      final pcts = AnalyticsMath.computeExactPercentages(categories);
       final sum = pcts.values.fold(0, (a, b) => a + b);
 
       expect(sum, equals(100));
@@ -39,7 +39,7 @@ void main() {
     });
 
     test('Empty categories list returns empty map', () {
-      final pcts = _AnalyticsScreenState.computeExactPercentages([]);
+      final pcts = AnalyticsMath.computeExactPercentages([]);
       expect(pcts, isEmpty);
     });
   });

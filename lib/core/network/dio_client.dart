@@ -17,13 +17,7 @@ class DioClient {
   static String get defaultBaseUrl {
     const configured = String.fromEnvironment('API_URL');
     if (configured.isNotEmpty) return configured;
-    if (kIsWeb) return 'http://127.0.0.1:8000/api/';
-    switch (defaultTargetPlatform) {
-      case TargetPlatform.android:
-        return 'http://10.0.2.2:8000/api/';
-      default:
-        return 'http://127.0.0.1:8000/api/';
-    }
+    return 'https://paisio.onrender.com/api/';
   }
 
   /// A saved address lets a physical phone connect to a LAN or hosted API.

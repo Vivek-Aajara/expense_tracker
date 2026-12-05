@@ -27,6 +27,7 @@ class TransactionsScreen extends StatefulWidget {
 
 class _TransactionsScreenState extends State<TransactionsScreen> {
   final _searchCtrl = TextEditingController();
+  String _selectedTypeFilter = 'all'; // 'all', 'expense', 'income'
 
   final List<String> _presetFilters = [
     'All Month',
@@ -40,10 +41,11 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     super.dispose();
   }
 
-  Color _getCategoryColor(String categoryName) {
+  Color _getCategoryColor(String categoryName, String transactionType) {
+    if (transactionType == 'income') return AppColors.income;
     switch (categoryName.toLowerCase()) {
       case 'groceries':
-        return AppColors.income;
+        return AppColors.emerald;
       case 'transport':
         return AppColors.cyan;
       case 'utilities':
@@ -51,8 +53,10 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       case 'shopping':
         return AppColors.teal;
       case 'health':
-        return AppColors.expense;
+        return AppColors.rose;
       case 'salary':
+      case 'freelance':
+      case 'investment':
         return AppColors.income;
       case 'dining out':
       default:
@@ -60,7 +64,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     }
   }
 
-  IconData _getCategoryIcon(String categoryName) {
+  IconData _getCategoryIcon(String categoryName, String transactionType) {
+    if (transactionType == 'income') return Icons.account_balance_wallet_rounded;
     switch (categoryName.toLowerCase()) {
       case 'groceries':
         return Icons.shopping_cart_rounded;
@@ -75,6 +80,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       case 'entertainment':
         return Icons.movie_rounded;
       case 'salary':
+      case 'freelance':
         return Icons.account_balance_wallet_rounded;
       case 'dining out':
       default:
@@ -117,8 +123,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         (c) => PaisioPickerOption<int>(
           value: c.id,
           label: c.name,
-          icon: _getCategoryIcon(c.name),
-          color: _getCategoryColor(c.name),
+          icon: _getCategoryIcon(c.name, 'expense'),
+          color: _getCategoryColor(c.name, 'expense'),
         ),
       ),
     ];
@@ -191,7 +197,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Expense?'),
+        title: Text(expense.transactionType == 'income' ? 'Delete Income?' : 'Delete Expense?'),
         content: Text('Are you sure you want to delete "${expense.title}"?'),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         actions: [
@@ -224,8 +230,20 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     final expenseProvider = context.watch<ExpenseProvider>();
     final categoryProvider = context.watch<CategoryProvider>();
 
-    final filteredList = expenseProvider.filteredExpenses;
-    final totalSum = expenseProvider.filteredTotalSum;
+    final baseList = expenseProvider.filteredExpenses;
+    final filteredList = baseList.where((e) {
+      if (_selectedTypeFilter == 'expense') return e.transactionType != 'income';
+      if (_selectedTypeFilter == 'income') return e.transactionType == 'income';
+      return true;
+    }).toList();
+
+    final filteredIncomeSum = filteredList
+        .where((e) => e.transactionType == 'income')
+        .fold(0.0, (sum, e) => sum + e.amount);
+
+    final filteredExpenseSum = filteredList
+        .where((e) => e.transactionType != 'income')
+        .fold(0.0, (sum, e) => sum + e.amount);
 
     final selectedCatName = expenseProvider.selectedCategoryId == null
         ? 'All Categories'
@@ -244,6 +262,140 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
             child: Column(
               children: [
+                // Segmented Transaction Type Selector (All vs Expenses vs Income)
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.05)
+                        : Colors.black.withValues(alpha: 0.04),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: isDark
+                          ? Colors.white.withValues(alpha: 0.10)
+                          : Colors.black.withValues(alpha: 0.08),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            setState(() => _selectedTypeFilter = 'all');
+                          },
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            decoration: BoxDecoration(
+                              color: _selectedTypeFilter == 'all'
+                                  ? AppColors.ctaBg(isDark)
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              'All Activity',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w800,
+                                color: _selectedTypeFilter == 'all'
+                                    ? AppColors.ctaFg(isDark)
+                                    : theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            setState(() => _selectedTypeFilter = 'expense');
+                          },
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            decoration: BoxDecoration(
+                              color: _selectedTypeFilter == 'expense'
+                                  ? AppColors.expense.withValues(alpha: 0.16)
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: _selectedTypeFilter == 'expense'
+                                    ? AppColors.expense.withValues(alpha: 0.50)
+                                    : Colors.transparent,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(Icons.arrow_downward_rounded,
+                                    size: 14, color: AppColors.expense),
+                                const SizedBox(width: 4),
+                                Text(
+                                  'Expenses',
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w800,
+                                    color: _selectedTypeFilter == 'expense'
+                                        ? AppColors.expense
+                                        : theme.colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            setState(() => _selectedTypeFilter = 'income');
+                          },
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            decoration: BoxDecoration(
+                              color: _selectedTypeFilter == 'income'
+                                  ? AppColors.income.withValues(alpha: 0.16)
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: _selectedTypeFilter == 'income'
+                                    ? AppColors.income.withValues(alpha: 0.50)
+                                    : Colors.transparent,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(Icons.arrow_upward_rounded,
+                                    size: 14, color: AppColors.income),
+                                const SizedBox(width: 4),
+                                Text(
+                                  'Income',
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w800,
+                                    color: _selectedTypeFilter == 'income'
+                                        ? AppColors.income
+                                        : theme.colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+
                 // Instant Search Input
                 TextField(
                   controller: _searchCtrl,
@@ -264,7 +416,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 ),
                 const SizedBox(height: 10),
 
-                // Quick Preset Pills (no right clipping, Day/Night matched)
+                // Quick Preset Pills
                 SizedBox(
                   height: 38,
                   child: ListView.separated(
@@ -331,7 +483,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 ),
                 const SizedBox(height: 10),
 
-                // Polished Custom Modal Picker Buttons for Category & Ordering
+                // Category & Ordering Selectors
                 Row(
                   children: [
                     Expanded(
@@ -341,10 +493,10 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                         icon: Icons.layers_rounded,
                         iconColor: expenseProvider.selectedCategoryId == null
                             ? accent
-                            : _getCategoryColor(selectedCatName),
+                            : _getCategoryColor(selectedCatName, 'expense'),
                         dotColor: expenseProvider.selectedCategoryId == null
                             ? null
-                            : _getCategoryColor(selectedCatName),
+                            : _getCategoryColor(selectedCatName, 'expense'),
                         onTap: () => _openCategoryFilter(
                             context, expenseProvider, categoryProvider),
                       ),
@@ -364,7 +516,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 ),
                 const SizedBox(height: 10),
 
-                // Total Count & Filtered Sum Summary Bar
+                // Enhanced Count & Summary Breakdown Card
                 GlassCard(
                   borderRadius: 16,
                   padding:
@@ -384,7 +536,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            '${filteredList.length} ${filteredList.length == 1 ? 'entry' : 'expenses'} found',
+                            '${filteredList.length} ${filteredList.length == 1 ? 'entry' : 'entries'}',
                             style: TextStyle(
                               fontSize: 12.5,
                               color: theme.colorScheme.onSurfaceVariant,
@@ -393,21 +545,46 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                           ),
                         ],
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: accent.withValues(alpha: isDark ? 0.14 : 0.10),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Text(
-                          'Total: ${formatINR(totalSum)}',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w800,
-                            color: accent,
-                          ),
-                        ),
+                      Row(
+                        children: [
+                          if (_selectedTypeFilter != 'expense' && filteredIncomeSum > 0) ...[
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: AppColors.income.withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                '+${formatCompactINR(filteredIncomeSum)}',
+                                style: const TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.income,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                          ],
+                          if (_selectedTypeFilter != 'income' && filteredExpenseSum > 0) ...[
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: AppColors.expense.withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                '-${formatCompactINR(filteredExpenseSum)}',
+                                style: const TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.expense,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
                     ],
                   ),
@@ -416,7 +593,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             ),
           ),
 
-          // Optimized 120fps Animated List Stream
+          // 120fps Animated List Stream
           Expanded(
             child: filteredList.isEmpty
                 ? Padding(
@@ -461,8 +638,9 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                     itemCount: filteredList.length,
                     itemBuilder: (ctx, idx) {
                       final e = filteredList[idx];
-                      final catColor = _getCategoryColor(e.categoryName);
-                      final catIcon = _getCategoryIcon(e.categoryName);
+                      final isIncome = e.transactionType == 'income';
+                      final catColor = _getCategoryColor(e.categoryName, e.transactionType);
+                      final catIcon = _getCategoryIcon(e.categoryName, e.transactionType);
 
                       final card = RepaintBoundary(
                         child: Dismissible(
@@ -494,10 +672,10 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                 Container(
                                   padding: const EdgeInsets.all(11),
                                   decoration: BoxDecoration(
-                                    color: catColor.withValues(alpha: 0.14),
+                                    color: catColor.withValues(alpha: isIncome ? 0.18 : 0.14),
                                     shape: BoxShape.circle,
                                     border: Border.all(
-                                      color: catColor.withValues(alpha: 0.28),
+                                      color: catColor.withValues(alpha: isIncome ? 0.40 : 0.28),
                                     ),
                                   ),
                                   child:
@@ -531,7 +709,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                                   BorderRadius.circular(8),
                                             ),
                                             child: Text(
-                                              e.categoryName,
+                                              isIncome ? 'Income • ${e.categoryName}' : e.categoryName,
                                               style: TextStyle(
                                                 fontSize: 10.5,
                                                 color: catColor,
@@ -558,11 +736,11 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                   crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
                                     Text(
-                                      '${e.transactionType == 'income' ? '+' : '-'}${formatINR(e.amount)}',
+                                      '${isIncome ? '+' : '-'}${formatINR(e.amount)}',
                                       style: TextStyle(
                                         fontWeight: FontWeight.w900,
                                         fontSize: 15,
-                                        color: e.transactionType == 'income'
+                                        color: isIncome
                                             ? AppColors.income
                                             : AppColors.expense,
                                       ),
@@ -657,7 +835,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                   size: 20, color: AppColors.ctaFg(isDark)),
               const SizedBox(width: 6),
               Text(
-                'Add Expense',
+                'Add Transaction',
                 style: TextStyle(
                   color: AppColors.ctaFg(isDark),
                   fontWeight: FontWeight.w800,

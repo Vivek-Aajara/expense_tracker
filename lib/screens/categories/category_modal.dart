@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../models/category.dart';
 import '../../providers/category_provider.dart';
 import '../../providers/expense_provider.dart';
+import '../../widgets/bouncy_tap.dart';
 import '../../widgets/glass_card.dart';
 
 class CategoryModal extends StatefulWidget {
@@ -24,14 +27,27 @@ class CategoryModal extends StatefulWidget {
 
 class _CategoryModalState extends State<CategoryModal> {
   final _controller = TextEditingController();
+  String _selectedEmoji = '🏷️';
 
-  final List<String> _presets = [
+  static const List<String> _emojis = [
+    '🍔', '🛒', '🚗', '⚡', '🛍️', '🎬', '🏥', '🎓', '✈️', '🏋️',
+    '☕', '💼', '💻', '🎁', '🏠', '🍿', '📱', '💳', '🏖️', '🐕',
+    '🍕', '💡', '💰', '🚀', '🍷', '🚲', '🎮', '🏦', '🪙', '🎟️',
+  ];
+
+  static const List<String> _presets = [
     '🛒 Groceries',
     '🍔 Dining Out',
     '🚗 Transport',
-    '💡 Utilities',
+    '⚡ Utilities',
+    '🛍️ Shopping',
     '🎬 Entertainment',
-    '💊 Health',
+    '🏥 Health',
+    '💼 Salary',
+    '☕ Coffee',
+    '✈️ Travel',
+    '🎓 Education',
+    '🏋️ Fitness',
   ];
 
   @override
@@ -40,10 +56,16 @@ class _CategoryModalState extends State<CategoryModal> {
     super.dispose();
   }
 
-  Future<void> _addCategory(String name) async {
-    if (name.trim().isEmpty) return;
+  Future<void> _addCategory(String name, {String? emoji}) async {
+    final cleanName = CategoryEmojiHelper.getCleanName(name);
+    if (cleanName.trim().isEmpty) return;
+
+    final emojiPrefix = emoji ?? _selectedEmoji;
+    final fullName = '$emojiPrefix $cleanName';
+
     final categoryProvider = context.read<CategoryProvider>();
-    await categoryProvider.addCategory(name.trim());
+    HapticFeedback.lightImpact();
+    await categoryProvider.addCategory(fullName);
     _controller.clear();
   }
 
@@ -54,244 +76,470 @@ class _CategoryModalState extends State<CategoryModal> {
     final accent = AppColors.accent(isDark);
     final categoryProvider = context.watch<CategoryProvider>();
     final expenseProvider = context.watch<ExpenseProvider>();
+    final media = MediaQuery.of(context);
+    final maxHeight = media.size.height * 0.88;
 
     return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
-      ),
+      padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
       child: SafeArea(
         top: false,
-        child: GlassCard(
-          enableBlur: true,
-          blurSigma: 16,
-          borderRadius: 28,
-          padding: const EdgeInsets.all(22),
-          margin: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-          color: isDark
-              ? const Color(0xFF0E1426).withValues(alpha: 0.92)
-              : Colors.white.withValues(alpha: 0.94),
-          child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Modal Handle Bar
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: isDark ? Colors.white24 : Colors.black26,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // Modal Title Header
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: maxHeight),
+          child: GlassCard(
+            enableBlur: true,
+            blurSigma: 16,
+            borderRadius: 28,
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 18),
+            margin: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+            color: isDark
+                ? const Color(0xFF0E1426).withValues(alpha: 0.94)
+                : Colors.white.withValues(alpha: 0.96),
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Handle Bar
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
                       decoration: BoxDecoration(
-                        color: AppColors.emerald.withOpacity(0.15),
-                        shape: BoxShape.circle,
+                        color: isDark ? Colors.white24 : Colors.black26,
+                        borderRadius: BorderRadius.circular(2),
                       ),
-                      child: const Icon(
-                        Icons.category_rounded,
-                        color: AppColors.emerald,
-                        size: 20,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      'Category Management Hub',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
-                IconButton(
-                  icon: const Icon(Icons.close_rounded),
-                  onPressed: () => Navigator.pop(context),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-
-            // Inline Input Field for Custom Category
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _controller,
-                    decoration: InputDecoration(
-                      hintText: 'Enter new category name...',
-                      contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 12),
                     ),
                   ),
-                ),
-                const SizedBox(width: 10),
-                FilledButton.icon(
-                  onPressed: () => _addCategory(_controller.text),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.ctaBg(isDark),
-                    foregroundColor: AppColors.ctaFg(isDark),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                  icon: const Icon(Icons.add, size: 18),
-                  label: const Text('Add'),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
+                  const SizedBox(height: 14),
 
-            // Preset Suggestion Chips
-            Text(
-              'Quick Presets:',
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: _presets.map((preset) {
-                final cleanName =
-                    preset.replaceFirst(RegExp(r'^[^\s]+\s*'), '');
-                final exists = categoryProvider.categories.any(
-                    (c) => c.name.toLowerCase() == cleanName.toLowerCase());
-
-                return FilterChip(
-                  label: Text(preset),
-                  selected: exists,
-                  selectedColor: AppColors.emerald.withOpacity(0.2),
-                  onSelected: exists ? null : (_) => _addCategory(cleanName),
-                );
-              }).toList(),
-            ),
-            const SizedBox(height: 20),
-
-            // Active Category Grid / List
-            Text(
-              'Active Categories (${categoryProvider.categories.length}):',
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 10),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 220),
-              child: ListView.builder(
-                shrinkWrap: true,
-                itemCount: categoryProvider.categories.length,
-                itemBuilder: (ctx, idx) {
-                  final cat = categoryProvider.categories[idx];
-                  final count = expenseProvider.expenses
-                      .where((e) =>
-                          e.categoryId == cat.id || e.categoryName == cat.name)
-                      .length;
-
-                  return Container(
-                    margin: const EdgeInsets.only(bottom: 8),
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? Colors.white.withOpacity(0.04)
-                          : Colors.black.withOpacity(0.04),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          children: [
-                            const Icon(Icons.folder_open_rounded,
-                                size: 18, color: AppColors.cyan),
-                            const SizedBox(width: 10),
-                            Text(
-                              cat.name,
-                              style:
-                                  const TextStyle(fontWeight: FontWeight.bold),
+                  // Header Title
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: AppColors.primary.withOpacity(0.15),
+                              shape: BoxShape.circle,
                             ),
-                          ],
-                        ),
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: AppColors.cyan.withOpacity(0.15),
-                                borderRadius: BorderRadius.circular(10),
+                            child: const Text(
+                              '🏷️',
+                              style: TextStyle(fontSize: 18),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Categories Hub',
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                ),
                               ),
-                              child: Text(
-                                '$count items',
-                                style: const TextStyle(
+                              Text(
+                                'Create custom categories with emojis',
+                                style: TextStyle(
                                   fontSize: 11,
-                                  color: AppColors.cyan,
-                                  fontWeight: FontWeight.bold,
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.close_rounded, size: 20),
+                        onPressed: () => Navigator.pop(context),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Emoji Selection Scroll Strip
+                  Text(
+                    'Pick an Emoji:',
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    height: 46,
+                    child: ListView.builder(
+                      scrollDirection: Axis.horizontal,
+                      physics: const BouncingScrollPhysics(),
+                      itemCount: _emojis.length,
+                      itemBuilder: (ctx, idx) {
+                        final em = _emojis[idx];
+                        final isSelected = _selectedEmoji == em;
+
+                        return BouncyTap(
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            setState(() => _selectedEmoji = em);
+                          },
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 180),
+                            margin: const EdgeInsets.only(right: 8),
+                            width: 42,
+                            height: 42,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? accent.withOpacity(0.2)
+                                  : (isDark
+                                      ? Colors.white.withOpacity(0.06)
+                                      : Colors.black.withOpacity(0.04)),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: isSelected
+                                    ? accent
+                                    : (isDark
+                                        ? Colors.white.withOpacity(0.1)
+                                        : Colors.black.withOpacity(0.08)),
+                                width: isSelected ? 1.8 : 1.0,
+                              ),
+                            ),
+                            child: Text(
+                              em,
+                              style: const TextStyle(fontSize: 20),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+
+                  // Inline Category Name Field + Add Button
+                  Row(
+                    children: [
+                      Container(
+                        width: 46,
+                        height: 48,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: accent.withOpacity(0.12),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: accent.withOpacity(0.3),
+                          ),
+                        ),
+                        child: Text(
+                          _selectedEmoji,
+                          style: const TextStyle(fontSize: 22),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: TextField(
+                          controller: _controller,
+                          textCapitalization: TextCapitalization.words,
+                          decoration: const InputDecoration(
+                            hintText: 'Category name (e.g. Travel)...',
+                            contentPadding: EdgeInsets.symmetric(
+                                horizontal: 14, vertical: 12),
+                          ),
+                          onSubmitted: (val) => _addCategory(val),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      BouncyTap(
+                        onTap: () => _addCategory(_controller.text),
+                        child: Container(
+                          height: 48,
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          decoration: BoxDecoration(
+                            color: AppColors.ctaBg(isDark),
+                            borderRadius: BorderRadius.circular(14),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.15),
+                                blurRadius: 8,
+                                offset: const Offset(0, 3),
+                              ),
+                            ],
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(Icons.add_rounded,
+                                  size: 18, color: AppColors.ctaFg(isDark)),
+                              const SizedBox(width: 4),
+                              Text(
+                                'Add',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.ctaFg(isDark),
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Preset Suggestion Chips
+                  Text(
+                    'Quick Preset Emojis:',
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: _presets.map((preset) {
+                      final clean = CategoryEmojiHelper.getCleanName(preset);
+                      final emoji = CategoryEmojiHelper.getEmoji(preset);
+                      final exists = categoryProvider.categories.any((c) =>
+                          CategoryEmojiHelper.getCleanName(c.name)
+                              .toLowerCase() ==
+                          clean.toLowerCase());
+
+                      return BouncyTap(
+                        onTap: exists
+                            ? null
+                            : () => _addCategory(clean, emoji: emoji),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 180),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: exists
+                                ? AppColors.income.withOpacity(0.14)
+                                : (isDark
+                                    ? Colors.white.withOpacity(0.06)
+                                    : Colors.white),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: exists
+                                  ? AppColors.income.withOpacity(0.4)
+                                  : (isDark
+                                      ? Colors.white.withOpacity(0.12)
+                                      : Colors.black.withOpacity(0.1)),
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(emoji,
+                                  style: const TextStyle(fontSize: 14)),
+                              const SizedBox(width: 6),
+                              Text(
+                                clean,
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: exists
+                                      ? AppColors.income
+                                      : theme.colorScheme.onSurface,
+                                ),
+                              ),
+                              if (exists) ...[
+                                const SizedBox(width: 4),
+                                const Icon(Icons.check_circle_rounded,
+                                    size: 14, color: AppColors.income),
+                              ],
+                            ],
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: 18),
+
+                  // Active Categories Header
+                  Text(
+                    'Active Categories (${categoryProvider.categories.length}):',
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+
+                  // Active Categories List
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 220),
+                    child: categoryProvider.categories.isEmpty
+                        ? Center(
+                            child: Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: Text(
+                                'No custom categories yet. Pick an emoji and enter a name above!',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: theme.colorScheme.onSurfaceVariant,
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 8),
-                            IconButton(
-                              icon: const Icon(Icons.delete_outline_rounded,
-                                  size: 18, color: AppColors.rose),
-                              onPressed: () =>
-                                  categoryProvider.deleteCategory(cat.id),
+                          )
+                        : ListView.builder(
+                            shrinkWrap: true,
+                            physics: const BouncingScrollPhysics(),
+                            itemCount: categoryProvider.categories.length,
+                            itemBuilder: (ctx, idx) {
+                              final cat = categoryProvider.categories[idx];
+                              final emoji = CategoryEmojiHelper.getEmoji(cat.name);
+                              final cleanName =
+                                  CategoryEmojiHelper.getCleanName(cat.name);
+                              final appCat = Categories.byName(cat.name);
+
+                              final count = expenseProvider.expenses
+                                  .where((e) =>
+                                      e.categoryId == cat.id ||
+                                      e.categoryName == cat.name)
+                                  .length;
+
+                              return Container(
+                                margin: const EdgeInsets.only(bottom: 8),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 14, vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: isDark
+                                      ? Colors.white.withOpacity(0.04)
+                                      : Colors.black.withOpacity(0.03),
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: Border.all(
+                                    color: isDark
+                                        ? Colors.white.withOpacity(0.08)
+                                        : Colors.black.withOpacity(0.06),
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Container(
+                                          width: 38,
+                                          height: 38,
+                                          alignment: Alignment.center,
+                                          decoration: BoxDecoration(
+                                            color: appCat.color
+                                                .withOpacity(isDark ? 0.2 : 0.12),
+                                            shape: BoxShape.circle,
+                                            border: Border.all(
+                                              color:
+                                                  appCat.color.withOpacity(0.3),
+                                            ),
+                                          ),
+                                          child: Text(
+                                            emoji,
+                                            style:
+                                                const TextStyle(fontSize: 18),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 12),
+                                        Text(
+                                          cleanName,
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.w800,
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    Row(
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 8, vertical: 3),
+                                          decoration: BoxDecoration(
+                                            color:
+                                                accent.withOpacity(0.14),
+                                            borderRadius:
+                                                BorderRadius.circular(10),
+                                          ),
+                                          child: Text(
+                                            '$count items',
+                                            style: TextStyle(
+                                              fontSize: 11,
+                                              color: accent,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 6),
+                                        IconButton(
+                                          icon: const Icon(
+                                              Icons.delete_outline_rounded,
+                                              size: 18,
+                                              color: AppColors.rose),
+                                          onPressed: () {
+                                            HapticFeedback.lightImpact();
+                                            categoryProvider
+                                                .deleteCategory(cat.id);
+                                          },
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+                  ),
+                  const SizedBox(height: 18),
+
+                  // Modal Actions (Cancel & Done)
+                  Row(
+                    children: [
+                      Expanded(
+                        child: SizedBox(
+                          height: 48,
+                          child: OutlinedButton(
+                            onPressed: () => Navigator.pop(context),
+                            style: OutlinedButton.styleFrom(
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
                             ),
-                          ],
+                            child: const Text('Cancel'),
+                          ),
                         ),
-                      ],
-                    ),
-                  );
-                },
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: SizedBox(
+                          height: 48,
+                          child: FilledButton(
+                            onPressed: () => Navigator.pop(context),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: AppColors.income,
+                              foregroundColor: Colors.white,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                            ),
+                            child: const Text(
+                              'Done',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 20),
-
-            // Explicit Cancel and Done Buttons
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.pop(context),
-                    style: OutlinedButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                    child: const Text('Cancel'),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: FilledButton(
-                    onPressed: () => Navigator.pop(context),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.emerald,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                    child: const Text('Done'),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
+          ),
         ),
       ),
     );

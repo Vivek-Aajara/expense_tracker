@@ -14,6 +14,7 @@ import 'auth/auth_screen.dart';
 import 'budget/budget_modal.dart';
 import 'categories/category_modal.dart';
 import 'dashboard/dashboard_screen.dart';
+import 'expenses/add_edit_expense_modal.dart';
 import 'profile/profile_screen.dart';
 import 'settings/settings_screen.dart';
 import 'transactions/transactions_screen.dart';
@@ -40,8 +41,8 @@ class _MainShellState extends State<MainShell> {
   late final List<Widget> _pages = [
     DashboardScreen(onViewAll: () => setState(() => _selectedIndex = 1)),
     const TransactionsScreen(),
+    const SizedBox.shrink(), // Add Action placeholder
     const AnalyticsScreen(),
-    const ProfileScreen(),
     const SettingsScreen(),
   ];
 
@@ -57,14 +58,15 @@ class _MainShellState extends State<MainShell> {
       label: 'Activity',
     ),
     PaisioNavTab(
+      icon: Icons.add_rounded,
+      activeIcon: Icons.add_rounded,
+      label: 'Add',
+      isAddButton: true,
+    ),
+    PaisioNavTab(
       icon: Icons.analytics_outlined,
       activeIcon: Icons.analytics_rounded,
       label: 'Analytics',
-    ),
-    PaisioNavTab(
-      icon: Icons.person_outline_rounded,
-      activeIcon: Icons.person_rounded,
-      label: 'Profile',
     ),
     PaisioNavTab(
       icon: Icons.settings_outlined,
@@ -134,11 +136,11 @@ class _MainShellState extends State<MainShell> {
         width: 260,
         decoration: BoxDecoration(
           color: isDark
-              ? const Color(0xFF0E1426).withValues(alpha: 0.72)
-              : Colors.white.withValues(alpha: 0.72),
+              ? const Color(0xFF0E1426).withOpacity(0.72)
+              : Colors.white.withOpacity(0.72),
           border: Border(
             right: BorderSide(
-              color: Colors.white.withValues(alpha: isDark ? 0.12 : 0.78),
+              color: Colors.white.withOpacity(isDark ? 0.12 : 0.78),
             ),
           ),
         ),
@@ -170,8 +172,8 @@ class _MainShellState extends State<MainShell> {
                   _NavItem(
                     icon: Icons.analytics_rounded,
                     label: 'Analytics',
-                    selected: _selectedIndex == 2,
-                    onTap: () => setState(() => _selectedIndex = 2),
+                    selected: _selectedIndex == 3,
+                    onTap: () => setState(() => _selectedIndex = 3),
                   ),
                   _NavItem(
                     icon: Icons.category_rounded,
@@ -186,8 +188,12 @@ class _MainShellState extends State<MainShell> {
                   _NavItem(
                     icon: Icons.person_rounded,
                     label: 'Profile',
-                    selected: _selectedIndex == 3,
-                    onTap: () => setState(() => _selectedIndex = 3),
+                    selected: false,
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => const ProfileScreen()),
+                    ),
                   ),
                   _NavItem(
                     icon: Icons.settings_rounded,
@@ -293,7 +299,7 @@ class _MainShellState extends State<MainShell> {
                 children: [
                   CircleAvatar(
                     radius: 16,
-                    backgroundColor: accent.withValues(alpha: 0.16),
+                    backgroundColor: accent.withOpacity(0.16),
                     child: Text(
                       user?.username.isNotEmpty == true
                           ? user!.username[0].toUpperCase()
@@ -374,6 +380,7 @@ class _MainShellState extends State<MainShell> {
       bottomNavigationBar: PaisioBottomNavBar(
         currentIndex: _selectedIndex,
         onTap: (idx) => setState(() => _selectedIndex = idx),
+        onAddTap: () => AddEditExpenseModal.show(context),
         tabs: _navTabs,
       ),
     );
@@ -404,7 +411,7 @@ class _NavItem extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 4),
       child: Material(
-        color: selected ? accent.withValues(alpha: 0.14) : Colors.transparent,
+        color: selected ? accent.withOpacity(0.14) : Colors.transparent,
         borderRadius: BorderRadius.circular(14),
         child: InkWell(
           onTap: onTap,
@@ -434,7 +441,7 @@ class _NavItem extends StatelessWidget {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(
-                      color: accent.withValues(alpha: 0.16),
+                      color: accent.withOpacity(0.16),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
