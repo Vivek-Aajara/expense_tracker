@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../models/category.dart';
 import '../../models/expense_model.dart';
 import '../../providers/category_provider.dart';
 import '../../providers/expense_provider.dart';
@@ -120,12 +121,16 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         color: accent,
       ),
       ...categoryProvider.categories.map(
-        (c) => PaisioPickerOption<int>(
-          value: c.id,
-          label: c.name,
-          icon: _getCategoryIcon(c.name, 'expense'),
-          color: _getCategoryColor(c.name, 'expense'),
-        ),
+        (c) {
+          final emoji = CategoryEmojiHelper.getEmoji(c.name);
+          final clean = CategoryEmojiHelper.getCleanName(c.name);
+          return PaisioPickerOption<int>(
+            value: c.id,
+            label: clean,
+            emoji: emoji,
+            color: _getCategoryColor(c.name, 'expense'),
+          );
+        },
       ),
     ];
 

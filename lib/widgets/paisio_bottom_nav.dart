@@ -19,8 +19,8 @@ class PaisioNavTab {
   });
 }
 
-/// Floating frosted glass bottom navigation dock with a central elevated Add Transaction button,
-/// active capsule pill indicators, haptic feedback, and Day/Night adaptive contrast.
+/// Floating iOS Dynamic Glass bottom navigation dock with spring liquid glass cylinder expansion physics,
+/// active glowing capsule pill indicators, haptic feedback, and Day/Night adaptive contrast.
 class PaisioBottomNavBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
@@ -42,42 +42,34 @@ class PaisioBottomNavBar extends StatelessWidget {
     final accent = AppColors.accent(isDark);
     final bottomInset = MediaQuery.of(context).padding.bottom;
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(12, 0, 12, bottomInset > 0 ? bottomInset + 4 : 10),
+    return Container(
+      color: Colors.transparent,
+      padding: EdgeInsets.fromLTRB(14, 0, 14, bottomInset > 0 ? bottomInset + 4 : 12),
       child: RepaintBoundary(
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(32),
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+            filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
             child: Container(
-              height: 72,
-              padding: const EdgeInsets.symmetric(horizontal: 6),
+              height: 70,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: isDark
-                      ? [
-                          const Color(0xFF131B31).withOpacity(0.88),
-                          const Color(0xFF0A0F1F).withOpacity(0.92),
-                        ]
-                      : [
-                          Colors.white.withOpacity(0.92),
-                          const Color(0xFFF3F7FD).withOpacity(0.86),
-                        ],
-                ),
-                borderRadius: BorderRadius.circular(28),
+                color: isDark
+                    ? const Color(0xFF0C1327).withValues(alpha: 0.85)
+                    : Colors.white.withValues(alpha: 0.88),
+                borderRadius: BorderRadius.circular(32),
                 border: Border.all(
                   color: isDark
-                      ? Colors.white.withOpacity(0.14)
-                      : Colors.white.withOpacity(0.95),
-                  width: 1.1,
+                      ? Colors.white.withValues(alpha: 0.16)
+                      : Colors.white.withValues(alpha: 0.95),
+                  width: 1.2,
                 ),
                 boxShadow: [
                   BoxShadow(
                     color: (isDark ? Colors.black : const Color(0xFF0F172A))
-                        .withOpacity(isDark ? 0.45 : 0.12),
-                    blurRadius: 24,
+                        .withValues(alpha: isDark ? 0.50 : 0.14),
+                    blurRadius: 28,
+                    spreadRadius: -2,
                     offset: const Offset(0, 10),
                   ),
                 ],
@@ -91,7 +83,7 @@ class PaisioBottomNavBar extends StatelessWidget {
                       child: Center(
                         child: BouncyTap(
                           enableHaptic: true,
-                          scaleDown: 0.90,
+                          scaleDown: 0.88,
                           onTap: () {
                             HapticFeedback.mediumImpact();
                             onAddTap();
@@ -105,17 +97,11 @@ class PaisioBottomNavBar extends StatelessWidget {
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
                                 colors: isDark
-                                    ? [
-                                        const Color(0xFF0284C7),
-                                        const Color(0xFF0D9488),
-                                      ]
-                                    : [
-                                        const Color(0xFF0F172A),
-                                        const Color(0xFF0284C7),
-                                      ],
+                                    ? const [Color(0xFF0284C7), Color(0xFF0D9488)]
+                                    : const [Color(0xFF0F172A), Color(0xFF0284C7)],
                               ),
                               border: Border.all(
-                                color: Colors.white.withOpacity(0.35),
+                                color: Colors.white.withValues(alpha: 0.45),
                                 width: 1.5,
                               ),
                               boxShadow: [
@@ -123,9 +109,9 @@ class PaisioBottomNavBar extends StatelessWidget {
                                   color: (isDark
                                           ? const Color(0xFF0284C7)
                                           : const Color(0xFF0F172A))
-                                      .withOpacity(0.45),
-                                  blurRadius: 14,
-                                  offset: const Offset(0, 5),
+                                      .withValues(alpha: 0.45),
+                                  blurRadius: 16,
+                                  offset: const Offset(0, 6),
                                 ),
                               ],
                             ),
@@ -158,40 +144,50 @@ class PaisioBottomNavBar extends StatelessWidget {
                       },
                       child: Center(
                         child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 240),
-                          curve: Curves.easeOutCubic,
-                          margin: const EdgeInsets.symmetric(
-                              horizontal: 2, vertical: 6),
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 4, vertical: 6),
+                          duration: const Duration(milliseconds: 300),
+                          curve: Curves.easeOutBack,
+                          margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: selected ? 10 : 6,
+                            vertical: selected ? 8 : 6,
+                          ),
                           decoration: BoxDecoration(
                             color: selected
                                 ? (isDark
-                                    ? accent.withOpacity(0.16)
-                                    : AppColors.ink.withOpacity(0.08))
+                                    ? accent.withValues(alpha: 0.22)
+                                    : accent.withValues(alpha: 0.12))
                                 : Colors.transparent,
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.circular(24),
                             border: Border.all(
                               color: selected
                                   ? (isDark
-                                      ? accent.withOpacity(0.28)
-                                      : AppColors.ink.withOpacity(0.14))
+                                      ? accent.withValues(alpha: 0.45)
+                                      : accent.withValues(alpha: 0.28))
                                   : Colors.transparent,
+                              width: 1.2,
                             ),
+                            boxShadow: selected
+                                ? [
+                                    BoxShadow(
+                                      color: accent.withValues(alpha: isDark ? 0.25 : 0.12),
+                                      blurRadius: 12,
+                                      spreadRadius: 1,
+                                    ),
+                                  ]
+                                : null,
                           ),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               AnimatedScale(
-                                scale: selected ? 1.12 : 1.0,
-                                duration: const Duration(milliseconds: 220),
+                                scale: selected ? 1.18 : 1.0,
+                                duration: const Duration(milliseconds: 280),
                                 curve: Curves.easeOutBack,
                                 child: Icon(
                                   selected ? tab.activeIcon : tab.icon,
-                                  size: 21,
-                                  color:
-                                      selected ? activeColor : inactiveColor,
+                                  size: 20,
+                                  color: selected ? activeColor : inactiveColor,
                                 ),
                               ),
                               const SizedBox(height: 3),
@@ -206,8 +202,7 @@ class PaisioBottomNavBar extends StatelessWidget {
                                     fontWeight: selected
                                         ? FontWeight.w800
                                         : FontWeight.w600,
-                                    color:
-                                        selected ? activeColor : inactiveColor,
+                                    color: selected ? activeColor : inactiveColor,
                                   ),
                                 ),
                               ),

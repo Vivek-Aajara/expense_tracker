@@ -1,9 +1,13 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+
+import '../core/theme/app_theme.dart';
 import '../providers/theme_provider.dart';
 import 'bouncy_tap.dart';
 
+/// Classic circular Sun / Moon Theme Toggle Button with 360-degree elastic rotation animation.
 class SunMoonToggle extends StatefulWidget {
   const SunMoonToggle({super.key});
 
@@ -39,6 +43,7 @@ class _SunMoonToggleState extends State<SunMoonToggle>
   }
 
   void _handleTap() {
+    HapticFeedback.mediumImpact();
     _controller.forward(from: 0.0);
     context.read<ThemeProvider>().toggleTheme();
   }
@@ -50,7 +55,7 @@ class _SunMoonToggleState extends State<SunMoonToggle>
 
     return BouncyTap(
       onTap: _handleTap,
-      scaleDown: 0.90,
+      scaleDown: 0.88,
       child: AnimatedBuilder(
         animation: _rotationAnimation,
         builder: (context, child) {

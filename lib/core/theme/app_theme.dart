@@ -9,7 +9,7 @@ class AppColors {
   static const lightCard = Color(0xFFFFFFFF);
   static const darkCard = Color(0xFF11182C);
 
-  // Brand accents: Ocean Cyan / Teal instead of generic purple
+  // Brand accents: Ocean Cyan / Teal
   static const primary = Color(0xFF0284C7);
   static const primaryLight = Color(0xFF38BDF8);
   static const teal = Color(0xFF0D9488);
@@ -35,30 +35,50 @@ class AppColors {
 
   static Color accent(bool isDark) => isDark ? primaryLight : primary;
   static Color ctaBg(bool isDark) =>
-      isDark ? const Color(0xFFF1F5F9) : const Color(0xFF0F172A);
-  static Color ctaFg(bool isDark) =>
-      isDark ? const Color(0xFF090E1A) : Colors.white;
+      isDark ? const Color(0xFF0284C7) : const Color(0xFF0F172A);
+  static Color ctaFg(bool isDark) => Colors.white;
   static Color ctaBorder(bool isDark) => isDark
-      ? Colors.white.withValues(alpha: 0.35)
+      ? const Color(0xFF38BDF8).withValues(alpha: 0.45)
       : Colors.white.withValues(alpha: 0.16);
 }
 
 class AppTheme {
-  static ThemeData _build(Brightness brightness) {
+  static Color getAccentColor(String accentKey, bool isDark) {
+    switch (accentKey) {
+      case 'indigo':
+        return isDark ? const Color(0xFF818CF8) : const Color(0xFF4F46E5);
+      case 'emerald':
+        return isDark ? const Color(0xFF34D399) : const Color(0xFF059669);
+      case 'amber':
+        return isDark ? const Color(0xFFFBBF24) : const Color(0xFFD97706);
+      case 'rose':
+        return isDark ? const Color(0xFFFB7185) : const Color(0xFFE11D48);
+      case 'cyan':
+      default:
+        return isDark ? AppColors.primaryLight : AppColors.primary;
+    }
+  }
+
+  static ThemeData buildTheme(
+    Brightness brightness, {
+    bool useSystemFont = true,
+    String accentKey = 'cyan',
+  }) {
     final dark = brightness == Brightness.dark;
-    final accent = AppColors.accent(dark);
-    final ctaBg = AppColors.ctaBg(dark);
-    final ctaFg = AppColors.ctaFg(dark);
+    final accent = getAccentColor(accentKey, dark);
+    final ctaBg = dark ? accent : AppColors.ink;
+    final ctaFg = Colors.white;
+
+    final baseTextTheme = ThemeData(brightness: brightness).textTheme;
+    final TextTheme text = useSystemFont
+        ? baseTextTheme
+        : GoogleFonts.manropeTextTheme(baseTextTheme);
 
     final scheme = ColorScheme.fromSeed(
       seedColor: accent,
       brightness: brightness,
       surface: dark ? AppColors.darkCard : AppColors.lightCard,
       error: dark ? const Color(0xFFFB7185) : AppColors.expense,
-    );
-
-    final text = GoogleFonts.manropeTextTheme(
-      ThemeData(brightness: brightness).textTheme,
     );
 
     return ThemeData(
@@ -204,6 +224,6 @@ class AppTheme {
     );
   }
 
-  static ThemeData get lightTheme => _build(Brightness.light);
-  static ThemeData get darkTheme => _build(Brightness.dark);
+  static ThemeData get lightTheme => buildTheme(Brightness.light);
+  static ThemeData get darkTheme => buildTheme(Brightness.dark);
 }

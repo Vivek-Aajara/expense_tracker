@@ -1,15 +1,306 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/network/dio_client.dart';
 import '../../core/theme/app_theme.dart';
+import '../../providers/auth_provider.dart';
 import '../../providers/expense_provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../utils/csv_exporter.dart';
 import '../../widgets/app_logo.dart';
+import '../../widgets/bouncy_tap.dart';
 import '../../widgets/glass_card.dart';
-import '../../widgets/sun_moon_toggle.dart';
+import '../auth/auth_screen.dart';
 import '../budget/budget_modal.dart';
+import '../profile/profile_screen.dart';
+
+class DayNightThemeSelectorCard extends StatelessWidget {
+  const DayNightThemeSelectorCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final accent = AppColors.accent(isDark);
+    final themeProvider = context.watch<ThemeProvider>();
+
+    final accents = [
+      ('cyan', 'Ocean Cyan', const Color(0xFF0284C7)),
+      ('indigo', 'Indigo Blue', const Color(0xFF4F46E5)),
+      ('emerald', 'Emerald Green', const Color(0xFF059669)),
+      ('amber', 'Sunset Amber', const Color(0xFFD97706)),
+      ('rose', 'Rose Crimson', const Color(0xFFE11D48)),
+    ];
+
+    return GlassCard(
+      borderRadius: 24,
+      enableBlur: true,
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(7),
+                decoration: BoxDecoration(
+                  color: accent.withOpacity(0.18),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(Icons.palette_rounded, size: 18, color: accent),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                'UI & Theme Customization',
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+
+          // 1. Theme Mode Switcher (System, Light, Dark)
+          Text(
+            'THEME MODE',
+            style: TextStyle(
+              fontSize: 10.5,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.5,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: isDark
+                  ? Colors.white.withOpacity(0.06)
+                  : Colors.black.withOpacity(0.04),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: isDark
+                    ? Colors.white.withOpacity(0.10)
+                    : Colors.black.withOpacity(0.08),
+              ),
+            ),
+            child: Row(
+              children: [
+                _ThemePill(
+                  label: 'System (Auto)',
+                  icon: Icons.phone_android_rounded,
+                  selected: themeProvider.themeMode == ThemeMode.system,
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    themeProvider.setThemeMode(ThemeMode.system);
+                  },
+                ),
+                _ThemePill(
+                  label: 'Frosted Day',
+                  icon: Icons.wb_sunny_rounded,
+                  selected: themeProvider.themeMode == ThemeMode.light,
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    themeProvider.setThemeMode(ThemeMode.light);
+                  },
+                ),
+                _ThemePill(
+                  label: 'Obsidian Night',
+                  icon: Icons.nightlight_round,
+                  selected: themeProvider.themeMode == ThemeMode.dark,
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    themeProvider.setThemeMode(ThemeMode.dark);
+                  },
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 18),
+
+          // 2. Font Selector (Phone System Font vs GoogleFonts Manrope)
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'PHONE SYSTEM FONT',
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.5,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    themeProvider.useSystemFont
+                        ? 'Using native device typography'
+                        : 'Using GoogleFonts Fintech typography',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+              Switch(
+                value: themeProvider.useSystemFont,
+                activeColor: accent,
+                onChanged: (val) {
+                  HapticFeedback.lightImpact();
+                  themeProvider.setUseSystemFont(val);
+                },
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+
+          // 3. Accent Palette Selection Swatches
+          Text(
+            'ACCENT COLOR PALETTE',
+            style: TextStyle(
+              fontSize: 10.5,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.5,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: accents.map((acc) {
+              final isSelected = themeProvider.accentKey == acc.$1;
+
+              return BouncyTap(
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  themeProvider.setAccentKey(acc.$1);
+                },
+                child: Column(
+                  children: [
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: acc.$3,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: isSelected ? Colors.white : Colors.transparent,
+                          width: 2.5,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: acc.$3.withOpacity(isSelected ? 0.50 : 0.20),
+                            blurRadius: isSelected ? 12 : 6,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      child: isSelected
+                          ? const Icon(Icons.check_rounded,
+                              color: Colors.white, size: 20)
+                          : null,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      acc.$2.split(' ')[0],
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight:
+                            isSelected ? FontWeight.w800 : FontWeight.w600,
+                        color: isSelected
+                            ? accent
+                            : theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }).toList(),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ThemePill extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _ThemePill({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final accent = AppColors.accent(isDark);
+
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(vertical: 9),
+          decoration: BoxDecoration(
+            color: selected
+                ? (isDark ? accent.withOpacity(0.20) : Colors.white)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: selected
+                  ? accent.withOpacity(0.55)
+                  : Colors.transparent,
+            ),
+            boxShadow: selected && !isDark
+                ? [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.06),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    ),
+                  ]
+                : null,
+          ),
+          child: Column(
+            children: [
+              Icon(
+                icon,
+                size: 16,
+                color: selected ? accent : theme.colorScheme.onSurfaceVariant,
+              ),
+              const SizedBox(height: 3),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                    color: selected ? accent : theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -62,6 +353,44 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (mounted) setState(() {});
   }
 
+  Future<void> _confirmLogout(BuildContext context) async {
+    final authProvider = context.read<AuthProvider>();
+
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Sign out of Paisio?'),
+        content:
+            const Text('Are you sure you want to end your current session?'),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.rose,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Sign Out'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true) {
+      await authProvider.logout();
+      if (context.mounted) {
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (_) => const AuthScreen()),
+          (route) => false,
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -95,27 +424,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               const SizedBox(height: 10),
 
-              GlassCard(
-                borderRadius: 22,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                child: ListTile(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 6),
-                  leading: const SunMoonToggle(),
-                  title: const Text('Color Theme Mode',
-                      style: TextStyle(fontWeight: FontWeight.w700)),
-                  subtitle: Text(
-                    themeProvider.isDarkMode
-                        ? 'Obsidian Night Theme'
-                        : 'Frosted Crystal Day Theme',
-                  ),
-                  trailing: Switch(
-                    value: themeProvider.isDarkMode,
-                    activeColor: accent,
-                    onChanged: (_) => themeProvider.toggleTheme(),
-                  ),
-                ),
-              ),
+              const DayNightThemeSelectorCard(),
               const SizedBox(height: 22),
 
               Text(
@@ -249,6 +558,47 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       title: Text('JWT Interceptor & Refresher',
                           style: TextStyle(fontWeight: FontWeight.w700)),
                       subtitle: Text('Automatic 401 token refresh queue'),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 22),
+
+              Text(
+                'Account & Session',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 10),
+
+              GlassCard(
+                borderRadius: 22,
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Column(
+                  children: [
+                    ListTile(
+                      leading: Icon(Icons.person_rounded, color: accent),
+                      title: const Text('Account Profile & Details',
+                          style: TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: const Text('View account stats & edit profile'),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => const ProfileScreen()),
+                      ),
+                    ),
+                    const Divider(height: 1, indent: 16, endIndent: 16),
+                    ListTile(
+                      leading: const Icon(Icons.logout_rounded,
+                          color: AppColors.expense),
+                      title: const Text('Log Out of Account',
+                          style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.expense)),
+                      subtitle: const Text('End current session on this device'),
+                      onTap: () => _confirmLogout(context),
                     ),
                   ],
                 ),

@@ -8,7 +8,9 @@ import '../../providers/expense_provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../utils/currency_formatter.dart';
 import '../../widgets/glass_card.dart';
+import '../../widgets/sun_moon_toggle.dart';
 import '../auth/auth_screen.dart';
+import '../settings/settings_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -378,6 +380,9 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ],
               ),
+              const SizedBox(height: 20),
+
+              const DayNightThemeSelectorCard(),
               const SizedBox(height: 20),
 
               // Profile Details Card

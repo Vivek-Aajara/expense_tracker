@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../models/category.dart';
+import '../../models/expense_model.dart';
 import '../../models/summary_model.dart';
 import '../../providers/category_provider.dart';
 import '../../providers/expense_provider.dart';
@@ -16,6 +17,7 @@ import '../../widgets/glass_card.dart';
 import '../../widgets/sun_moon_toggle.dart';
 import '../budget/budget_modal.dart';
 import '../expenses/add_edit_expense_modal.dart';
+import '../profile/profile_screen.dart';
 import '../transactions/transactions_screen.dart';
 import 'csv_modal.dart';
 
@@ -102,6 +104,11 @@ class DashboardScreen extends StatelessWidget {
                     )
                         .animate()
                         .fadeIn(delay: 130.ms, duration: 450.ms)
+                        .slideY(begin: .04, end: 0),
+                    const SizedBox(height: 16),
+                    _BroLedgerCard(expenses: expenses.expenses)
+                        .animate()
+                        .fadeIn(delay: 160.ms, duration: 450.ms)
                         .slideY(begin: .04, end: 0),
                     const SizedBox(height: 18),
                     LayoutBuilder(builder: (context, constraints) {
@@ -240,7 +247,21 @@ class _TopBar extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       brand,
-                      const SunMoonToggle(),
+                      Row(
+                        children: [
+                          IconButton(
+                            icon: const Icon(Icons.person_rounded),
+                            tooltip: 'Profile & Account',
+                            onPressed: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (_) => const ProfileScreen()),
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          const SunMoonToggle(),
+                        ],
+                      ),
                     ],
                   ),
                   const SizedBox(height: 12),
@@ -273,6 +294,16 @@ class _TopBar extends StatelessWidget {
                   const Spacer(),
                   actions,
                   const SizedBox(width: 8),
+                  IconButton(
+                    icon: const Icon(Icons.person_rounded),
+                    tooltip: 'Profile & Account',
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => const ProfileScreen()),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
                   const SunMoonToggle(),
                 ]);
         }),
@@ -1113,6 +1144,150 @@ class _CircleIcon extends StatelessWidget {
           child: Icon(icon, size: 18),
         ),
       );
+}
+
+class _BroLedgerCard extends StatelessWidget {
+  const _BroLedgerCard({required this.expenses});
+  final List<ExpenseModel> expenses;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final accent = AppColors.accent(isDark);
+
+    final broExpenses = expenses.where((e) {
+      final name = e.categoryName.toLowerCase();
+      final title = e.title.toLowerCase();
+      return name.contains('bro') ||
+          name.contains('vro') ||
+          name.contains('friend') ||
+          name.contains('lent') ||
+          name.contains('lend') ||
+          name.contains('due') ||
+          title.contains('bro') ||
+          title.contains('vro') ||
+          title.contains('friend') ||
+          title.contains('lent');
+    }).toList();
+
+    final totalLent = broExpenses.fold(0.0, (sum, e) => sum + e.amount);
+
+    return GlassCard(
+      borderRadius: 24,
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: AppColors.cyan.withValues(alpha: 0.16),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Text('👥', style: TextStyle(fontSize: 18)),
+                  ),
+                  const SizedBox(width: 10),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Bro Ledger • Money Lent to Friends',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 15,
+                        ),
+                      ),
+                      Text(
+                        'Never forget money given to bros',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              _GhostButton(
+                label: '+ Lend Money',
+                icon: Icons.add_rounded,
+                onPressed: () => AddEditExpenseModal.show(context),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.05)
+                        : Colors.black.withValues(alpha: 0.04),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Total Lent to Bros',
+                          style: TextStyle(
+                              fontSize: 11,
+                              color: theme.colorScheme.onSurfaceVariant)),
+                      const SizedBox(height: 4),
+                      Text(
+                        formatINR(totalLent),
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: totalLent > 0 ? AppColors.cyan : accent,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.05)
+                        : Colors.black.withValues(alpha: 0.04),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Bro Entries Logged',
+                          style: TextStyle(
+                              fontSize: 11,
+                              color: theme.colorScheme.onSurfaceVariant)),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${broExpenses.length} entries',
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 const _colors = [

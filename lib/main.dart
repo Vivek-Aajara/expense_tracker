@@ -56,8 +56,16 @@ class PaisioApp extends StatelessWidget {
         title: 'Paisio v1.0 Beta — Expense & Budget Dashboard',
         debugShowCheckedModeBanner: false,
         scrollBehavior: const _SmoothScrollBehavior(),
-        theme: AppTheme.lightTheme,
-        darkTheme: AppTheme.darkTheme,
+        theme: AppTheme.buildTheme(
+          Brightness.light,
+          useSystemFont: themeProvider.useSystemFont,
+          accentKey: themeProvider.accentKey,
+        ),
+        darkTheme: AppTheme.buildTheme(
+          Brightness.dark,
+          useSystemFont: themeProvider.useSystemFont,
+          accentKey: themeProvider.accentKey,
+        ),
         themeMode: themeProvider.themeMode,
         home: Consumer<AuthProvider>(
           builder: (context, auth, child) {

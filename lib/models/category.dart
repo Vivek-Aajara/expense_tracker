@@ -28,6 +28,7 @@ class CategoryEmojiHelper {
     }
 
     final lower = categoryName.toLowerCase();
+    if (lower.contains('bro') || lower.contains('vro') || lower.contains('friend') || lower.contains('lent') || lower.contains('lend') || lower.contains('brother') || lower.contains('due') || lower.contains('borrow')) return '👥';
     if (lower.contains('grocery') || lower.contains('market') || lower.contains('supermarket')) return '🛒';
     if (lower.contains('food') || lower.contains('din') || lower.contains('restaurant') || lower.contains('eat') || lower.contains('burger')) return '🍔';
     if (lower.contains('transport') || lower.contains('car') || lower.contains('cab') || lower.contains('fuel') || lower.contains('bus') || lower.contains('taxi')) return '🚗';
@@ -61,6 +62,7 @@ class CategoryEmojiHelper {
 
 class Categories {
   static const List<AppCategory> expense = [
+    AppCategory('Bro Money / Lent to Friends', Icons.people_rounded, Color(0xFF0284C7), emoji: '👥'),
     AppCategory('Food & Dining', Icons.restaurant_rounded, Color(0xFFF97316), emoji: '🍔'),
     AppCategory('Groceries', Icons.shopping_cart_rounded, Color(0xFF10B981), emoji: '🛒'),
     AppCategory('Transport', Icons.directions_car_rounded, Color(0xFF0284C7), emoji: '🚗'),

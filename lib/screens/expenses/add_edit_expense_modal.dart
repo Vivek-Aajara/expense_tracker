@@ -94,8 +94,8 @@ class _AddEditExpenseModalState extends State<AddEditExpenseModal> {
 
         return PaisioPickerOption<int>(
           value: c.id,
-          label: '$emoji  $clean',
-          icon: appCat.icon,
+          label: clean,
+          emoji: emoji,
           color: appCat.color,
         );
       }).toList(),

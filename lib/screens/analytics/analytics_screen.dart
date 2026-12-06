@@ -378,9 +378,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                           padding: const EdgeInsets.symmetric(vertical: 10),
                           decoration: BoxDecoration(
                             color: _selectedAnalyticsType == 'expense'
-                                ? AppColors.ctaBg(isDark)
+                                ? AppColors.expense.withValues(alpha: 0.18)
                                 : Colors.transparent,
                             borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: _selectedAnalyticsType == 'expense'
+                                  ? AppColors.expense.withValues(alpha: 0.55)
+                                  : Colors.transparent,
+                            ),
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -389,7 +394,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                 Icons.pie_chart_rounded,
                                 size: 16,
                                 color: _selectedAnalyticsType == 'expense'
-                                    ? AppColors.ctaFg(isDark)
+                                    ? AppColors.expense
                                     : theme.colorScheme.onSurfaceVariant,
                               ),
                               const SizedBox(width: 6),
@@ -399,7 +404,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                   fontWeight: FontWeight.w800,
                                   fontSize: 13,
                                   color: _selectedAnalyticsType == 'expense'
-                                      ? AppColors.ctaFg(isDark)
+                                      ? AppColors.expense
                                       : theme.colorScheme.onSurfaceVariant,
                                 ),
                               ),

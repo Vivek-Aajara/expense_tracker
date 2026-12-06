@@ -10,6 +10,7 @@ class PaisioPickerOption<T> {
   final String label;
   final String? subtitle;
   final IconData? icon;
+  final String? emoji;
   final Color? color;
 
   const PaisioPickerOption({
@@ -17,6 +18,7 @@ class PaisioPickerOption<T> {
     required this.label,
     this.subtitle,
     this.icon,
+    this.emoji,
     this.color,
   });
 }
@@ -279,13 +281,29 @@ class PaisioPickerSheet<T> extends StatelessWidget {
                         ),
                         child: Row(
                           children: [
-                            if (opt.icon != null) ...[
+                            if (opt.emoji != null) ...[
                               Container(
-                                width: 34,
-                                height: 34,
+                                width: 36,
+                                height: 36,
                                 decoration: BoxDecoration(
                                   color: itemColor.withValues(alpha: 0.15),
-                                  borderRadius: BorderRadius.circular(10),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Center(
+                                  child: Text(
+                                    opt.emoji!,
+                                    style: const TextStyle(fontSize: 18),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                            ] else if (opt.icon != null) ...[
+                              Container(
+                                width: 36,
+                                height: 36,
+                                decoration: BoxDecoration(
+                                  color: itemColor.withValues(alpha: 0.15),
+                                  borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Icon(
                                   opt.icon,
