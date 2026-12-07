@@ -8,9 +8,7 @@ import '../../providers/expense_provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../utils/currency_formatter.dart';
 import '../../widgets/glass_card.dart';
-import '../../widgets/sun_moon_toggle.dart';
 import '../auth/auth_screen.dart';
-import '../settings/settings_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -382,9 +380,6 @@ class ProfileScreen extends StatelessWidget {
               ),
               const SizedBox(height: 20),
 
-              const DayNightThemeSelectorCard(),
-              const SizedBox(height: 20),
-
               // Profile Details Card
               Text(
                 'Personal Identity',
@@ -431,41 +426,6 @@ class ProfileScreen extends StatelessWidget {
               ),
               const SizedBox(height: 20),
 
-              // Performance & Device Hardware Optimization Options
-              Text(
-                'Performance & Refresh Rate Optimization',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 10),
-              GlassCard(
-                borderRadius: 24,
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Column(
-                  children: [
-                    SwitchListTile(
-                      secondary: const Icon(Icons.speed_rounded, color: AppColors.cyan),
-                      title: const Text('High Refresh Rate (90Hz / 120Hz)',
-                          style: TextStyle(fontWeight: FontWeight.bold)),
-                      subtitle: const Text('Enable ultra-compact 90 & 120 FPS display modes'),
-                      value: themeProvider.isHighFpsEnabled,
-                      activeColor: accent,
-                      onChanged: (_) => themeProvider.toggleHighFps(),
-                    ),
-                    const Divider(height: 1, indent: 16, endIndent: 16),
-                    SwitchListTile(
-                      secondary: const Icon(Icons.bolt_rounded, color: AppColors.amber),
-                      title: const Text('Low-End Device Optimization',
-                          style: TextStyle(fontWeight: FontWeight.bold)),
-                      subtitle: const Text('Bypass heavy backdrop blurs for zero-lag performance'),
-                      value: themeProvider.isLowEndMode,
-                      activeColor: AppColors.amber,
-                      onChanged: (_) => themeProvider.toggleLowEndMode(),
-                    ),
-                  ],
-                ),
-              ),
               const SizedBox(height: 24),
 
               // High-Contrast Sign Out Button (crisp white text on crimson)

@@ -22,7 +22,7 @@ class DayNightThemeSelectorCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final accent = AppColors.accent(isDark);
+    final accent = theme.colorScheme.primary;
     final themeProvider = context.watch<ThemeProvider>();
 
     final accents = [
@@ -36,7 +36,8 @@ class DayNightThemeSelectorCard extends StatelessWidget {
     return GlassCard(
       borderRadius: 24,
       enableBlur: true,
-      padding: const EdgeInsets.all(18),
+      blurSigma: 18,
+      padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -44,7 +45,7 @@ class DayNightThemeSelectorCard extends StatelessWidget {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(7),
+                padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
                   color: accent.withOpacity(0.18),
                   shape: BoxShape.circle,
@@ -52,15 +53,27 @@ class DayNightThemeSelectorCard extends StatelessWidget {
                 child: Icon(Icons.palette_rounded, size: 18, color: accent),
               ),
               const SizedBox(width: 10),
-              Text(
-                'UI & Theme Customization',
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'UI & Theme Customization',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  Text(
+                    'Personalize theme colors & device typography',
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 18),
 
           // 1. Theme Mode Switcher (System, Light, Dark)
           Text(
@@ -68,7 +81,7 @@ class DayNightThemeSelectorCard extends StatelessWidget {
             style: TextStyle(
               fontSize: 10.5,
               fontWeight: FontWeight.w800,
-              letterSpacing: 0.5,
+              letterSpacing: 0.6,
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
@@ -124,29 +137,31 @@ class DayNightThemeSelectorCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'PHONE SYSTEM FONT',
-                    style: TextStyle(
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.5,
-                      color: theme.colorScheme.onSurfaceVariant,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'PHONE SYSTEM FONT',
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.6,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    themeProvider.useSystemFont
-                        ? 'Using native device typography'
-                        : 'Using GoogleFonts Fintech typography',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: theme.colorScheme.onSurfaceVariant,
+                    const SizedBox(height: 2),
+                    Text(
+                      themeProvider.useSystemFont
+                          ? 'Using native device system font'
+                          : 'Using GoogleFonts Fintech typography',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               Switch(
                 value: themeProvider.useSystemFont,
@@ -166,7 +181,7 @@ class DayNightThemeSelectorCard extends StatelessWidget {
             style: TextStyle(
               fontSize: 10.5,
               fontWeight: FontWeight.w800,
-              letterSpacing: 0.5,
+              letterSpacing: 0.6,
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
@@ -211,7 +226,7 @@ class DayNightThemeSelectorCard extends StatelessWidget {
                     Text(
                       acc.$2.split(' ')[0],
                       style: TextStyle(
-                        fontSize: 10,
+                        fontSize: 10.5,
                         fontWeight:
                             isSelected ? FontWeight.w800 : FontWeight.w600,
                         color: isSelected
@@ -247,7 +262,7 @@ class _ThemePill extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final accent = AppColors.accent(isDark);
+    final accent = theme.colorScheme.primary;
 
     return Expanded(
       child: GestureDetector(
@@ -257,7 +272,7 @@ class _ThemePill extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 9),
           decoration: BoxDecoration(
             color: selected
-                ? (isDark ? accent.withOpacity(0.20) : Colors.white)
+                ? (isDark ? accent.withOpacity(0.22) : Colors.white)
                 : Colors.transparent,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
@@ -395,7 +410,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final accent = AppColors.accent(isDark);
+    final accent = theme.colorScheme.primary;
     final themeProvider = context.watch<ThemeProvider>();
     final expenseProvider = context.watch<ExpenseProvider>();
 
@@ -416,34 +431,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'Appearance & Visuals',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
+              _SectionHeader(title: 'Appearance & Visuals', icon: Icons.tune_rounded),
               const SizedBox(height: 10),
 
               const DayNightThemeSelectorCard(),
               const SizedBox(height: 22),
 
-              Text(
-                'Performance & Frame Rate Optimization',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
+              _SectionHeader(title: 'Performance & Frame Rate', icon: Icons.speed_rounded),
               const SizedBox(height: 10),
 
               GlassCard(
-                borderRadius: 22,
+                borderRadius: 24,
+                enableBlur: true,
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Column(
                   children: [
                     SwitchListTile(
-                      secondary: const Icon(Icons.speed_rounded, color: AppColors.cyan),
+                      secondary: _GlowingIcon(icon: Icons.speed_rounded, color: accent),
                       title: const Text('High Refresh Rate (90Hz / 120Hz)',
-                          style: TextStyle(fontWeight: FontWeight.w700)),
+                          style: TextStyle(fontWeight: FontWeight.w800)),
                       subtitle: const Text('Enable compact 90 & 120 FPS display modes'),
                       value: themeProvider.isHighFpsEnabled,
                       activeColor: accent,
@@ -451,9 +457,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                     const Divider(height: 1, indent: 16, endIndent: 16),
                     SwitchListTile(
-                      secondary: const Icon(Icons.bolt_rounded, color: AppColors.amber),
+                      secondary: const _GlowingIcon(icon: Icons.bolt_rounded, color: AppColors.amber),
                       title: const Text('Low-End Device Optimization',
-                          style: TextStyle(fontWeight: FontWeight.w700)),
+                          style: TextStyle(fontWeight: FontWeight.w800)),
                       subtitle: const Text('Bypass backdrop blurs for zero-lag performance'),
                       value: themeProvider.isLowEndMode,
                       activeColor: AppColors.amber,
@@ -464,141 +470,133 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               const SizedBox(height: 22),
 
-              Text(
-                'Financial Engine Targets',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
+              _SectionHeader(title: 'Financial Engine Targets', icon: Icons.track_changes_rounded),
               const SizedBox(height: 10),
 
               GlassCard(
-                borderRadius: 22,
+                borderRadius: 24,
+                enableBlur: true,
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Column(
                   children: [
-                    ListTile(
-                      leading: const Icon(Icons.track_changes_rounded,
-                          color: AppColors.amber),
-                      title: const Text('Monthly Budget Target',
-                          style: TextStyle(fontWeight: FontWeight.w700)),
-                      subtitle: Text(
-                        'Currently \u20B9${expenseProvider.monthlyBudget.toStringAsFixed(0)}',
-                      ),
-                      trailing: const Icon(Icons.chevron_right_rounded),
+                    BouncyTap(
                       onTap: () => BudgetModal.show(context),
+                      child: ListTile(
+                        leading: const _GlowingIcon(icon: Icons.track_changes_rounded, color: AppColors.amber),
+                        title: const Text('Monthly Budget Target',
+                            style: TextStyle(fontWeight: FontWeight.w800)),
+                        subtitle: Text(
+                          'Currently \u20B9${expenseProvider.monthlyBudget.toStringAsFixed(0)}',
+                        ),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _BadgePill(
+                              text: '\u20B9${expenseProvider.monthlyBudget.toStringAsFixed(0)}',
+                              color: AppColors.amber,
+                            ),
+                            const SizedBox(width: 4),
+                            const Icon(Icons.chevron_right_rounded),
+                          ],
+                        ),
+                      ),
                     ),
                     const Divider(height: 1, indent: 16, endIndent: 16),
-                    ListTile(
-                      leading: const Icon(Icons.ios_share_rounded,
-                          color: AppColors.cyan),
-                      title: const Text('Export CSV Report',
-                          style: TextStyle(fontWeight: FontWeight.w700)),
-                      subtitle: const Text(
-                          'Generate CSV backup of transaction log'),
-                      trailing: const Icon(Icons.download_rounded),
+                    BouncyTap(
                       onTap: () {
                         CsvExporter.exportAndShareExpenses(
                           expenses: expenseProvider.expenses,
                           month: expenseProvider.selectedMonth,
                         );
                       },
+                      child: const ListTile(
+                        leading: _GlowingIcon(icon: Icons.ios_share_rounded, color: AppColors.cyan),
+                        title: Text('Export CSV Report',
+                            style: TextStyle(fontWeight: FontWeight.w800)),
+                        subtitle: Text('Generate CSV backup of transaction log'),
+                        trailing: Icon(Icons.download_rounded),
+                      ),
                     ),
                   ],
                 ),
               ),
               const SizedBox(height: 22),
 
-              Text(
-                'Backend Infrastructure',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
+              _SectionHeader(title: 'Backend Infrastructure', icon: Icons.dns_rounded),
               const SizedBox(height: 10),
 
               GlassCard(
-                borderRadius: 22,
+                borderRadius: 24,
+                enableBlur: true,
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Column(
                   children: [
-                    ListTile(
-                      leading: Icon(Icons.dns_rounded, color: accent),
-                      title: const Text('Paisio Cloud REST API',
-                          style: TextStyle(fontWeight: FontWeight.w700)),
-                      subtitle: Text(
-                        DioClient.instance.baseUrl,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                    BouncyTap(
                       onTap: _configureApi,
-                      trailing: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: AppColors.income.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(10),
+                      child: ListTile(
+                        leading: _GlowingIcon(icon: Icons.dns_rounded, color: accent),
+                        title: const Text('Paisio Cloud REST API',
+                            style: TextStyle(fontWeight: FontWeight.w800)),
+                        subtitle: Text(
+                          DioClient.instance.baseUrl,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        child: Text(
-                          expenseProvider.errorMessage == null
-                              ? 'Ready'
+                        trailing: _BadgePill(
+                          text: expenseProvider.errorMessage == null
+                              ? 'Online SSL'
                               : 'Set up',
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: AppColors.income,
-                            fontWeight: FontWeight.w800,
-                          ),
+                          color: AppColors.income,
                         ),
                       ),
                     ),
                     const Divider(height: 1, indent: 16, endIndent: 16),
                     const ListTile(
-                      leading:
-                          Icon(Icons.lock_rounded, color: AppColors.income),
+                      leading: _GlowingIcon(icon: Icons.lock_rounded, color: AppColors.income),
                       title: Text('JWT Interceptor & Refresher',
-                          style: TextStyle(fontWeight: FontWeight.w700)),
+                          style: TextStyle(fontWeight: FontWeight.w800)),
                       subtitle: Text('Automatic 401 token refresh queue'),
+                      trailing: _BadgePill(text: 'Active', color: AppColors.income),
                     ),
                   ],
                 ),
               ),
               const SizedBox(height: 22),
 
-              Text(
-                'Account & Session',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
+              _SectionHeader(title: 'Account & Session', icon: Icons.person_rounded),
               const SizedBox(height: 10),
 
               GlassCard(
-                borderRadius: 22,
+                borderRadius: 24,
+                enableBlur: true,
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Column(
                   children: [
-                    ListTile(
-                      leading: Icon(Icons.person_rounded, color: accent),
-                      title: const Text('Account Profile & Details',
-                          style: TextStyle(fontWeight: FontWeight.w700)),
-                      subtitle: const Text('View account stats & edit profile'),
-                      trailing: const Icon(Icons.chevron_right_rounded),
+                    BouncyTap(
                       onTap: () => Navigator.push(
                         context,
                         MaterialPageRoute(
                             builder: (_) => const ProfileScreen()),
                       ),
+                      child: ListTile(
+                        leading: _GlowingIcon(icon: Icons.person_rounded, color: accent),
+                        title: const Text('Account Profile & Details',
+                            style: TextStyle(fontWeight: FontWeight.w800)),
+                        subtitle: const Text('View account stats & edit profile'),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                      ),
                     ),
                     const Divider(height: 1, indent: 16, endIndent: 16),
-                    ListTile(
-                      leading: const Icon(Icons.logout_rounded,
-                          color: AppColors.expense),
-                      title: const Text('Log Out of Account',
-                          style: TextStyle(
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.expense)),
-                      subtitle: const Text('End current session on this device'),
+                    BouncyTap(
                       onTap: () => _confirmLogout(context),
+                      child: const ListTile(
+                        leading: _GlowingIcon(icon: Icons.logout_rounded, color: AppColors.rose),
+                        title: Text('Log Out of Account',
+                            style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.rose)),
+                        subtitle: Text('End current session on this device'),
+                      ),
                     ),
                   ],
                 ),
@@ -625,10 +623,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
-                            color: accent.withValues(alpha: isDark ? 0.16 : 0.12),
+                            color: accent.withOpacity(isDark ? 0.18 : 0.12),
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
-                              color: accent.withValues(alpha: 0.35),
+                              color: accent.withOpacity(0.35),
                             ),
                           ),
                           child: Text(
@@ -656,6 +654,85 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  final String title;
+  final IconData icon;
+
+  const _SectionHeader({required this.title, required this.icon});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final accent = theme.colorScheme.primary;
+
+    return Row(
+      children: [
+        Icon(icon, size: 16, color: accent),
+        const SizedBox(width: 6),
+        Text(
+          title,
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _GlowingIcon extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+
+  const _GlowingIcon({required this.icon, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 36,
+      height: 36,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.16),
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: color.withOpacity(0.30),
+        ),
+      ),
+      child: Icon(icon, size: 18, color: color),
+    );
+  }
+}
+
+class _BadgePill extends StatelessWidget {
+  final String text;
+  final Color color;
+
+  const _BadgePill({required this.text, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.14),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: color.withOpacity(0.28),
+        ),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 11,
+          color: color,
+          fontWeight: FontWeight.w800,
         ),
       ),
     );

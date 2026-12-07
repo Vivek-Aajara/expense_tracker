@@ -21,8 +21,8 @@ class AppColors {
   static const expenseLight = Color(0xFFF43F5E);
   static const amber = Color(0xFFF59E0B);
   static const cyan = Color(0xFF0EA5E9);
-  static const indigo = Color(0xFF0284C7);
-  static const purple = Color(0xFF0D9488);
+  static const indigo = Color(0xFF4F46E5);
+  static const purple = Color(0xFF8B5CF6);
   static const violet = Color(0xFF38BDF8);
   static const slateText = ink;
   static const mutedText = Color(0xFF64748B);
@@ -59,6 +59,22 @@ class AppTheme {
     }
   }
 
+  static Color getSecondaryColor(String accentKey, bool isDark) {
+    switch (accentKey) {
+      case 'indigo':
+        return isDark ? const Color(0xFFA5B4FC) : const Color(0xFF6366F1);
+      case 'emerald':
+        return isDark ? const Color(0xFF6EE7B7) : const Color(0xFF10B981);
+      case 'amber':
+        return isDark ? const Color(0xFFFCD34D) : const Color(0xFFF59E0B);
+      case 'rose':
+        return isDark ? const Color(0xFFFDA4AF) : const Color(0xFFF43F5E);
+      case 'cyan':
+      default:
+        return isDark ? AppColors.tealLight : AppColors.teal;
+    }
+  }
+
   static ThemeData buildTheme(
     Brightness brightness, {
     bool useSystemFont = true,
@@ -66,7 +82,8 @@ class AppTheme {
   }) {
     final dark = brightness == Brightness.dark;
     final accent = getAccentColor(accentKey, dark);
-    final ctaBg = dark ? accent : AppColors.ink;
+    final secondary = getSecondaryColor(accentKey, dark);
+    final ctaBg = accent;
     final ctaFg = Colors.white;
 
     final baseTextTheme = ThemeData(brightness: brightness).textTheme;
@@ -87,9 +104,9 @@ class AppTheme {
       colorScheme: scheme.copyWith(
         primary: accent,
         onPrimary: dark ? const Color(0xFF06131F) : Colors.white,
-        secondary: dark ? AppColors.tealLight : AppColors.teal,
+        secondary: secondary,
         onSecondary: dark ? const Color(0xFF041C1A) : Colors.white,
-        tertiary: AppColors.amber,
+        tertiary: accent,
         onSurface: dark ? const Color(0xFFF1F5F9) : AppColors.ink,
         onSurfaceVariant:
             dark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
@@ -139,8 +156,8 @@ class AppTheme {
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -153,7 +170,7 @@ class AppTheme {
                 : Colors.black.withValues(alpha: 0.14),
           ),
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
         ),
       ),
