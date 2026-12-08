@@ -11,12 +11,24 @@ import '../../utils/csv_exporter.dart';
 import '../../widgets/app_logo.dart';
 import '../../widgets/bouncy_tap.dart';
 import '../../widgets/glass_card.dart';
+import '../../widgets/paisio_color_picker.dart';
 import '../auth/auth_screen.dart';
 import '../budget/budget_modal.dart';
 import '../profile/profile_screen.dart';
 
 class DayNightThemeSelectorCard extends StatelessWidget {
   const DayNightThemeSelectorCard({super.key});
+
+  Future<void> _showCustomColorDialog(
+      BuildContext context, ThemeProvider themeProvider) async {
+    final selected = await PaisioColorPickerSheet.show(
+      context,
+      themeProvider.customColor,
+    );
+    if (selected != null) {
+      await themeProvider.setCustomColor(selected);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,12 +37,17 @@ class DayNightThemeSelectorCard extends StatelessWidget {
     final accent = theme.colorScheme.primary;
     final themeProvider = context.watch<ThemeProvider>();
 
-    final accents = [
-      ('cyan', 'Ocean Cyan', const Color(0xFF0284C7)),
-      ('indigo', 'Indigo Blue', const Color(0xFF4F46E5)),
-      ('emerald', 'Emerald Green', const Color(0xFF059669)),
-      ('amber', 'Sunset Amber', const Color(0xFFD97706)),
-      ('rose', 'Rose Crimson', const Color(0xFFE11D48)),
+    final presets = [
+      ('cyan', 'Cyan', const Color(0xFF0284C7)),
+      ('indigo', 'Indigo', const Color(0xFF4F46E5)),
+      ('emerald', 'Emerald', const Color(0xFF059669)),
+      ('amber', 'Amber', const Color(0xFFD97706)),
+      ('rose', 'Rose', const Color(0xFFE11D48)),
+      ('violet', 'Violet', const Color(0xFF7C3AED)),
+      ('teal', 'Teal', const Color(0xFF0D9488)),
+      ('lime', 'Lime', const Color(0xFF65A30D)),
+      ('pink', 'Pink', const Color(0xFFDB2777)),
+      ('orange', 'Orange', const Color(0xFFEA580C)),
     ];
 
     return GlassCard(
@@ -47,7 +64,7 @@ class DayNightThemeSelectorCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: accent.withOpacity(0.18),
+                  color: accent.withValues(alpha: 0.18),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(Icons.palette_rounded, size: 18, color: accent),
@@ -90,13 +107,13 @@ class DayNightThemeSelectorCard extends StatelessWidget {
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
               color: isDark
-                  ? Colors.white.withOpacity(0.06)
-                  : Colors.black.withOpacity(0.04),
+                  ? Colors.white.withValues(alpha: 0.06)
+                  : Colors.black.withValues(alpha: 0.04),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: isDark
-                    ? Colors.white.withOpacity(0.10)
-                    : Colors.black.withOpacity(0.08),
+                    ? Colors.white.withValues(alpha: 0.10)
+                    : Colors.black.withValues(alpha: 0.08),
               ),
             ),
             child: Row(
@@ -175,69 +192,165 @@ class DayNightThemeSelectorCard extends StatelessWidget {
           ),
           const SizedBox(height: 18),
 
-          // 3. Accent Palette Selection Swatches
-          Text(
-            'ACCENT COLOR PALETTE',
-            style: TextStyle(
-              fontSize: 10.5,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.6,
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: 10),
+          // 3. Accent Palette Selection Swatches (10 Presets + Custom Hex Creator)
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: accents.map((acc) {
-              final isSelected = themeProvider.accentKey == acc.$1;
-
-              return BouncyTap(
-                onTap: () {
-                  HapticFeedback.selectionClick();
-                  themeProvider.setAccentKey(acc.$1);
-                },
-                child: Column(
-                  children: [
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: acc.$3,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: isSelected ? Colors.white : Colors.transparent,
-                          width: 2.5,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: acc.$3.withOpacity(isSelected ? 0.50 : 0.20),
-                            blurRadius: isSelected ? 12 : 6,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
-                      ),
-                      child: isSelected
-                          ? const Icon(Icons.check_rounded,
-                              color: Colors.white, size: 20)
-                          : null,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      acc.$2.split(' ')[0],
-                      style: TextStyle(
-                        fontSize: 10.5,
-                        fontWeight:
-                            isSelected ? FontWeight.w800 : FontWeight.w600,
-                        color: isSelected
-                            ? accent
-                            : theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
+            children: [
+              Text(
+                'ACCENT COLOR PALETTE',
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.6,
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
-              );
-            }).toList(),
+              ),
+              InkWell(
+                onTap: () => _showCustomColorDialog(context, themeProvider),
+                borderRadius: BorderRadius.circular(8),
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: accent.withValues(alpha: 0.35)),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.color_lens_rounded, size: 12, color: accent),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Custom Hex',
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w800,
+                          color: accent,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 60,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              itemCount: presets.length + 1,
+              separatorBuilder: (_, __) => const SizedBox(width: 12),
+              itemBuilder: (ctx, idx) {
+                if (idx < presets.length) {
+                  final acc = presets[idx];
+                  final isSelected = themeProvider.accentKey == acc.$1;
+
+                  return BouncyTap(
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      themeProvider.setAccentKey(acc.$1);
+                    },
+                    child: Column(
+                      children: [
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          width: 38,
+                          height: 38,
+                          decoration: BoxDecoration(
+                            color: acc.$3,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: isSelected
+                                  ? Colors.white
+                                  : Colors.transparent,
+                              width: 2.2,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: acc.$3.withValues(
+                                    alpha: isSelected ? 0.50 : 0.20),
+                                blurRadius: isSelected ? 10 : 4,
+                                offset: const Offset(0, 3),
+                              ),
+                            ],
+                          ),
+                          child: isSelected
+                              ? const Icon(Icons.check_rounded,
+                                  color: Colors.white, size: 18)
+                              : null,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          acc.$2,
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight:
+                                isSelected ? FontWeight.w800 : FontWeight.w600,
+                            color: isSelected
+                                ? accent
+                                : theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                } else {
+                  // Custom Color Badge Button
+                  final isSelected = themeProvider.accentKey == 'custom';
+                  final customC = themeProvider.customColor;
+
+                  return BouncyTap(
+                    onTap: () => _showCustomColorDialog(context, themeProvider),
+                    child: Column(
+                      children: [
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          width: 38,
+                          height: 38,
+                          decoration: BoxDecoration(
+                            color: customC,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: isSelected
+                                  ? Colors.white
+                                  : Colors.transparent,
+                              width: 2.2,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: customC.withValues(
+                                    alpha: isSelected ? 0.50 : 0.20),
+                                blurRadius: isSelected ? 10 : 4,
+                                offset: const Offset(0, 3),
+                              ),
+                            ],
+                          ),
+                          child: isSelected
+                              ? const Icon(Icons.check_rounded,
+                                  color: Colors.white, size: 18)
+                              : const Icon(Icons.add_rounded,
+                                  color: Colors.white, size: 18),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Custom',
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight:
+                                isSelected ? FontWeight.w800 : FontWeight.w600,
+                            color: isSelected
+                                ? accent
+                                : theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+              },
+            ),
           ),
         ],
       ),
@@ -272,18 +385,18 @@ class _ThemePill extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 9),
           decoration: BoxDecoration(
             color: selected
-                ? (isDark ? accent.withOpacity(0.22) : Colors.white)
+                ? (isDark ? accent.withValues(alpha: 0.22) : Colors.white)
                 : Colors.transparent,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: selected
-                  ? accent.withOpacity(0.55)
+                  ? accent.withValues(alpha: 0.55)
                   : Colors.transparent,
             ),
             boxShadow: selected && !isDark
                 ? [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.06),
+                      color: Colors.black.withValues(alpha: 0.06),
                       blurRadius: 6,
                       offset: const Offset(0, 2),
                     ),
@@ -431,13 +544,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _SectionHeader(title: 'Appearance & Visuals', icon: Icons.tune_rounded),
+              const _SectionHeader(title: 'Appearance & Visuals', icon: Icons.tune_rounded),
               const SizedBox(height: 10),
 
               const DayNightThemeSelectorCard(),
               const SizedBox(height: 22),
 
-              _SectionHeader(title: 'Performance & Frame Rate', icon: Icons.speed_rounded),
+              const _SectionHeader(title: 'Performance & Frame Rate', icon: Icons.speed_rounded),
               const SizedBox(height: 10),
 
               GlassCard(
@@ -470,7 +583,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               const SizedBox(height: 22),
 
-              _SectionHeader(title: 'Financial Engine Targets', icon: Icons.track_changes_rounded),
+              const _SectionHeader(title: 'Financial Engine Targets', icon: Icons.track_changes_rounded),
               const SizedBox(height: 10),
 
               GlassCard(
@@ -522,7 +635,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               const SizedBox(height: 22),
 
-              _SectionHeader(title: 'Backend Infrastructure', icon: Icons.dns_rounded),
+              const _SectionHeader(title: 'Backend Infrastructure', icon: Icons.dns_rounded),
               const SizedBox(height: 10),
 
               GlassCard(
@@ -563,7 +676,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               const SizedBox(height: 22),
 
-              _SectionHeader(title: 'Account & Session', icon: Icons.person_rounded),
+              const _SectionHeader(title: 'Account & Session', icon: Icons.person_rounded),
               const SizedBox(height: 10),
 
               GlassCard(
@@ -623,10 +736,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
-                            color: accent.withOpacity(isDark ? 0.18 : 0.12),
+                            color: accent.withValues(alpha: isDark ? 0.18 : 0.12),
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
-                              color: accent.withOpacity(0.35),
+                              color: accent.withValues(alpha: 0.35),
                             ),
                           ),
                           child: Text(
@@ -699,10 +812,10 @@ class _GlowingIcon extends StatelessWidget {
       height: 36,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: color.withOpacity(0.16),
+        color: color.withValues(alpha: 0.16),
         shape: BoxShape.circle,
         border: Border.all(
-          color: color.withOpacity(0.30),
+          color: color.withValues(alpha: 0.30),
         ),
       ),
       child: Icon(icon, size: 18, color: color),
@@ -721,10 +834,10 @@ class _BadgePill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.14),
+        color: color.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: color.withOpacity(0.28),
+          color: color.withValues(alpha: 0.28),
         ),
       ),
       child: Text(

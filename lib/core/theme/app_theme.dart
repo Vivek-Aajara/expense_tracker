@@ -9,7 +9,7 @@ class AppColors {
   static const lightCard = Color(0xFFFFFFFF);
   static const darkCard = Color(0xFF11182C);
 
-  // Brand accents: Ocean Cyan / Teal
+  // Brand accents
   static const primary = Color(0xFF0284C7);
   static const primaryLight = Color(0xFF38BDF8);
   static const teal = Color(0xFF0D9488);
@@ -24,6 +24,8 @@ class AppColors {
   static const indigo = Color(0xFF4F46E5);
   static const purple = Color(0xFF8B5CF6);
   static const violet = Color(0xFF38BDF8);
+  static const orange = Color(0xFFF97316);
+  static const gold = Color(0xFFEAB308);
   static const slateText = ink;
   static const mutedText = Color(0xFF64748B);
 
@@ -43,7 +45,11 @@ class AppColors {
 }
 
 class AppTheme {
-  static Color getAccentColor(String accentKey, bool isDark) {
+  static Color getAccentColor(String accentKey, bool isDark, {Color? customColor}) {
+    if (accentKey == 'custom' && customColor != null) {
+      return customColor;
+    }
+
     switch (accentKey) {
       case 'indigo':
         return isDark ? const Color(0xFF818CF8) : const Color(0xFF4F46E5);
@@ -53,13 +59,29 @@ class AppTheme {
         return isDark ? const Color(0xFFFBBF24) : const Color(0xFFD97706);
       case 'rose':
         return isDark ? const Color(0xFFFB7185) : const Color(0xFFE11D48);
+      case 'purple':
+        return isDark ? const Color(0xFFA78BFA) : const Color(0xFF7C3AED);
+      case 'pink':
+        return isDark ? const Color(0xFFF472B6) : const Color(0xFFDB2777);
+      case 'orange':
+        return isDark ? const Color(0xFFFB923C) : const Color(0xFFEA580C);
+      case 'gold':
+        return isDark ? const Color(0xFFFDE047) : const Color(0xFFCA8A04);
+      case 'teal':
+        return isDark ? const Color(0xFF2DD4BF) : const Color(0xFF0D9488);
       case 'cyan':
       default:
         return isDark ? AppColors.primaryLight : AppColors.primary;
     }
   }
 
-  static Color getSecondaryColor(String accentKey, bool isDark) {
+  static Color getSecondaryColor(String accentKey, bool isDark, {Color? customColor}) {
+    if (accentKey == 'custom' && customColor != null) {
+      final hsv = HSVColor.fromColor(customColor);
+      final secHsv = hsv.withHue((hsv.hue + 30) % 360).withSaturation((hsv.saturation * 0.85).clamp(0.0, 1.0));
+      return secHsv.toColor();
+    }
+
     switch (accentKey) {
       case 'indigo':
         return isDark ? const Color(0xFFA5B4FC) : const Color(0xFF6366F1);
@@ -69,6 +91,16 @@ class AppTheme {
         return isDark ? const Color(0xFFFCD34D) : const Color(0xFFF59E0B);
       case 'rose':
         return isDark ? const Color(0xFFFDA4AF) : const Color(0xFFF43F5E);
+      case 'purple':
+        return isDark ? const Color(0xFFC4B5FD) : const Color(0xFF8B5CF6);
+      case 'pink':
+        return isDark ? const Color(0xFFFBCFE8) : const Color(0xFFEC4899);
+      case 'orange':
+        return isDark ? const Color(0xFFFDBA74) : const Color(0xFFF97316);
+      case 'gold':
+        return isDark ? const Color(0xFFFEF08A) : const Color(0xFFEAB308);
+      case 'teal':
+        return isDark ? const Color(0xFF5EEAD4) : const Color(0xFF14B8A6);
       case 'cyan':
       default:
         return isDark ? AppColors.tealLight : AppColors.teal;
@@ -79,10 +111,11 @@ class AppTheme {
     Brightness brightness, {
     bool useSystemFont = true,
     String accentKey = 'cyan',
+    Color? customColor,
   }) {
     final dark = brightness == Brightness.dark;
-    final accent = getAccentColor(accentKey, dark);
-    final secondary = getSecondaryColor(accentKey, dark);
+    final accent = getAccentColor(accentKey, dark, customColor: customColor);
+    final secondary = getSecondaryColor(accentKey, dark, customColor: customColor);
     final ctaBg = accent;
     final ctaFg = Colors.white;
 

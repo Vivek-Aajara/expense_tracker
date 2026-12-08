@@ -60,11 +60,13 @@ class PaisioApp extends StatelessWidget {
           Brightness.light,
           useSystemFont: themeProvider.useSystemFont,
           accentKey: themeProvider.accentKey,
+          customColor: themeProvider.customColor,
         ),
         darkTheme: AppTheme.buildTheme(
           Brightness.dark,
           useSystemFont: themeProvider.useSystemFont,
           accentKey: themeProvider.accentKey,
+          customColor: themeProvider.customColor,
         ),
         themeMode: themeProvider.themeMode,
         home: Consumer<AuthProvider>(

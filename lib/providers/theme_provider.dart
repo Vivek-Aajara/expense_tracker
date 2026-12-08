@@ -5,12 +5,14 @@ class ThemeProvider extends ChangeNotifier {
   static const _themePrefKey = 'app_theme_mode';
   static const _fontPrefKey = 'app_use_system_font';
   static const _accentPrefKey = 'app_accent_color_key';
+  static const _customColorPrefKey = 'app_custom_color_value';
   static const _lowEndPrefKey = 'app_low_end_mode';
   static const _highFpsPrefKey = 'app_high_fps_mode';
 
   ThemeMode _themeMode = ThemeMode.dark;
   bool _useSystemFont = true; // Phone default font!
   String _accentKey = 'cyan';
+  int _customColorValue = 0xFF0284C7;
   bool _isLowEndMode = false;
   bool _isHighFpsEnabled = true;
 
@@ -18,6 +20,7 @@ class ThemeProvider extends ChangeNotifier {
   bool get isDarkMode => _themeMode == ThemeMode.dark;
   bool get useSystemFont => _useSystemFont;
   String get accentKey => _accentKey;
+  Color get customColor => Color(_customColorValue);
   bool get isLowEndMode => _isLowEndMode;
   bool get isHighFpsEnabled => _isHighFpsEnabled;
 
@@ -38,6 +41,7 @@ class ThemeProvider extends ChangeNotifier {
 
     _useSystemFont = prefs.getBool(_fontPrefKey) ?? true;
     _accentKey = prefs.getString(_accentPrefKey) ?? 'cyan';
+    _customColorValue = prefs.getInt(_customColorPrefKey) ?? 0xFF0284C7;
     _isLowEndMode = prefs.getBool(_lowEndPrefKey) ?? false;
     _isHighFpsEnabled = prefs.getBool(_highFpsPrefKey) ?? true;
     notifyListeners();
@@ -72,6 +76,15 @@ class ThemeProvider extends ChangeNotifier {
     _accentKey = key;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_accentPrefKey, key);
+    notifyListeners();
+  }
+
+  Future<void> setCustomColor(Color color) async {
+    _customColorValue = color.value;
+    _accentKey = 'custom';
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_customColorPrefKey, _customColorValue);
+    await prefs.setString(_accentPrefKey, 'custom');
     notifyListeners();
   }
 
