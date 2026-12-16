@@ -618,6 +618,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     BouncyTap(
                       onTap: () {
                         CsvExporter.exportAndShareExpenses(
+                          viewSize: MediaQuery.sizeOf(context),
                           expenses: expenseProvider.expenses,
                           month: expenseProvider.selectedMonth,
                         );

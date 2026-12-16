@@ -46,8 +46,10 @@ Coffee with Team,350,Food,2026-11-18,expense''';
 
   Future<void> _handleExport() async {
     final expenses = context.read<ExpenseProvider>();
+    final viewSize = MediaQuery.sizeOf(context);
     Navigator.pop(context);
     await CsvExporter.exportAndShareExpenses(
+      viewSize: viewSize,
       expenses: expenses.expenses,
       month: expenses.selectedMonth,
     );

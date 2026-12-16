@@ -803,6 +803,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             onPressed: () {
               HapticFeedback.selectionClick();
               CsvExporter.exportAndShareExpenses(
+                viewSize: MediaQuery.sizeOf(context),
                 expenses: filteredList,
                 month: expenseProvider.selectedMonth,
               );
