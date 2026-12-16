@@ -16,10 +16,12 @@ class AuthProvider extends ChangeNotifier {
   final AuthRepository _repository;
   UserModel? _currentUser;
   bool _isLoading = false;
+  bool _restoringSession = true;
   bool _isAuthenticated = false;
   String? _errorMessage;
 
   UserModel? get currentUser => _currentUser;
+  bool get restoringSession => _restoringSession;
   bool get isLoading => _isLoading;
   bool get isAuthenticated => _isAuthenticated;
   String? get errorMessage => _errorMessage;
@@ -35,6 +37,7 @@ class AuthProvider extends ChangeNotifier {
     _currentUser = _isAuthenticated
         ? UserModel(username: username ?? '', email: cleanEmail)
         : null;
+    _restoringSession = false;
     _isLoading = false;
     notifyListeners();
   }

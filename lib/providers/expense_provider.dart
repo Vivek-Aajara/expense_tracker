@@ -77,10 +77,12 @@ class ExpenseProvider extends ChangeNotifier {
       _expenses = result.expenses;
       _summary = result.summary;
       _isOffline = result.isOffline;
-      if (_isOffline && _expenses.isEmpty)
+      if (_isOffline && _expenses.isEmpty) {
         _errorMessage = 'No connection and no saved data yet.';
+      }
     } catch (_) {
-      _errorMessage = 'Could not load your transactions. Check that the Paisio service is running.';
+      _errorMessage =
+          'Could not load your transactions. Check that the Paisio service is running.';
     }
     _isLoading = false;
     notifyListeners();

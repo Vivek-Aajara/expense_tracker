@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:expense_tracker/core/theme/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -7,7 +7,7 @@ import '../../models/category.dart';
 import '../../providers/category_provider.dart';
 import '../../providers/expense_provider.dart';
 import '../../widgets/bouncy_tap.dart';
-import '../../widgets/glass_card.dart';
+import '../../widgets/paisio_card.dart';
 
 class CategoryModal extends StatefulWidget {
   const CategoryModal({super.key});
@@ -30,9 +30,36 @@ class _CategoryModalState extends State<CategoryModal> {
   String _selectedEmoji = '🏷️';
 
   static const List<String> _emojis = [
-    '🍔', '🛒', '🚗', '⚡', '🛍️', '🎬', '🏥', '🎓', '✈️', '🏋️',
-    '☕', '💼', '💻', '🎁', '🏠', '🍿', '📱', '💳', '🏖️', '🐕',
-    '🍕', '💡', '💰', '🚀', '🍷', '🚲', '🎮', '🏦', '🪙', '🎟️',
+    '🍔',
+    '🛒',
+    '🚗',
+    '⚡',
+    '🛍️',
+    '🎬',
+    '🏥',
+    '🎓',
+    '✈️',
+    '🏋️',
+    '☕',
+    '💼',
+    '💻',
+    '🎁',
+    '🏠',
+    '🍿',
+    '📱',
+    '💳',
+    '🏖️',
+    '🐕',
+    '🍕',
+    '💡',
+    '💰',
+    '🚀',
+    '🍷',
+    '🚲',
+    '🎮',
+    '🏦',
+    '🪙',
+    '🎟️',
   ];
 
   static const List<String> _presets = [
@@ -73,7 +100,7 @@ class _CategoryModalState extends State<CategoryModal> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final accent = AppColors.accent(isDark);
+    final accent = theme.colorScheme.primary;
     final categoryProvider = context.watch<CategoryProvider>();
     final expenseProvider = context.watch<ExpenseProvider>();
     final media = MediaQuery.of(context);
@@ -85,15 +112,10 @@ class _CategoryModalState extends State<CategoryModal> {
         top: false,
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: maxHeight),
-          child: GlassCard(
-            enableBlur: true,
-            blurSigma: 16,
+          child: PaisioCard(
             borderRadius: 28,
             padding: const EdgeInsets.fromLTRB(20, 14, 20, 18),
             margin: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-            color: isDark
-                ? const Color(0xFF0E1426).withValues(alpha: 0.94)
-                : Colors.white.withValues(alpha: 0.96),
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
               child: Column(
@@ -122,7 +144,8 @@ class _CategoryModalState extends State<CategoryModal> {
                           Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: AppColors.primary.withOpacity(0.15),
+                              color: theme.colorScheme.primary
+                                  .withValues(alpha: 0.15),
                               shape: BoxShape.circle,
                             ),
                             child: const Text(
@@ -135,13 +158,13 @@ class _CategoryModalState extends State<CategoryModal> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Categories Hub',
+                                'Categories',
                                 style: theme.textTheme.titleMedium?.copyWith(
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
                               Text(
-                                'Create custom categories with emojis',
+                                'Add or edit a category',
                                 style: TextStyle(
                                   fontSize: 11,
                                   color: theme.colorScheme.onSurfaceVariant,
@@ -191,17 +214,17 @@ class _CategoryModalState extends State<CategoryModal> {
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
                               color: isSelected
-                                  ? accent.withOpacity(0.2)
+                                  ? accent.withValues(alpha: 0.2)
                                   : (isDark
-                                      ? Colors.white.withOpacity(0.06)
-                                      : Colors.black.withOpacity(0.04)),
+                                      ? Colors.white.withValues(alpha: 0.06)
+                                      : Colors.black.withValues(alpha: 0.04)),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
                                 color: isSelected
                                     ? accent
                                     : (isDark
-                                        ? Colors.white.withOpacity(0.1)
-                                        : Colors.black.withOpacity(0.08)),
+                                        ? Colors.white.withValues(alpha: 0.1)
+                                        : Colors.black.withValues(alpha: 0.08)),
                                 width: isSelected ? 1.8 : 1.0,
                               ),
                             ),
@@ -224,10 +247,10 @@ class _CategoryModalState extends State<CategoryModal> {
                         height: 48,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: accent.withOpacity(0.12),
+                          color: accent.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
-                            color: accent.withOpacity(0.3),
+                            color: accent.withValues(alpha: 0.3),
                           ),
                         ),
                         child: Text(
@@ -255,11 +278,11 @@ class _CategoryModalState extends State<CategoryModal> {
                           height: 48,
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           decoration: BoxDecoration(
-                            color: AppColors.ctaBg(isDark),
+                            color: theme.colorScheme.primary,
                             borderRadius: BorderRadius.circular(14),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withOpacity(0.15),
+                                color: Colors.black.withValues(alpha: 0.15),
                                 blurRadius: 8,
                                 offset: const Offset(0, 3),
                               ),
@@ -268,13 +291,13 @@ class _CategoryModalState extends State<CategoryModal> {
                           child: Row(
                             children: [
                               Icon(Icons.add_rounded,
-                                  size: 18, color: AppColors.ctaFg(isDark)),
+                                  size: 18, color: theme.colorScheme.onPrimary),
                               const SizedBox(width: 4),
                               Text(
                                 'Add',
                                 style: TextStyle(
                                   fontWeight: FontWeight.w800,
-                                  color: AppColors.ctaFg(isDark),
+                                  color: theme.colorScheme.onPrimary,
                                   fontSize: 13,
                                 ),
                               ),
@@ -316,24 +339,23 @@ class _CategoryModalState extends State<CategoryModal> {
                               horizontal: 12, vertical: 8),
                           decoration: BoxDecoration(
                             color: exists
-                                ? AppColors.income.withOpacity(0.14)
+                                ? AppColors.income.withValues(alpha: 0.14)
                                 : (isDark
-                                    ? Colors.white.withOpacity(0.06)
+                                    ? Colors.white.withValues(alpha: 0.06)
                                     : Colors.white),
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(
                               color: exists
-                                  ? AppColors.income.withOpacity(0.4)
+                                  ? AppColors.income.withValues(alpha: 0.4)
                                   : (isDark
-                                      ? Colors.white.withOpacity(0.12)
-                                      : Colors.black.withOpacity(0.1)),
+                                      ? Colors.white.withValues(alpha: 0.12)
+                                      : Colors.black.withValues(alpha: 0.1)),
                             ),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text(emoji,
-                                  style: const TextStyle(fontSize: 14)),
+                              Text(emoji, style: const TextStyle(fontSize: 14)),
                               const SizedBox(width: 6),
                               Text(
                                 clean,
@@ -391,7 +413,8 @@ class _CategoryModalState extends State<CategoryModal> {
                             itemCount: categoryProvider.categories.length,
                             itemBuilder: (ctx, idx) {
                               final cat = categoryProvider.categories[idx];
-                              final emoji = CategoryEmojiHelper.getEmoji(cat.name);
+                              final emoji =
+                                  CategoryEmojiHelper.getEmoji(cat.name);
                               final cleanName =
                                   CategoryEmojiHelper.getCleanName(cat.name);
                               final appCat = Categories.byName(cat.name);
@@ -408,13 +431,13 @@ class _CategoryModalState extends State<CategoryModal> {
                                     horizontal: 14, vertical: 8),
                                 decoration: BoxDecoration(
                                   color: isDark
-                                      ? Colors.white.withOpacity(0.04)
-                                      : Colors.black.withOpacity(0.03),
+                                      ? Colors.white.withValues(alpha: 0.04)
+                                      : Colors.black.withValues(alpha: 0.03),
                                   borderRadius: BorderRadius.circular(16),
                                   border: Border.all(
                                     color: isDark
-                                        ? Colors.white.withOpacity(0.08)
-                                        : Colors.black.withOpacity(0.06),
+                                        ? Colors.white.withValues(alpha: 0.08)
+                                        : Colors.black.withValues(alpha: 0.06),
                                   ),
                                 ),
                                 child: Row(
@@ -428,12 +451,12 @@ class _CategoryModalState extends State<CategoryModal> {
                                           height: 38,
                                           alignment: Alignment.center,
                                           decoration: BoxDecoration(
-                                            color: appCat.color
-                                                .withOpacity(isDark ? 0.2 : 0.12),
+                                            color: appCat.color.withValues(
+                                                alpha: isDark ? 0.2 : 0.12),
                                             shape: BoxShape.circle,
                                             border: Border.all(
-                                              color:
-                                                  appCat.color.withOpacity(0.3),
+                                              color: appCat.color
+                                                  .withValues(alpha: 0.3),
                                             ),
                                           ),
                                           child: Text(
@@ -459,7 +482,7 @@ class _CategoryModalState extends State<CategoryModal> {
                                               horizontal: 8, vertical: 3),
                                           decoration: BoxDecoration(
                                             color:
-                                                accent.withOpacity(0.14),
+                                                accent.withValues(alpha: 0.14),
                                             borderRadius:
                                                 BorderRadius.circular(10),
                                           ),
@@ -518,8 +541,8 @@ class _CategoryModalState extends State<CategoryModal> {
                           child: FilledButton(
                             onPressed: () => Navigator.pop(context),
                             style: FilledButton.styleFrom(
-                              backgroundColor: AppColors.income,
-                              foregroundColor: Colors.white,
+                              backgroundColor: theme.colorScheme.primary,
+                              foregroundColor: theme.colorScheme.onPrimary,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(16),
                               ),
@@ -528,7 +551,6 @@ class _CategoryModalState extends State<CategoryModal> {
                               'Done',
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
-                                color: Colors.white,
                               ),
                             ),
                           ),

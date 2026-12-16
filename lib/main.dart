@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:expense_tracker/core/theme/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -15,10 +15,12 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   await DioClient.instance.restoreConfiguredBaseUrl();
+  final appearance = ThemeProvider();
+  await appearance.ready;
   runApp(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => ThemeProvider()),
+        ChangeNotifierProvider.value(value: appearance),
         ChangeNotifierProvider(create: (_) => AuthProvider()),
         ChangeNotifierProvider(create: (_) => CategoryProvider()),
         ChangeNotifierProvider(create: (_) => ExpenseProvider()),
@@ -42,48 +44,55 @@ class PaisioApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final themeProvider = context.watch<ThemeProvider>();
-    final isDark = themeProvider.isDarkMode;
-
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
-        systemNavigationBarColor: Colors.transparent,
-        systemNavigationBarIconBrightness:
-            isDark ? Brightness.light : Brightness.dark,
+    return MaterialApp(
+      title: 'Paisio',
+      themeAnimationDuration: themeProvider.isLowEndMode
+          ? Duration.zero
+          : const Duration(milliseconds: 240),
+      themeAnimationCurve: Curves.easeOutCubic,
+      builder: (context, child) {
+        final dark = Theme.of(context).brightness == Brightness.dark;
+        final icons = dark ? Brightness.light : Brightness.dark;
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle(
+            statusBarColor: Colors.transparent,
+            statusBarBrightness: dark ? Brightness.dark : Brightness.light,
+            statusBarIconBrightness: icons,
+            systemNavigationBarColor: Colors.transparent,
+            systemNavigationBarIconBrightness: icons,
+          ),
+          child: child!,
+        );
+      },
+      debugShowCheckedModeBanner: false,
+      scrollBehavior: const _SmoothScrollBehavior(),
+      theme: AppTheme.buildTheme(
+        Brightness.light,
+        useSystemFont: themeProvider.useSystemFont,
+        accentKey: themeProvider.accentKey,
+        customColor: themeProvider.customColor,
       ),
-      child: MaterialApp(
-        title: 'Paisio v1.0 Beta — Expense & Budget Dashboard',
-        debugShowCheckedModeBanner: false,
-        scrollBehavior: const _SmoothScrollBehavior(),
-        theme: AppTheme.buildTheme(
-          Brightness.light,
-          useSystemFont: themeProvider.useSystemFont,
-          accentKey: themeProvider.accentKey,
-          customColor: themeProvider.customColor,
-        ),
-        darkTheme: AppTheme.buildTheme(
-          Brightness.dark,
-          useSystemFont: themeProvider.useSystemFont,
-          accentKey: themeProvider.accentKey,
-          customColor: themeProvider.customColor,
-        ),
-        themeMode: themeProvider.themeMode,
-        home: Consumer<AuthProvider>(
-          builder: (context, auth, child) {
-            if (auth.isLoading) {
-              return const Scaffold(
-                body: Center(
-                  child: CircularProgressIndicator(),
-                ),
-              );
-            }
-            if (auth.isAuthenticated) {
-              return const MainShell();
-            }
-            return const AuthScreen();
-          },
-        ),
+      darkTheme: AppTheme.buildTheme(
+        Brightness.dark,
+        useSystemFont: themeProvider.useSystemFont,
+        accentKey: themeProvider.accentKey,
+        customColor: themeProvider.customColor,
+      ),
+      themeMode: themeProvider.themeMode,
+      home: Consumer<AuthProvider>(
+        builder: (context, auth, child) {
+          if (auth.restoringSession) {
+            return const Scaffold(
+              body: Center(
+                child: CircularProgressIndicator(),
+              ),
+            );
+          }
+          if (auth.isAuthenticated) {
+            return const MainShell();
+          }
+          return const AuthScreen();
+        },
       ),
     );
   }

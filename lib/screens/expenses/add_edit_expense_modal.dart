@@ -1,16 +1,15 @@
-import 'package:flutter/material.dart';
+import 'package:expense_tracker/core/theme/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/theme/app_theme.dart';
 import '../../models/category.dart';
 import '../../models/category_model.dart';
 import '../../models/expense_model.dart';
 import '../../providers/category_provider.dart';
 import '../../providers/expense_provider.dart';
 import '../../widgets/bouncy_tap.dart';
-import '../../widgets/glass_card.dart';
+import '../../widgets/paisio_card.dart';
 import '../../widgets/paisio_picker.dart';
 import '../categories/category_modal.dart';
 
@@ -183,12 +182,11 @@ class _AddEditExpenseModalState extends State<AddEditExpenseModal> {
     final selectedCleanName = selectedCat != null
         ? CategoryEmojiHelper.getCleanName(selectedCat.name)
         : 'Select Category';
-    final selectedAppCat = selectedCat != null
-        ? Categories.byName(selectedCat.name)
-        : null;
+    final selectedAppCat =
+        selectedCat != null ? Categories.byName(selectedCat.name) : null;
 
     final isExpense = _transactionType == 'expense';
-    final accentColor = isExpense ? AppColors.expense : AppColors.income;
+    final accentColor = theme.colorScheme.primary;
     final media = MediaQuery.of(context);
     final maxSheetHeight = media.size.height * 0.90;
 
@@ -198,15 +196,10 @@ class _AddEditExpenseModalState extends State<AddEditExpenseModal> {
         top: false,
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: maxSheetHeight),
-          child: GlassCard(
-            enableBlur: true,
-            blurSigma: 16,
+          child: PaisioCard(
             borderRadius: 28,
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 18),
             margin: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-            color: isDark
-                ? const Color(0xFF0E1426).withValues(alpha: 0.94)
-                : Colors.white.withValues(alpha: 0.96),
             child: Form(
               key: _formKey,
               child: Column(
@@ -226,45 +219,15 @@ class _AddEditExpenseModalState extends State<AddEditExpenseModal> {
                   ),
                   const SizedBox(height: 12),
 
-                  // Title Header
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: accentColor.withValues(alpha: 0.15),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              _isEditing
-                                  ? Icons.edit_note_rounded
-                                  : Icons.add_card_rounded,
-                              color: accentColor,
-                              size: 20,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Text(
-                            _isEditing
-                                ? (isExpense ? 'Edit Expense' : 'Edit Income')
-                                : (isExpense ? 'Add Expense' : 'Add Income'),
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ],
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.close_rounded, size: 20),
-                        onPressed: () => Navigator.pop(context),
-                      ),
-                    ],
-                  ),
+                  Row(children: [
+                    Expanded(
+                        child: Text(
+                      _isEditing ? 'Edit transaction' : 'New transaction',
+                      style: theme.textTheme.titleLarge,
+                    )),
+                    const CloseButton(),
+                  ]),
                   const SizedBox(height: 10),
-
                   // Scrollable Form Body
                   Flexible(
                     child: SingleChildScrollView(
@@ -274,140 +237,30 @@ class _AddEditExpenseModalState extends State<AddEditExpenseModal> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Segmented Type Selector (Expense vs Income)
-                          Container(
-                            padding: const EdgeInsets.all(4),
-                            decoration: BoxDecoration(
-                              color: isDark
-                                  ? Colors.white.withValues(alpha: 0.05)
-                                  : Colors.black.withValues(alpha: 0.04),
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(
-                                color: isDark
-                                    ? Colors.white.withValues(alpha: 0.09)
-                                    : Colors.black.withValues(alpha: 0.08),
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: GestureDetector(
-                                    onTap: () {
-                                      HapticFeedback.selectionClick();
-                                      setState(
-                                          () => _transactionType = 'expense');
-                                    },
-                                    child: AnimatedContainer(
-                                      duration:
-                                          const Duration(milliseconds: 200),
-                                      curve: Curves.easeOutCubic,
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 10),
-                                      decoration: BoxDecoration(
-                                        color: isExpense
-                                            ? AppColors.expense
-                                                .withValues(alpha: 0.16)
-                                            : Colors.transparent,
-                                        borderRadius: BorderRadius.circular(12),
-                                        border: Border.all(
-                                          color: isExpense
-                                              ? AppColors.expense
-                                                  .withValues(alpha: 0.55)
-                                              : Colors.transparent,
-                                        ),
-                                      ),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          Icon(
-                                            Icons.arrow_downward_rounded,
-                                            size: 16,
-                                            color: isExpense
-                                                ? AppColors.expenseLight
-                                                : AppColors.mutedText,
-                                          ),
-                                          const SizedBox(width: 6),
-                                          Text(
-                                            'Expense',
-                                            style: TextStyle(
-                                              fontWeight: FontWeight.w800,
-                                              color: isExpense
-                                                  ? (isDark
-                                                      ? const Color(0xFFFB7185)
-                                                      : AppColors.expense)
-                                                  : AppColors.mutedText,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 6),
-                                Expanded(
-                                  child: GestureDetector(
-                                    onTap: () {
-                                      HapticFeedback.selectionClick();
-                                      setState(
-                                          () => _transactionType = 'income');
-                                    },
-                                    child: AnimatedContainer(
-                                      duration:
-                                          const Duration(milliseconds: 200),
-                                      curve: Curves.easeOutCubic,
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 10),
-                                      decoration: BoxDecoration(
-                                        color: !isExpense
-                                            ? AppColors.income
-                                                .withValues(alpha: 0.16)
-                                            : Colors.transparent,
-                                        borderRadius: BorderRadius.circular(12),
-                                        border: Border.all(
-                                          color: !isExpense
-                                              ? AppColors.income
-                                                  .withValues(alpha: 0.55)
-                                              : Colors.transparent,
-                                        ),
-                                      ),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          Icon(
-                                            Icons.arrow_upward_rounded,
-                                            size: 16,
-                                            color: !isExpense
-                                                ? AppColors.income
-                                                : AppColors.mutedText,
-                                          ),
-                                          const SizedBox(width: 6),
-                                          Text(
-                                            'Income',
-                                            style: TextStyle(
-                                              fontWeight: FontWeight.w800,
-                                              color: !isExpense
-                                                  ? AppColors.income
-                                                  : AppColors.mutedText,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
+                          SizedBox(
+                            width: double.infinity,
+                            child: SegmentedButton<String>(
+                              showSelectedIcon: false,
+                              segments: const [
+                                ButtonSegment(
+                                    value: 'expense',
+                                    label: FittedBox(child: Text('Expense'))),
+                                ButtonSegment(
+                                    value: 'income',
+                                    label: FittedBox(child: Text('Income'))),
                               ],
+                              selected: {_transactionType},
+                              onSelectionChanged: (selected) {
+                                HapticFeedback.selectionClick();
+                                setState(
+                                    () => _transactionType = selected.single);
+                              },
                             ),
                           ),
                           const SizedBox(height: 14),
 
                           // Amount Field
-                          _FieldLabel(
-                            text: isExpense
-                                ? 'Expense Amount (\u20B9)'
-                                : 'Income Amount (\u20B9)',
-                          ),
+                          const _FieldLabel(text: 'Amount'),
                           const SizedBox(height: 6),
                           TextFormField(
                             controller: _amountCtrl,
@@ -449,8 +302,8 @@ class _AddEditExpenseModalState extends State<AddEditExpenseModal> {
                           // Title Field
                           _FieldLabel(
                             text: isExpense
-                                ? 'Title / Description'
-                                : 'Income Source',
+                                ? 'What did you pay for?'
+                                : 'Where did it come from?',
                           ),
                           const SizedBox(height: 6),
                           TextFormField(
@@ -459,7 +312,7 @@ class _AddEditExpenseModalState extends State<AddEditExpenseModal> {
                             textInputAction: TextInputAction.next,
                             decoration: InputDecoration(
                               hintText: isExpense
-                                  ? 'e.g. Grocery Restock, Fuel, Electric Bill'
+                                  ? 'Sunday market'
                                   : 'e.g. Salary, Client Invoice, Dividend',
                               prefixIcon:
                                   const Icon(Icons.description_outlined),
@@ -478,11 +331,12 @@ class _AddEditExpenseModalState extends State<AddEditExpenseModal> {
                             children: [
                               Expanded(
                                 child: PaisioSelectField(
-                                  valueText: '$selectedEmoji  $selectedCleanName',
+                                  valueText:
+                                      '$selectedEmoji  $selectedCleanName',
                                   icon: selectedAppCat?.icon ??
                                       Icons.category_rounded,
                                   iconColor: selectedAppCat?.color ??
-                                      AppColors.accent(isDark),
+                                      theme.colorScheme.primary,
                                   dotColor: selectedAppCat?.color,
                                   onTap: () => _pickCategory(categories),
                                 ),
@@ -508,7 +362,7 @@ class _AddEditExpenseModalState extends State<AddEditExpenseModal> {
                                   ),
                                   child: Icon(
                                     Icons.add_rounded,
-                                    color: AppColors.accent(isDark),
+                                    color: theme.colorScheme.primary,
                                   ),
                                 ),
                               ),
@@ -523,7 +377,7 @@ class _AddEditExpenseModalState extends State<AddEditExpenseModal> {
                             valueText: DateFormat('EEE, d MMMM yyyy')
                                 .format(_selectedDate),
                             icon: Icons.calendar_today_rounded,
-                            iconColor: AppColors.cyan,
+                            iconColor: theme.colorScheme.primary,
                             onTap: _pickDate,
                           ),
                           const SizedBox(height: 14),
@@ -548,62 +402,18 @@ class _AddEditExpenseModalState extends State<AddEditExpenseModal> {
 
                   const SizedBox(height: 16),
 
-                  // Action Buttons
-                  Row(
-                    children: [
-                      Expanded(
-                        child: SizedBox(
-                          height: 50,
-                          child: OutlinedButton(
-                            onPressed: () => Navigator.pop(context),
-                            style: OutlinedButton.styleFrom(
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                            ),
-                            child: const Text('Cancel'),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        flex: 2,
-                        child: SizedBox(
-                          height: 50,
-                          child: FilledButton(
-                            onPressed: _isSaving ? null : _save,
-                            style: FilledButton.styleFrom(
-                              backgroundColor: accentColor,
-                              foregroundColor: Colors.white,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                            ),
-                            child: _isSaving
-                                ? const SizedBox(
-                                    width: 20,
-                                    height: 20,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: Colors.white,
-                                    ),
-                                  )
-                                : Text(
-                                    _isEditing
-                                        ? 'Save Changes'
-                                        : (isExpense
-                                            ? 'Save Expense'
-                                            : 'Save Income'),
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w800,
-                                      fontSize: 15,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                          ),
-                        ),
-                      ),
-                    ],
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: _isSaving ? null : _save,
+                      child: _isSaving
+                          ? const SizedBox.square(
+                              dimension: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2))
+                          : Text(_isEditing
+                              ? 'Save changes'
+                              : (isExpense ? 'Save expense' : 'Save income')),
+                    ),
                   ),
                 ],
               ),

@@ -1,96 +1,88 @@
-# Expense Tracker (Flutter, Android)
+<p align="center">
+  <img src="assets/branding/paisio-logo.png" width="86" alt="Paisio logo">
+</p>
+<h1 align="center">Paisio</h1>
+<p align="center">A monthly spending journal in Indian rupees, built with Flutter for Android, iOS and the web.</p>
 
-A clean, offline-first personal expense tracker. Track income and expenses, set a monthly budget, and see where your money goes, with all data stored locally on the device.
+I built Paisio around two numbers I want to check quickly. How much of this month's income is left? How much can I still spend within my budget? They can be very different, so Home shows both.
 
-![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter)
-![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?logo=android)
-![License](https://img.shields.io/badge/License-MIT-green)
+<p align="center">
+  <img src="docs/screenshots/home.png" width="24%" alt="Light teal Home with a monthly balance of ₹27,200">
+  <img src="docs/screenshots/night.png" width="24%" alt="The same Home screen in dark violet">
+  <img src="docs/screenshots/analytics.png" width="24%" alt="Spending split between groceries and transport">
+  <img src="docs/screenshots/appearance.png" width="24%" alt="Settings with a dark violet theme selected">
+</p>
 
-## Features
+*These screens use sample transactions. With ₹32,000 earned and ₹4,800 spent, the balance is ₹27,200. A ₹12,000 budget leaves ₹7,200 to spend.*
 
-- Add, edit and delete income and expense transactions
-- Swipe to delete with an **Undo** option
-- Categories with icons and colours (8 expense, 4 income)
-- Month-by-month navigation with income, expense and balance summary
-- Monthly budget with a progress bar and over-budget warning
-- Search by title, category or note
-- Insights screen: category pie chart and 6-month spending bar chart
-- Offline storage with SQLite, no account or internet needed
-- Material 3 design with automatic light and dark theme
-- Indian Rupee (₹) formatting
+## A month in Paisio
 
-## Tech stack
+- **Home** shows income, spending, budget progress and recent entries. Use the arrows to look back at another month.
+- **Add a transaction** with the plus button. Pick income or expense, enter an amount, choose a category and add a note if you need one.
+- **Activity** lets you search for a payment, narrow the list by category or amount, and edit an entry.
+- **Analytics** separates income from expenses. Tap a chart segment to see the amount for that category.
+- **Settings → Appearance** offers System, Light and Dark modes. Choose one of ten colours or enter a custom hex value. The background, cards, navigation, forms and charts update together. Paisio remembers your choice.
 
-| Area | Choice |
-| --- | --- |
-| Framework | Flutter (Dart) |
-| State management | Provider (`ChangeNotifier`) |
-| Local database | sqflite (SQLite) |
-| Charts | fl_chart |
-| Formatting | intl |
-| CI | GitHub Actions (analyze, test, build APK) |
+## Run it locally
 
-## Project structure
+Install the [Flutter SDK](https://docs.flutter.dev/get-started/install) and Git. I used Flutter 3.50.2 for the web build and tests. To try it in Chrome, run the following in a terminal.
 
-```
-lib/
-  main.dart                 App entry, theme, provider setup
-  models/                   TransactionModel, categories
-  services/                 DatabaseService (SQLite CRUD, budget setting)
-  providers/                ExpenseProvider (state + calculations)
-  screens/                  Home, Add/Edit, Insights
-  widgets/                  SummaryCard, TransactionTile
-  utils/                    Currency and date formatters
-test/                       Unit tests for model and provider logic
-```
-
-## Getting started
-
-Requirements: [Flutter SDK](https://docs.flutter.dev/get-started/install) (stable) and an Android device or emulator.
-
-```bash
-git clone <your-repo-url>
+```sh
+git clone https://github.com/Vivek-Aajara/expense_tracker.git
 cd expense_tracker
-
-# One-time: generates the android/ folder around the source code
-./setup.sh        # on Windows, run the same commands manually (see below)
-
-flutter run
-```
-
-Manual setup (Windows or if the script does not run):
-
-```bash
-flutter create --org com.vivek --project-name expense_tracker --platforms android .
-# delete test/widget_test.dart (a generated sample that does not match this app)
 flutter pub get
-flutter run
+flutter run -d chrome
 ```
 
-## Build a release APK
+If you already have the project, open a terminal in the folder containing `pubspec.yaml` and run the last two commands. Choose **Create one** to register, or sign in with an existing Paisio account.
 
-```bash
-flutter build apk --release
-# output: build/app/outputs/flutter-apk/app-release.apk
+**On Windows**, if PowerShell can't find Flutter, run `where.exe flutter`. The SDK's `bin` directory must be on your user PATH and contain `flutter.bat`. Reopen PowerShell or your IDE after changing PATH and check `flutter doctor -v`.
+
+| Target | What you need | Command |
+| --- | --- | --- |
+| Chrome | Chrome installed | `flutter run -d chrome` |
+| Android | Android SDK and a device or emulator listed by `flutter devices` | `flutter run -d <device-id>` |
+| iOS simulator | macOS, Xcode and a running iOS 15+ simulator | `flutter run -d <simulator-id> --build-name=1.0.0` |
+
+For a physical iPhone, open `ios/Runner.xcworkspace` in Xcode and select a signing team for Runner. Use a bundle identifier registered to your team.
+
+## Where the data lives
+
+The [Django API](https://github.com/Vivek-Aajara/expense-tracker-api) handles accounts, transactions, categories and monthly summaries. The app connects to `https://paisio.onrender.com/api/` by default. Sign-in and changes require a connection. Android and iOS keep a local SQLite cache of the last loaded list. The web app needs a connection to load transactions. Your budget and appearance settings stay on the device or browser.
+
+To use a different backend from the first launch, supply its API address at startup.
+
+```sh
+flutter run -d chrome --dart-define=API_URL=https://example.com/api/
 ```
 
-For Play Store publishing, create a keystore and configure signing as described in the
-[Flutter deployment guide](https://docs.flutter.dev/deployment/android), and use `flutter build appbundle`.
+Replace the example with your own trusted server. For Chrome, allow the web app's origin in the backend's CORS configuration. A saved **Settings → Server address** overrides the startup address. Choose **Use default** to clear that override.
 
-## Run tests
+## Bring in a CSV
 
-```bash
+Open the import/export button on Home and paste rows in this format. Create matching categories first under **Settings → Categories**.
+
+```csv
+Title,Amount,Category,Date,Type
+Sunday market,1240,Groceries,2026-11-22,expense
+Metro pass,950,Transport,2026-11-18,expense
+November salary,32000,Salary,2026-11-01,income
+```
+
+Each import creates entries, so importing the same rows twice creates duplicates. **Export CSV** shares the currently loaded list as a report. It omits transaction type, so keep the original file for re-imports.
+
+## Development
+
+```sh
 flutter analyze
 flutter test
+flutter build web
 ```
 
-## Roadmap
+The [theme](lib/core/theme/app_theme.dart) defines the colour palettes. [ThemeProvider](lib/providers/theme_provider.dart) restores your settings on startup. The [dashboard test](test/dashboard_test.dart) exercises the app with sample data on narrow phones and wide screens. To refresh the screenshots, set `FLUTTER_ROOT` to your SDK folder and run `flutter test --dart-define=CAPTURE=true test/dashboard_test.dart`.
 
-- CSV export and import
-- Recurring transactions
-- Custom categories
-- Per-category budgets
+On a Mac, run `flutter build ios --simulator --debug --build-name=1.0.0` to check the iOS simulator build.
 
-## License
+---
 
-MIT, see [LICENSE](LICENSE).
+Built by **Vivek M. Aajara** · [MIT licence](LICENSE)

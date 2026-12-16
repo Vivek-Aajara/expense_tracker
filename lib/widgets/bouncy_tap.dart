@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:expense_tracker/core/theme/material.dart';
 import 'package:flutter/services.dart';
 
 /// Provides a tactile spring bounce feedback for buttons, cards, and chips.

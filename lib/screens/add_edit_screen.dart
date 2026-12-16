@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:expense_tracker/core/theme/material.dart';
 import 'expenses/add_edit_expense_modal.dart';
 
 class AddEditScreen extends StatelessWidget {

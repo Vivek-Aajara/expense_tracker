@@ -10,10 +10,7 @@ class DioClient {
 
   static const _apiUrlPreferenceKey = 'paisio_api_url';
 
-  // Automatically adapts the default URL based on the running platform:
-  // - Android Emulator: http://10.0.2.2:8000/api/
-  // - Windows, Web, macOS, iOS Simulator: http://127.0.0.1:8000/api/
-  // - Override with: flutter run --dart-define=API_URL=http://your-server/api/
+  // A saved address takes precedence over API_URL and the hosted default.
   static String get defaultBaseUrl {
     const configured = String.fromEnvironment('API_URL');
     if (configured.isNotEmpty) return configured;

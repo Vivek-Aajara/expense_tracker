@@ -1,14 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:expense_tracker/core/theme/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/storage/secure_storage_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/expense_provider.dart';
-import '../../providers/theme_provider.dart';
 import '../../utils/currency_formatter.dart';
-import '../../widgets/glass_card.dart';
-import '../auth/auth_screen.dart';
+import '../../widgets/paisio_card.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -18,16 +16,15 @@ class ProfileScreen extends StatelessWidget {
     final user = authProvider.currentUser;
 
     final nameCtrl = TextEditingController(
-        text: user?.username.isNotEmpty == true ? user!.username : 'Vivek Aajara');
+        text:
+            user?.username.isNotEmpty == true ? user!.username : 'My account');
     final emailCtrl = TextEditingController(
-        text: user?.email.isNotEmpty == true
-            ? user!.email.replaceAll('@ledgerly.app', '@paisio.app')
-            : 'vivek@paisio.app');
+        text: user?.email.isNotEmpty == true ? user!.email : '');
 
     final updated = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Edit Profile Details'),
+        title: const Text('Edit profile'),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -35,7 +32,7 @@ class ProfileScreen extends StatelessWidget {
             TextField(
               controller: nameCtrl,
               decoration: const InputDecoration(
-                labelText: 'Username / Display Name',
+                labelText: 'Display name',
                 prefixIcon: Icon(Icons.person_outline_rounded),
               ),
             ),
@@ -73,7 +70,7 @@ class ProfileScreen extends StatelessWidget {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Profile details updated successfully!'),
+              content: Text('Profile saved on this device.'),
               behavior: SnackBarBehavior.floating,
             ),
           );
@@ -112,10 +109,7 @@ class ProfileScreen extends StatelessWidget {
     if (confirm == true) {
       await authProvider.logout();
       if (context.mounted) {
-        Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(builder: (_) => const AuthScreen()),
-          (route) => false,
-        );
+        Navigator.of(context).popUntil((route) => route.isFirst);
       }
     }
   }
@@ -123,20 +117,14 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final accent = AppColors.accent(isDark);
+    final accent = theme.colorScheme.primary;
     final authProvider = context.watch<AuthProvider>();
     final expenseProvider = context.watch<ExpenseProvider>();
-    final themeProvider = context.watch<ThemeProvider>();
 
     final user = authProvider.currentUser;
-    final displayUsername = user?.username.isNotEmpty == true
-        ? user!.username
-        : 'Vivek Aajara';
-    final displayEmail = (user?.email.isNotEmpty == true
-            ? user!.email
-            : 'vivek@paisio.app')
-        .replaceAll('@ledgerly.app', '@paisio.app');
+    final displayUsername =
+        user?.username.isNotEmpty == true ? user!.username : 'My account';
+    final displayEmail = (user?.email.isNotEmpty == true ? user!.email : '');
 
     final expensesCount = expenseProvider.expenses
         .where((e) => e.transactionType == 'expense')
@@ -147,10 +135,9 @@ class ProfileScreen extends StatelessWidget {
     final netBalance = expenseProvider.summary?.balance ?? 0.0;
 
     return Scaffold(
-      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: const Text(
-          'Account & Profile',
+          'Profile',
           style: TextStyle(fontWeight: FontWeight.w800),
         ),
         actions: [
@@ -167,44 +154,22 @@ class ProfileScreen extends StatelessWidget {
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(
               parent: AlwaysScrollableScrollPhysics()),
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 124),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 30),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Avatar & User Details Hero Card
-              GlassCard(
+              PaisioCard(
                 borderRadius: 26,
                 padding: const EdgeInsets.all(24),
                 child: Column(
                   children: [
-                    Stack(
-                      alignment: Alignment.bottomRight,
-                      children: [
-                        CircleAvatar(
-                          radius: 42,
-                          backgroundColor: accent.withValues(alpha: 0.16),
-                          child: Text(
-                            displayUsername[0].toUpperCase(),
-                            style: TextStyle(
-                              fontSize: 34,
-                              fontWeight: FontWeight.w800,
-                              color: accent,
-                            ),
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.all(5),
-                          decoration: const BoxDecoration(
-                            color: AppColors.income,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.verified_user_rounded,
-                            size: 15,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ],
+                    CircleAvatar(
+                      radius: 38,
+                      backgroundColor: theme.colorScheme.primaryContainer,
+                      child: Text(displayUsername[0].toUpperCase(),
+                          style: theme.textTheme.headlineMedium?.copyWith(
+                              color: theme.colorScheme.onPrimaryContainer)),
                     ),
                     const SizedBox(height: 14),
                     Text(
@@ -220,37 +185,6 @@ class ProfileScreen extends StatelessWidget {
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 5),
-                          decoration: BoxDecoration(
-                            color: AppColors.income.withValues(alpha: 0.14),
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                              color: AppColors.income.withValues(alpha: 0.30),
-                            ),
-                          ),
-                          child: const Text(
-                            '• Active JWT Isolated Session',
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              color: AppColors.income,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        ActionChip(
-                          avatar: const Icon(Icons.edit_rounded, size: 14),
-                          label: const Text('Edit', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold)),
-                          onPressed: () => _showEditProfileDialog(context),
-                        ),
-                      ],
-                    ),
                   ],
                 ),
               ),
@@ -260,7 +194,7 @@ class ProfileScreen extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: GlassCard(
+                    child: PaisioCard(
                       borderRadius: 20,
                       padding: const EdgeInsets.all(16),
                       child: Column(
@@ -276,7 +210,7 @@ class ProfileScreen extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            'Expenses Logged',
+                            'Expenses',
                             style: TextStyle(
                               fontSize: 11.5,
                               color: theme.colorScheme.onSurfaceVariant,
@@ -288,7 +222,7 @@ class ProfileScreen extends StatelessWidget {
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: GlassCard(
+                    child: PaisioCard(
                       borderRadius: 20,
                       padding: const EdgeInsets.all(16),
                       child: Column(
@@ -304,7 +238,7 @@ class ProfileScreen extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            'Income Logged',
+                            'Income entries',
                             style: TextStyle(
                               fontSize: 11.5,
                               color: theme.colorScheme.onSurfaceVariant,
@@ -320,25 +254,29 @@ class ProfileScreen extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: GlassCard(
+                    child: PaisioCard(
                       borderRadius: 20,
                       padding: const EdgeInsets.all(16),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Icon(Icons.account_balance_wallet_rounded,
-                              color: netBalance >= 0 ? AppColors.emerald : AppColors.rose,
+                              color: netBalance >= 0
+                                  ? AppColors.emerald
+                                  : AppColors.rose,
                               size: 20),
                           const SizedBox(height: 8),
                           Text(
                             formatCompactINR(netBalance),
                             style: theme.textTheme.headlineSmall?.copyWith(
                               fontWeight: FontWeight.w800,
-                              color: netBalance >= 0 ? AppColors.emerald : AppColors.rose,
+                              color: netBalance >= 0
+                                  ? AppColors.emerald
+                                  : AppColors.rose,
                             ),
                           ),
                           Text(
-                            'Net Account Balance',
+                            'Monthly balance',
                             style: TextStyle(
                               fontSize: 11.5,
                               color: theme.colorScheme.onSurfaceVariant,
@@ -350,7 +288,7 @@ class ProfileScreen extends StatelessWidget {
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: GlassCard(
+                    child: PaisioCard(
                       borderRadius: 20,
                       padding: const EdgeInsets.all(16),
                       child: Column(
@@ -366,7 +304,7 @@ class ProfileScreen extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            'Base Currency',
+                            'Currency',
                             style: TextStyle(
                               fontSize: 11.5,
                               color: theme.colorScheme.onSurfaceVariant,
@@ -382,19 +320,20 @@ class ProfileScreen extends StatelessWidget {
 
               // Profile Details Card
               Text(
-                'Personal Identity',
+                'Account details',
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w800,
                 ),
               ),
               const SizedBox(height: 10),
-              GlassCard(
+              PaisioCard(
                 borderRadius: 24,
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 child: Column(
                   children: [
                     ListTile(
-                      leading: Icon(Icons.person_outline_rounded, color: accent),
+                      leading:
+                          Icon(Icons.person_outline_rounded, color: accent),
                       title: const Text('Username'),
                       subtitle: Text(displayUsername),
                       trailing: IconButton(
@@ -404,22 +343,15 @@ class ProfileScreen extends StatelessWidget {
                     ),
                     const Divider(height: 1, indent: 16, endIndent: 16),
                     ListTile(
-                      leading:
-                          const Icon(Icons.email_outlined, color: AppColors.cyan),
+                      leading: Icon(Icons.email_outlined, color: accent),
                       title: const Text('Email Address'),
-                      subtitle: Text(displayEmail),
+                      subtitle: Text(displayEmail.isEmpty
+                          ? 'No email added'
+                          : displayEmail),
                       trailing: IconButton(
                         icon: const Icon(Icons.edit_rounded, size: 18),
                         onPressed: () => _showEditProfileDialog(context),
                       ),
-                    ),
-                    const Divider(height: 1, indent: 16, endIndent: 16),
-                    const ListTile(
-                      leading:
-                          Icon(Icons.security_rounded, color: AppColors.amber),
-                      title: Text('Security & Encryption'),
-                      subtitle: Text('JWT Auth • AES Secure Storage'),
-                      trailing: Icon(Icons.shield_outlined, size: 18),
                     ),
                   ],
                 ),
@@ -444,7 +376,7 @@ class ProfileScreen extends StatelessWidget {
                   icon: const Icon(Icons.logout_rounded,
                       size: 20, color: Colors.white),
                   label: const Text(
-                    'Log Out of Account',
+                    'Sign out',
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w800,

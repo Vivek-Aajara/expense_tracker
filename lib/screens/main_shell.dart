@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:expense_tracker/core/theme/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core/theme/app_theme.dart';
@@ -6,11 +6,9 @@ import '../providers/auth_provider.dart';
 import '../providers/category_provider.dart';
 import '../providers/expense_provider.dart';
 import '../utils/currency_formatter.dart';
-import '../widgets/ambient_circle_background.dart';
 import '../widgets/app_logo.dart';
 import '../widgets/paisio_bottom_nav.dart';
 import 'analytics/analytics_screen.dart';
-import 'auth/auth_screen.dart';
 import 'budget/budget_modal.dart';
 import 'categories/category_modal.dart';
 import 'dashboard/dashboard_screen.dart';
@@ -33,6 +31,7 @@ class _MainShellState extends State<MainShell> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       context.read<ExpenseProvider>().fetchData();
       context.read<CategoryProvider>().fetchCategories();
     });
@@ -105,10 +104,7 @@ class _MainShellState extends State<MainShell> {
     if (confirm == true) {
       await authProvider.logout();
       if (context.mounted) {
-        Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(builder: (_) => const AuthScreen()),
-          (route) => false,
-        );
+        Navigator.of(context).popUntil((route) => route.isFirst);
       }
     }
   }
@@ -116,8 +112,7 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final accent = AppColors.accent(isDark);
+    final accent = theme.colorScheme.primary;
     final authProvider = context.watch<AuthProvider>();
     final expenseProvider = context.watch<ExpenseProvider>();
     final categoryProvider = context.watch<CategoryProvider>();
@@ -135,14 +130,9 @@ class _MainShellState extends State<MainShell> {
       return Container(
         width: 260,
         decoration: BoxDecoration(
-          color: isDark
-              ? const Color(0xFF0E1426).withOpacity(0.72)
-              : Colors.white.withOpacity(0.72),
+          color: theme.colorScheme.surface,
           border: Border(
-            right: BorderSide(
-              color: Colors.white.withOpacity(isDark ? 0.12 : 0.78),
-            ),
-          ),
+              right: BorderSide(color: theme.colorScheme.outlineVariant)),
         ),
         child: Column(
           children: [
@@ -152,20 +142,19 @@ class _MainShellState extends State<MainShell> {
             ),
             const Divider(height: 1, indent: 16, endIndent: 16),
             const SizedBox(height: 12),
-
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 children: [
                   _NavItem(
                     icon: Icons.grid_view_rounded,
-                    label: 'Dashboard',
+                    label: 'Home',
                     selected: _selectedIndex == 0,
                     onTap: () => setState(() => _selectedIndex = 0),
                   ),
                   _NavItem(
                     icon: Icons.receipt_long_rounded,
-                    label: 'Transactions',
+                    label: 'Activity',
                     selected: _selectedIndex == 1,
                     onTap: () => setState(() => _selectedIndex = 1),
                   ),
@@ -191,8 +180,7 @@ class _MainShellState extends State<MainShell> {
                     selected: false,
                     onTap: () => Navigator.push(
                       context,
-                      MaterialPageRoute(
-                          builder: (_) => const ProfileScreen()),
+                      MaterialPageRoute(builder: (_) => const ProfileScreen()),
                     ),
                   ),
                   _NavItem(
@@ -204,18 +192,14 @@ class _MainShellState extends State<MainShell> {
                 ],
               ),
             ),
-
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color:
-                    isDark ? const Color(0xFF101827) : const Color(0xFFF1F5F9),
+                color: theme.colorScheme.surfaceContainerLow,
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(
-                  color: isDark
-                      ? const Color(0xFF1E293B)
-                      : const Color(0xFFE2E8F0),
+                  color: theme.colorScheme.outlineVariant,
                 ),
               ),
               child: Column(
@@ -225,7 +209,7 @@ class _MainShellState extends State<MainShell> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'MONTHLY BUDGET',
+                        'Monthly budget',
                         style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
@@ -267,12 +251,14 @@ class _MainShellState extends State<MainShell> {
                       value: budgetRatio.clamp(0.0, 1.0),
                       minHeight: 6,
                       color: accent,
-                      backgroundColor: isDark ? Colors.white12 : Colors.black12,
+                      backgroundColor: theme.colorScheme.outlineVariant,
                     ),
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Target: ${(budgetRatio * 100).round()}% utilized',
+                    budget > 0
+                        ? '${(budgetRatio * 100).round()}% used'
+                        : 'No budget set',
                     style: TextStyle(
                       fontSize: 10,
                       color: theme.colorScheme.onSurfaceVariant,
@@ -281,29 +267,25 @@ class _MainShellState extends State<MainShell> {
                 ],
               ),
             ),
-
             Container(
               margin: const EdgeInsets.fromLTRB(14, 0, 14, 16),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
-                color:
-                    isDark ? const Color(0xFF101827) : const Color(0xFFF1F5F9),
+                color: theme.colorScheme.surfaceContainerLow,
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(
-                  color: isDark
-                      ? const Color(0xFF1E293B)
-                      : const Color(0xFFE2E8F0),
+                  color: theme.colorScheme.outlineVariant,
                 ),
               ),
               child: Row(
                 children: [
                   CircleAvatar(
                     radius: 16,
-                    backgroundColor: accent.withOpacity(0.16),
+                    backgroundColor: accent.withValues(alpha: 0.16),
                     child: Text(
                       user?.username.isNotEmpty == true
                           ? user!.username[0].toUpperCase()
-                          : 'V',
+                          : 'P',
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
@@ -318,7 +300,7 @@ class _MainShellState extends State<MainShell> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          user?.username ?? 'Vivek Aajara',
+                          user?.username ?? 'My account',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -327,7 +309,7 @@ class _MainShellState extends State<MainShell> {
                           ),
                         ),
                         const Text(
-                          'Active Account',
+                          'Signed in',
                           style: TextStyle(
                             fontSize: 10,
                             color: AppColors.income,
@@ -350,39 +332,19 @@ class _MainShellState extends State<MainShell> {
       );
     }
 
-    if (isWide) {
-      return Scaffold(
-        body: AmbientCircleBackground(
-          child: Row(
-            children: [
-              buildSidebar(),
-              Expanded(
-                child: IndexedStack(
-                  index: _selectedIndex,
-                  children: _pages,
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    // Mobile View with Floating Frosted Bottom Navigation Dock
+    final content = IndexedStack(index: _selectedIndex, children: _pages);
     return Scaffold(
-      extendBody: true,
-      body: AmbientCircleBackground(
-        child: IndexedStack(
-          index: _selectedIndex,
-          children: _pages,
-        ),
-      ),
-      bottomNavigationBar: PaisioBottomNavBar(
-        currentIndex: _selectedIndex,
-        onTap: (idx) => setState(() => _selectedIndex = idx),
-        onAddTap: () => AddEditExpenseModal.show(context),
-        tabs: _navTabs,
-      ),
+      body: isWide
+          ? Row(children: [buildSidebar(), Expanded(child: content)])
+          : content,
+      bottomNavigationBar: isWide
+          ? null
+          : PaisioBottomNavBar(
+              currentIndex: _selectedIndex,
+              onTap: (idx) => setState(() => _selectedIndex = idx),
+              onAddTap: () => AddEditExpenseModal.show(context),
+              tabs: _navTabs,
+            ),
     );
   }
 }
@@ -405,13 +367,12 @@ class _NavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final accent = AppColors.accent(isDark);
+    final accent = theme.colorScheme.primary;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 4),
       child: Material(
-        color: selected ? accent.withOpacity(0.14) : Colors.transparent,
+        color: selected ? accent.withValues(alpha: 0.14) : Colors.transparent,
         borderRadius: BorderRadius.circular(14),
         child: InkWell(
           onTap: onTap,
@@ -441,7 +402,7 @@ class _NavItem extends StatelessWidget {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(
-                      color: accent.withOpacity(0.16),
+                      color: accent.withValues(alpha: 0.16),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(

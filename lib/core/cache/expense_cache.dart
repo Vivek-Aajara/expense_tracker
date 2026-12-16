@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 
@@ -25,17 +26,20 @@ class ExpenseCache {
       );
 
   Future<void> saveExpenses(List<ExpenseModel> expenses) async {
+    if (kIsWeb) return;
     final db = await _db;
     final batch = db.batch()..delete('expenses');
     for (final expense in expenses) {
-      if (expense.id != null)
+      if (expense.id != null) {
         batch.insert('expenses',
             {'id': expense.id, 'payload': jsonEncode(expense.toJson())});
+      }
     }
     await batch.commit(noResult: true);
   }
 
   Future<List<ExpenseModel>> loadExpenses() async {
+    if (kIsWeb) return const [];
     final db = await _db;
     final rows = await db.query('expenses', orderBy: 'id DESC');
     return rows
@@ -45,6 +49,7 @@ class ExpenseCache {
   }
 
   Future<void> saveSummary(ExpenseSummaryModel summary) async {
+    if (kIsWeb) return;
     final db = await _db;
     await db.insert('summaries',
         {'month': summary.month, 'payload': jsonEncode(summary.toJson())},
@@ -52,6 +57,7 @@ class ExpenseCache {
   }
 
   Future<ExpenseSummaryModel?> loadSummary(String month) async {
+    if (kIsWeb) return null;
     final db = await _db;
     final rows = await db.query('summaries',
         where: 'month = ?', whereArgs: [month], limit: 1);

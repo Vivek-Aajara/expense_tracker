@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:expense_tracker/core/theme/material.dart';
 import 'package:flutter/services.dart';
 
 import '../core/theme/app_theme.dart';
 import 'bouncy_tap.dart';
-import 'glass_card.dart';
+import 'paisio_card.dart';
 
 class PaisioPickerOption<T> {
   final T value;
@@ -48,8 +48,7 @@ class PaisioSelectField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final accent = AppColors.accent(isDark);
+    final accent = theme.colorScheme.primary;
 
     return BouncyTap(
       onTap: onTap,
@@ -61,14 +60,10 @@ class PaisioSelectField extends StatelessWidget {
           vertical: compact ? 11 : 13,
         ),
         decoration: BoxDecoration(
-          color: isDark
-              ? Colors.white.withValues(alpha: 0.06)
-              : Colors.white.withValues(alpha: 0.78),
+          color: theme.colorScheme.surface,
           borderRadius: BorderRadius.circular(15),
           border: Border.all(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.12)
-                : Colors.black.withValues(alpha: 0.08),
+            color: theme.colorScheme.outlineVariant,
           ),
         ),
         child: Row(
@@ -178,22 +173,17 @@ class PaisioPickerSheet<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final accent = AppColors.accent(isDark);
+    final accent = theme.colorScheme.primary;
     final maxHeight = MediaQuery.of(context).size.height * 0.68;
 
     return SafeArea(
       top: false,
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: maxHeight),
-        child: GlassCard(
-          enableBlur: true,
-          blurSigma: 16,
+        child: PaisioCard(
           borderRadius: 28,
           margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
           padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
-          color: isDark
-              ? const Color(0xFF0E1426).withValues(alpha: 0.90)
-              : Colors.white.withValues(alpha: 0.92),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,

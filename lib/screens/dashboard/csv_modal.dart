@@ -1,14 +1,12 @@
 import 'package:csv/csv.dart';
-import 'package:flutter/material.dart';
+import 'package:expense_tracker/core/theme/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/theme/app_theme.dart';
 import '../../models/expense_model.dart';
 import '../../providers/category_provider.dart';
 import '../../providers/expense_provider.dart';
 import '../../utils/csv_exporter.dart';
-import '../../widgets/bouncy_tap.dart';
-import '../../widgets/glass_card.dart';
+import '../../widgets/paisio_card.dart';
 
 class CsvModal extends StatefulWidget {
   const CsvModal({super.key});
@@ -75,6 +73,14 @@ Coffee with Team,350,Food,2026-11-18,expense''';
       final expenseProvider = context.read<ExpenseProvider>();
       final availableCategories = categoryProvider.categories;
 
+      if (availableCategories.isEmpty) {
+        setState(() {
+          _statusMessage = 'Add a category before importing transactions.';
+          _isSuccess = false;
+          _isImporting = false;
+        });
+        return;
+      }
       final defaultCatId =
           availableCategories.isNotEmpty ? availableCategories.first.id : 1;
       final defaultCatName = availableCategories.isNotEmpty
@@ -118,7 +124,8 @@ Coffee with Team,350,Food,2026-11-18,expense''';
         // Support standard formats:
         // Format A: ID, Title, Amount, Category, Date, Note (from Export)
         // Format B: Title, Amount, Category, Date, Type
-        if (row.length >= 5 && (row[0] is int || int.tryParse(row[0].toString()) != null)) {
+        if (row.length >= 5 &&
+            (row[0] is int || int.tryParse(row[0].toString()) != null)) {
           title = row[1].toString();
           amount = double.tryParse(row[2].toString()) ?? 0.0;
           catName = row[3].toString();
@@ -141,9 +148,7 @@ Coffee with Team,350,Food,2026-11-18,expense''';
         // Match category
         final matchedCat = availableCategories.firstWhere(
           (c) => c.name.toLowerCase() == catName.toLowerCase(),
-          orElse: () => availableCategories.isNotEmpty
-              ? availableCategories.first
-              : availableCategories.first,
+          orElse: () => availableCategories.first,
         );
         catId = matchedCat.id;
         catName = matchedCat.name;
@@ -162,6 +167,7 @@ Coffee with Team,350,Food,2026-11-18,expense''';
       }
 
       await expenseProvider.fetchData();
+      if (!mounted) return;
 
       setState(() {
         _isImporting = false;
@@ -177,6 +183,7 @@ Coffee with Team,350,Food,2026-11-18,expense''';
         });
       }
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _isImporting = false;
         _isSuccess = false;
@@ -188,274 +195,83 @@ Coffee with Team,350,Food,2026-11-18,expense''';
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-
-    return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
-      ),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 580),
-          child: GlassCard(
-            borderRadius: 28,
-            padding: const EdgeInsets.all(24),
-            color: isDark
-                ? const Color(0xFF141932).withValues(alpha: 0.92)
-                : Colors.white.withValues(alpha: 0.94),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: AppColors.primary.withValues(alpha: 0.15),
-                          ),
-                          child: const Icon(
-                            Icons.table_view_rounded,
-                            color: AppColors.primary,
-                            size: 22,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'CSV Import & Export',
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            Text(
-                              'Bulk load transactions or download backup',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.close_rounded),
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 18),
-
-                // Quick Action: Export CSV
-                BouncyTap(
-                  onTap: _handleExport,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 12),
-                    decoration: BoxDecoration(
-                      color: AppColors.emerald.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: AppColors.emerald.withValues(alpha: 0.25),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.file_download_outlined,
-                            color: AppColors.emerald, size: 22),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                'Export Current Month CSV',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 13,
-                                  color: AppColors.emerald,
-                                ),
-                              ),
-                              Text(
-                                'Share or save file with all entries and category details',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: theme.colorScheme.onSurfaceVariant,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const Icon(Icons.chevron_right_rounded,
-                            color: AppColors.emerald, size: 18),
-                      ],
-                    ),
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding:
+            EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+        child: SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 580),
+            child: PaisioCard(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(children: [
+                    Expanded(
+                        child: Text('CSV files',
+                            style: theme.textTheme.titleLarge)),
+                    const CloseButton(),
+                  ]),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.ios_share_rounded,
+                        color: theme.colorScheme.primary),
+                    title: const Text('Export CSV'),
+                    subtitle: const Text('Share the current list'),
+                    onTap: _isImporting ? null : _handleExport,
                   ),
-                ),
-                const SizedBox(height: 16),
-
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      'Paste CSV Transactions',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 13,
-                      ),
-                    ),
-                    TextButton.icon(
-                      onPressed: () => _csvController.text = _sampleCsv,
-                      icon: const Icon(Icons.auto_fix_high_rounded, size: 14),
-                      label: const Text('Try sample CSV',
-                          style: TextStyle(fontSize: 12)),
-                      style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 4),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-
-                TextField(
-                  controller: _csvController,
-                  maxLines: 5,
-                  style: const TextStyle(
-                    fontFamily: 'monospace',
-                    fontSize: 12,
-                  ),
-                  decoration: InputDecoration(
-                    hintText: 'Title,Amount,Category,Date,Type\n'
-                        'Dinner,450,Food,2026-11-25,expense\n'
-                        'Salary,50000,Salary,2026-11-01,income',
-                    filled: true,
-                    fillColor: isDark
-                        ? Colors.white.withValues(alpha: 0.05)
-                        : Colors.black.withValues(alpha: 0.03),
-                    contentPadding: const EdgeInsets.all(12),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      borderSide: BorderSide(
-                        color: theme.dividerColor.withValues(alpha: 0.2),
-                      ),
-                    ),
-                  ),
-                ),
-
-                if (_statusMessage != null) ...[
+                  const Divider(height: 24),
+                  Text('Import transactions',
+                      style: theme.textTheme.titleMedium),
+                  const SizedBox(height: 8),
+                  const Text(
+                      'Paste one row per transaction. Use your existing category names.'),
                   const SizedBox(height: 12),
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: (_isSuccess ? AppColors.emerald : AppColors.expense)
-                          .withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color:
-                            (_isSuccess ? AppColors.emerald : AppColors.expense)
-                                .withValues(alpha: 0.3),
-                      ),
+                  TextField(
+                    controller: _csvController,
+                    enabled: !_isImporting,
+                    minLines: 4,
+                    maxLines: 8,
+                    autocorrect: false,
+                    style: theme.textTheme.bodySmall,
+                    decoration: const InputDecoration(
+                      hintText: 'Title,Amount,Category,Date,Type',
+                      hintMaxLines: 3,
                     ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          _isSuccess
-                              ? Icons.check_circle_outline_rounded
-                              : Icons.error_outline_rounded,
-                          size: 16,
-                          color: _isSuccess
-                              ? AppColors.emerald
-                              : AppColors.expense,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            _statusMessage!,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: _isSuccess
-                                  ? AppColors.emerald
-                                  : AppColors.expense,
-                            ),
-                          ),
-                        ),
-                      ],
+                  ),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton(
+                      onPressed: _isImporting
+                          ? null
+                          : () => setState(() {
+                                _csvController.text = _sampleCsv;
+                                _statusMessage = null;
+                              }),
+                      child: const Text('Use sample rows'),
                     ),
+                  ),
+                  if (_statusMessage != null) ...[
+                    Text(_statusMessage!,
+                        style: TextStyle(
+                            color: _isSuccess
+                                ? theme.colorScheme.primary
+                                : theme.colorScheme.error)),
+                    const SizedBox(height: 12),
+                  ],
+                  FilledButton(
+                    onPressed: _isImporting ? null : _handleImport,
+                    child: _isImporting
+                        ? const SizedBox.square(
+                            dimension: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Text('Import rows'),
                   ),
                 ],
-
-                const SizedBox(height: 20),
-
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: const Text('Cancel'),
-                    ),
-                    const SizedBox(width: 8),
-                    BouncyTap(
-                      enableHaptic: true,
-                      onTap: _isImporting ? null : _handleImport,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 20, vertical: 12),
-                        decoration: BoxDecoration(
-                          color: AppColors.ctaBg(isDark),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: AppColors.ctaBorder(isDark)),
-                          boxShadow: [
-                            BoxShadow(
-                              color: (isDark
-                                      ? Colors.black
-                                      : const Color(0xFF0F172A))
-                                  .withValues(alpha: isDark ? 0.45 : 0.18),
-                              blurRadius: 14,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: _isImporting
-                            ? SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: AppColors.ctaFg(isDark),
-                                ),
-                              )
-                            : Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(Icons.file_upload_outlined,
-                                      size: 16, color: AppColors.ctaFg(isDark)),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    'Import Rows',
-                                    style: TextStyle(
-                                      color: AppColors.ctaFg(isDark),
-                                      fontWeight: FontWeight.w800,
-                                      fontSize: 13,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+              ),
             ),
           ),
         ),

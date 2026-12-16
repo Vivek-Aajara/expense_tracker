@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:expense_tracker/core/theme/material.dart';
 
 import '../core/theme/app_theme.dart';
 import '../utils/formatters.dart';
 import 'animated_counter.dart';
-import 'glass_card.dart';
+import 'paisio_card.dart';
 
 class SummaryCard extends StatelessWidget {
   final double income;
@@ -29,19 +29,14 @@ class SummaryCard extends StatelessWidget {
     final ratio = hasBudget ? (expense / budget) : 0.0;
     final over = hasBudget && expense > budget;
 
-    return GlassCard(
+    return PaisioCard(
       borderRadius: 28,
-      enableBlur: true,
-      blurSigma: 18,
       padding: const EdgeInsets.all(22),
       margin: const EdgeInsets.fromLTRB(16, 10, 16, 16),
-      color: isDark
-          ? const Color(0xFF10172A).withOpacity(0.68)
-          : Colors.white.withOpacity(0.78),
       border: Border.all(
         color: isDark
-            ? Colors.white.withOpacity(0.16)
-            : Colors.white.withOpacity(0.92),
+            ? Colors.white.withValues(alpha: 0.16)
+            : Colors.white.withValues(alpha: 0.92),
         width: 1.2,
       ),
       child: Column(
@@ -56,13 +51,13 @@ class SummaryCard extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(7),
                     decoration: BoxDecoration(
-                      color: AppColors.accent(isDark).withOpacity(0.18),
+                      color: theme.colorScheme.primary.withValues(alpha: 0.18),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
                       Icons.account_balance_wallet_rounded,
                       size: 16,
-                      color: AppColors.accent(isDark),
+                      color: theme.colorScheme.primary,
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -78,16 +73,17 @@ class SummaryCard extends StatelessWidget {
                 ],
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                   color: isDark
-                      ? Colors.white.withOpacity(0.1)
-                      : Colors.black.withOpacity(0.06),
+                      ? Colors.white.withValues(alpha: 0.1)
+                      : Colors.black.withValues(alpha: 0.06),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
                     color: isDark
-                        ? Colors.white.withOpacity(0.15)
-                        : Colors.black.withOpacity(0.08),
+                        ? Colors.white.withValues(alpha: 0.15)
+                        : Colors.black.withValues(alpha: 0.08),
                   ),
                 ),
                 child: Text(
@@ -107,7 +103,8 @@ class SummaryCard extends StatelessWidget {
           AnimatedCounter(
             value: balance,
             style: TextStyle(
-              color: balance < 0 ? AppColors.expense : AppColors.accent(isDark),
+              color:
+                  balance < 0 ? AppColors.expense : theme.colorScheme.primary,
               fontSize: 32,
               fontWeight: FontWeight.w900,
               letterSpacing: -0.6,
@@ -124,7 +121,8 @@ class SummaryCard extends StatelessWidget {
                   value: income,
                   icon: Icons.arrow_downward_rounded,
                   accentColor: AppColors.income,
-                  bgColor: AppColors.income.withOpacity(isDark ? 0.16 : 0.12),
+                  bgColor:
+                      AppColors.income.withValues(alpha: isDark ? 0.16 : 0.12),
                 ),
               ),
               const SizedBox(width: 12),
@@ -134,7 +132,8 @@ class SummaryCard extends StatelessWidget {
                   value: expense,
                   icon: Icons.arrow_upward_rounded,
                   accentColor: AppColors.expense,
-                  bgColor: AppColors.expense.withOpacity(isDark ? 0.16 : 0.12),
+                  bgColor:
+                      AppColors.expense.withValues(alpha: isDark ? 0.16 : 0.12),
                 ),
               ),
             ],
@@ -149,13 +148,13 @@ class SummaryCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               decoration: BoxDecoration(
                 color: isDark
-                    ? Colors.white.withOpacity(0.05)
-                    : Colors.white.withOpacity(0.65),
+                    ? Colors.white.withValues(alpha: 0.05)
+                    : Colors.white.withValues(alpha: 0.65),
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(
                   color: isDark
-                      ? Colors.white.withOpacity(0.12)
-                      : Colors.black.withOpacity(0.08),
+                      ? Colors.white.withValues(alpha: 0.12)
+                      : Colors.black.withValues(alpha: 0.08),
                 ),
               ),
               child: hasBudget
@@ -172,13 +171,17 @@ class SummaryCard extends StatelessWidget {
                                       ? Icons.warning_amber_rounded
                                       : Icons.track_changes_rounded,
                                   size: 16,
-                                  color: over ? AppColors.expense : AppColors.accent(isDark),
+                                  color: over
+                                      ? AppColors.expense
+                                      : theme.colorScheme.primary,
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
                                   over ? 'Budget Exceeded!' : 'Monthly Budget',
                                   style: TextStyle(
-                                    color: over ? AppColors.expense : theme.colorScheme.onSurface,
+                                    color: over
+                                        ? AppColors.expense
+                                        : theme.colorScheme.onSurface,
                                     fontSize: 12,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -190,7 +193,9 @@ class SummaryCard extends StatelessWidget {
                                   ? '+${formatMoney(expense - budget)} over'
                                   : '${(ratio * 100).clamp(0, 999).round()}% used',
                               style: TextStyle(
-                                color: over ? AppColors.expense : AppColors.accent(isDark),
+                                color: over
+                                    ? AppColors.expense
+                                    : theme.colorScheme.primary,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -203,8 +208,11 @@ class SummaryCard extends StatelessWidget {
                           child: LinearProgressIndicator(
                             value: ratio.clamp(0.0, 1.0),
                             minHeight: 7,
-                            color: over ? AppColors.expense : AppColors.accent(isDark),
-                            backgroundColor: isDark ? Colors.white12 : Colors.black12,
+                            color: over
+                                ? AppColors.expense
+                                : theme.colorScheme.primary,
+                            backgroundColor:
+                                isDark ? Colors.white12 : Colors.black12,
                           ),
                         ),
                         const SizedBox(height: 6),
@@ -222,13 +230,14 @@ class SummaryCard extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
-                            color: AppColors.accent(isDark).withOpacity(0.15),
+                            color: theme.colorScheme.primary
+                                .withValues(alpha: 0.15),
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
                             Icons.add_task_rounded,
                             size: 16,
-                            color: AppColors.accent(isDark),
+                            color: theme.colorScheme.primary,
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -292,7 +301,7 @@ class _StatPill extends StatelessWidget {
         color: bgColor,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: accentColor.withOpacity(0.35),
+          color: accentColor.withValues(alpha: 0.35),
         ),
       ),
       child: Row(
@@ -300,7 +309,7 @@ class _StatPill extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
-              color: accentColor.withOpacity(0.2),
+              color: accentColor.withValues(alpha: 0.2),
               shape: BoxShape.circle,
             ),
             child: Icon(icon, size: 14, color: accentColor),

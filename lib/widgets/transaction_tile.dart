@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:expense_tracker/core/theme/material.dart';
 
 import '../models/category.dart';
 import '../models/transaction.dart';
@@ -30,7 +30,7 @@ class TransactionTile extends StatelessWidget {
     final amountColor =
         isIncome ? const Color(0xFF10B981) : const Color(0xFFE11D48);
     final amountBg = isDark
-        ? amountColor.withOpacity(0.18)
+        ? amountColor.withValues(alpha: 0.18)
         : (isIncome ? const Color(0xFFDCFCE7) : const Color(0xFFFEE2E2));
 
     return TweenAnimationBuilder<double>(
@@ -50,19 +50,19 @@ class TransactionTile extends StatelessWidget {
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
         decoration: BoxDecoration(
           color: isDark
-              ? const Color(0xFF12182B).withOpacity(0.85)
-              : Colors.white.withOpacity(0.90),
+              ? const Color(0xFF12182B).withValues(alpha: 0.85)
+              : Colors.white.withValues(alpha: 0.90),
           borderRadius: BorderRadius.circular(22),
           border: Border.all(
             color: isDark
-                ? Colors.white.withOpacity(0.10)
-                : Colors.white.withOpacity(0.85),
+                ? Colors.white.withValues(alpha: 0.10)
+                : Colors.white.withValues(alpha: 0.85),
             width: 1.1,
           ),
           boxShadow: [
             BoxShadow(
               color: (isDark ? Colors.black : const Color(0xFF0F172A))
-                  .withOpacity(isDark ? 0.28 : 0.05),
+                  .withValues(alpha: isDark ? 0.28 : 0.05),
               blurRadius: 12,
               offset: const Offset(0, 4),
             ),
@@ -86,15 +86,16 @@ class TransactionTile extends StatelessWidget {
                       height: 48,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: cat.color.withOpacity(isDark ? 0.20 : 0.14),
+                        color:
+                            cat.color.withValues(alpha: isDark ? 0.20 : 0.14),
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: cat.color.withOpacity(0.35),
+                          color: cat.color.withValues(alpha: 0.35),
                           width: 1.5,
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: cat.color.withOpacity(0.18),
+                            color: cat.color.withValues(alpha: 0.18),
                             blurRadius: 8,
                             offset: const Offset(0, 2),
                           ),
@@ -130,8 +131,8 @@ class TransactionTile extends StatelessWidget {
                                   horizontal: 8, vertical: 3),
                               decoration: BoxDecoration(
                                 color: isDark
-                                    ? Colors.white.withOpacity(0.08)
-                                    : Colors.black.withOpacity(0.05),
+                                    ? Colors.white.withValues(alpha: 0.08)
+                                    : Colors.black.withValues(alpha: 0.05),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Row(
@@ -162,7 +163,7 @@ class TransactionTile extends StatelessWidget {
                                   overflow: TextOverflow.ellipsis,
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: scheme.onSurfaceVariant
-                                        .withOpacity(0.8),
+                                        .withValues(alpha: 0.8),
                                   ),
                                 ),
                               ),
@@ -182,7 +183,8 @@ class TransactionTile extends StatelessWidget {
                       color: amountBg,
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
-                        color: amountColor.withOpacity(isDark ? 0.35 : 0.25),
+                        color:
+                            amountColor.withValues(alpha: isDark ? 0.35 : 0.25),
                       ),
                     ),
                     child: Text(
