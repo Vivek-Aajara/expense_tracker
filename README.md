@@ -3,7 +3,7 @@
 </p>
 <h1 align="center">Paisio</h1>
 <p align="center">A monthly spending journal in Indian rupees, built with Flutter for Android, iOS and the web.</p>
-
+ 
 I built Paisio around two numbers I want to check quickly. How much of this month's income is left? How much can I still spend within my budget? They can be very different, so Home shows both.
 
 <p align="center">
