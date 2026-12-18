@@ -1,27 +1,27 @@
 <p align="center">
-  <img src="assets/branding/paisio-logo.png" width="86" alt="Paisio logo">
+  <img src="assets/branding/paiso-logo.png" width="86" alt="Paiso logo">
 </p>
-<h1 align="center">Paisio</h1>
+<h1 align="center">Paiso</h1>
 <p align="center">A monthly spending journal in Indian rupees, built with Flutter for Android, iOS and the web.</p>
  
-I built Paisio around two numbers I want to check quickly. How much of this month's income is left? How much can I still spend within my budget? They can be very different, so Home shows both.
+I built Paiso around two numbers I want to check quickly. How much of this month's income is left? How much can I still spend within my budget? They can be very different, so Home shows both.
 
 <p align="center">
-  <img src="docs/screenshots/home.png" width="24%" alt="Light teal Home with a monthly balance of ₹27,200">
-  <img src="docs/screenshots/night.png" width="24%" alt="The same Home screen in dark violet">
+  <img src="docs/screenshots/home.png" width="24%" alt="Emerald and gold Home with a monthly balance of ₹27,200">
+  <img src="docs/screenshots/night.png" width="24%" alt="The same Home screen in dark amethyst">
   <img src="docs/screenshots/analytics.png" width="24%" alt="Spending split between groceries and transport">
-  <img src="docs/screenshots/appearance.png" width="24%" alt="Settings with a dark violet theme selected">
+  <img src="docs/screenshots/appearance.png" width="24%" alt="Settings with a dark amethyst theme selected">
 </p>
 
 *These screens use sample transactions. With ₹32,000 earned and ₹4,800 spent, the balance is ₹27,200. A ₹12,000 budget leaves ₹7,200 to spend.*
 
-## A month in Paisio
+## A month in Paiso
 
 - **Home** shows income, spending, budget progress and recent entries. Use the arrows to look back at another month.
 - **Add a transaction** with the plus button. Pick income or expense, enter an amount, choose a category and add a note if you need one.
 - **Activity** lets you search for a payment, narrow the list by category or amount, and edit an entry.
 - **Analytics** separates income from expenses. Tap a chart segment to see the amount for that category.
-- **Settings → Appearance** offers System, Light and Dark modes. Choose one of ten colours or enter a custom hex value. The background, cards, navigation, forms and charts update together. Paisio remembers your choice.
+- **Settings → Appearance** offers System, Light and Dark modes. Choose from ten palettes or enter a custom hex value. Turn on **Flowing circles** for gentle movement on Home. The background, cards, navigation, forms and charts update together. Paiso remembers your choice.
 
 ## Run it locally
 
@@ -34,7 +34,7 @@ flutter pub get
 flutter run -d chrome
 ```
 
-If you already have the project, open a terminal in the folder containing `pubspec.yaml` and run the last two commands. Choose **Create one** to register, or sign in with an existing Paisio account.
+If you already have the project, open a terminal in the folder containing `pubspec.yaml` and run the last two commands. Choose **Create one** to register, or sign in with an existing Paiso account.
 
 **On Windows**, if PowerShell can't find Flutter, run `where.exe flutter`. The SDK's `bin` directory must be on your user PATH and contain `flutter.bat`. Reopen PowerShell or your IDE after changing PATH and check `flutter doctor -v`.
 

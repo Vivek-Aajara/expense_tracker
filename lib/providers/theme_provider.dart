@@ -10,8 +10,17 @@ class ThemeProvider extends ChangeNotifier {
 
   ThemeMode _themeMode = ThemeMode.system;
   bool _useSystemFont = true;
-  String _accentKey = 'cyan';
+  String _accentKey = 'emerald';
   int _customColorValue = 0xFF0284C7;
+  static const _motionKey = 'paisio_flowing_circles';
+  bool _circles = true;
+  bool get circles => _circles;
+  Future<void> setCircles(bool enabled) async {
+    _circles = enabled;
+    notifyListeners();
+    await (await SharedPreferences.getInstance()).setBool(_motionKey, enabled);
+  }
+
   bool _isLowEndMode = false;
 
   ThemeMode get themeMode => _themeMode;
@@ -38,9 +47,11 @@ class ThemeProvider extends ChangeNotifier {
     }
 
     _useSystemFont = prefs.getBool(_fontPrefKey) ?? true;
-    _accentKey = prefs.getString(_accentPrefKey) ?? 'cyan';
+    _accentKey = prefs.getString(_accentPrefKey) ?? 'emerald';
     if (_accentKey == 'purple') _accentKey = 'violet';
     _customColorValue = prefs.getInt(_customColorPrefKey) ?? 0xFF0284C7;
+    if (_accentKey == 'gold') _accentKey = 'amber';
+    _circles = prefs.getBool(_motionKey) ?? true;
     _isLowEndMode = prefs.getBool(_lowEndPrefKey) ?? false;
     notifyListeners();
   }

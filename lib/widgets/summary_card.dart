@@ -3,7 +3,7 @@ import 'package:expense_tracker/core/theme/material.dart';
 import '../core/theme/app_theme.dart';
 import '../utils/formatters.dart';
 import 'animated_counter.dart';
-import 'paisio_card.dart';
+import 'paiso_card.dart';
 
 class SummaryCard extends StatelessWidget {
   final double income;
@@ -29,7 +29,7 @@ class SummaryCard extends StatelessWidget {
     final ratio = hasBudget ? (expense / budget) : 0.0;
     final over = hasBudget && expense > budget;
 
-    return PaisioCard(
+    return PaisoCard(
       borderRadius: 28,
       padding: const EdgeInsets.all(22),
       margin: const EdgeInsets.fromLTRB(16, 10, 16, 16),

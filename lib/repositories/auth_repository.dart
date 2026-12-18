@@ -21,7 +21,7 @@ class AuthRepository {
             existingEmail.isNotEmpty &&
             !existingEmail.endsWith('@ledgerly.app'))
         ? existingEmail
-        : '$username@paisio.app';
+        : '$username@paiso.app';
     await SecureStorageService.instance
         .saveUser(username: username, email: resolvedEmail);
   }

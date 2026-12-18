@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-label="Paiso">
+  <title>Paiso P with coin</title>
+  <rect width="1024" height="1024" rx="238" fill="#0A34AE"/>
+  <path fill="#FFF9EA" fill-rule="evenodd" d="M226 224Q226 155 299 155H556C722 155 824 283 824 436C824 606 705 720 547 720Q500 720 414 708V799C414 864 381 898 320 898C259 898 226 864 226 799ZM392 437A155 155 0 1 0 702 437A155 155 0 1 0 392 437Z"/>
+  <path fill="#FFCC19" d="M430 437A117 117 0 1 0 664 437A117 117 0 1 0 430 437Z"/>
+</svg>

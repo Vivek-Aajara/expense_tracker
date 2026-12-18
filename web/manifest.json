@@ -1,11 +1,11 @@
 {
-    "name": "Paisio",
-    "short_name": "Paisio",
+    "name": "Paiso",
+    "short_name": "Paiso",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#f0f5fa",
-    "theme_color": "#f0f5fa",
-    "description": "Track monthly spending, income and budgets with Paisio.",
+    "background_color": "#EFF3FC",
+    "theme_color": "#0A34AE",
+    "description": "Track monthly spending, income and budgets with Paiso.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

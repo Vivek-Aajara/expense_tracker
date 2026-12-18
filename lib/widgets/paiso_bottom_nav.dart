@@ -1,13 +1,13 @@
 import 'package:expense_tracker/core/theme/material.dart';
 import 'package:flutter/services.dart';
 
-class PaisioNavTab {
+class PaisoNavTab {
   final IconData icon;
   final IconData activeIcon;
   final String label;
   final bool isAddButton;
 
-  const PaisioNavTab({
+  const PaisoNavTab({
     required this.icon,
     required this.activeIcon,
     required this.label,
@@ -15,13 +15,13 @@ class PaisioNavTab {
   });
 }
 
-class PaisioBottomNavBar extends StatelessWidget {
+class PaisoBottomNavBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
   final VoidCallback onAddTap;
-  final List<PaisioNavTab> tabs;
+  final List<PaisoNavTab> tabs;
 
-  const PaisioBottomNavBar({
+  const PaisoBottomNavBar({
     super.key,
     required this.currentIndex,
     required this.onTap,
@@ -62,8 +62,7 @@ class PaisioBottomNavBar extends StatelessWidget {
           tooltip: 'Add transaction',
           style: IconButton.styleFrom(
             minimumSize: const Size(48, 48),
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape: const CircleBorder(),
           ),
           icon: Icon(tab.icon, size: 28),
           onPressed: onAddTap,
@@ -79,9 +78,19 @@ class PaisioBottomNavBar extends StatelessWidget {
           onTap(index);
         },
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(3, 12, 3, 9),
+          padding: const EdgeInsets.fromLTRB(3, 8, 3, 8),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(selected ? tab.activeIcon : tab.icon, color: ink, size: 23),
+            AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                decoration: BoxDecoration(
+                    color: selected
+                        ? colors.secondaryContainer
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(20)),
+                child: Icon(selected ? tab.activeIcon : tab.icon,
+                    color: ink, size: 21)),
             const SizedBox(height: 5),
             FittedBox(
                 fit: BoxFit.scaleDown,

@@ -10,8 +10,8 @@ import '../../providers/category_provider.dart';
 import '../../providers/expense_provider.dart';
 import '../../utils/csv_exporter.dart';
 import '../../utils/currency_formatter.dart';
-import '../../widgets/paisio_card.dart';
-import '../../widgets/paisio_picker.dart';
+import '../../widgets/paiso_card.dart';
+import '../../widgets/paiso_picker.dart';
 import '../expenses/add_edit_expense_modal.dart';
 
 class TransactionsScreen extends StatefulWidget {
@@ -84,8 +84,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     final accent = Theme.of(context).colorScheme.primary;
     const allValue = -1;
 
-    final options = <PaisioPickerOption<int>>[
-      PaisioPickerOption<int>(
+    final options = <PaisoPickerOption<int>>[
+      PaisoPickerOption<int>(
         value: allValue,
         label: 'All Categories',
         subtitle: 'Show every category',
@@ -96,7 +96,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         (c) {
           final emoji = CategoryEmojiHelper.getEmoji(c.name);
           final clean = CategoryEmojiHelper.getCleanName(c.name);
-          return PaisioPickerOption<int>(
+          return PaisoPickerOption<int>(
             value: c.id,
             label: clean,
             emoji: emoji,
@@ -106,7 +106,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       ),
     ];
 
-    final picked = await PaisioPickerSheet.show<int>(
+    final picked = await PaisoPickerSheet.show<int>(
       context: context,
       title: 'Filter by Category',
       subtitle: 'Show transactions in one category',
@@ -125,34 +125,34 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   ) async {
     final accent = Theme.of(context).colorScheme.primary;
 
-    final picked = await PaisioPickerSheet.show<String>(
+    final picked = await PaisoPickerSheet.show<String>(
       context: context,
       title: 'Sort Transactions',
       subtitle: 'Order entries by date or amount',
       selectedValue: expenseProvider.ordering,
       options: [
-        PaisioPickerOption(
+        PaisoPickerOption(
           value: '-date',
           label: 'Newest First',
           subtitle: 'Most recent activity on top',
           icon: Icons.schedule_rounded,
           color: accent,
         ),
-        const PaisioPickerOption(
+        const PaisoPickerOption(
           value: 'date',
           label: 'Oldest First',
           subtitle: 'Earliest entries first',
           icon: Icons.history_rounded,
           color: AppColors.teal,
         ),
-        const PaisioPickerOption(
+        const PaisoPickerOption(
           value: '-amount',
           label: 'Highest amount',
           subtitle: 'Largest amounts at the top',
           icon: Icons.trending_up_rounded,
           color: AppColors.rose,
         ),
-        const PaisioPickerOption(
+        const PaisoPickerOption(
           value: 'amount',
           label: 'Lowest amount',
           subtitle: 'Smallest amounts first',
@@ -334,7 +334,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                     const SizedBox(height: 8),
                     Row(children: [
                       Expanded(
-                          child: PaisioSelectField(
+                          child: PaisoSelectField(
                         compact: true,
                         valueText: selectedCatName,
                         icon: Icons.layers_rounded,
@@ -344,7 +344,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                       )),
                       const SizedBox(width: 10),
                       Expanded(
-                          child: PaisioSelectField(
+                          child: PaisoSelectField(
                         compact: true,
                         valueText: _orderingLabel(expenseProvider.ordering),
                         icon: Icons.swap_vert_rounded,
@@ -406,7 +406,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                           await _confirmDelete(e);
                           return false;
                         },
-                        child: PaisioCard(
+                        child: PaisoCard(
                           margin: const EdgeInsets.only(bottom: 8),
                           padding: const EdgeInsets.symmetric(
                               horizontal: 14, vertical: 15),

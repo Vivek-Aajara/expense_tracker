@@ -2,11 +2,11 @@ import 'package:expense_tracker/core/theme/material.dart';
 import 'package:flutter/services.dart';
 
 import '../core/theme/app_theme.dart';
-import 'paisio_card.dart';
+import 'paiso_card.dart';
 
-class PaisioColorPickerSheet extends StatefulWidget {
+class PaisoColorPickerSheet extends StatefulWidget {
   final Color initialColor;
-  const PaisioColorPickerSheet({super.key, required this.initialColor});
+  const PaisoColorPickerSheet({super.key, required this.initialColor});
 
   static Future<Color?> show(BuildContext context, Color currentColor) =>
       showModalBottomSheet<Color>(
@@ -14,14 +14,14 @@ class PaisioColorPickerSheet extends StatefulWidget {
         isScrollControlled: true,
         useSafeArea: true,
         backgroundColor: Colors.transparent,
-        builder: (_) => PaisioColorPickerSheet(initialColor: currentColor),
+        builder: (_) => PaisoColorPickerSheet(initialColor: currentColor),
       );
 
   @override
-  State<PaisioColorPickerSheet> createState() => _PickerState();
+  State<PaisoColorPickerSheet> createState() => _PickerState();
 }
 
-class _PickerState extends State<PaisioColorPickerSheet> {
+class _PickerState extends State<PaisoColorPickerSheet> {
   late HSVColor hsv = HSVColor.fromColor(widget.initialColor);
   late final hex = TextEditingController(text: _format(widget.initialColor));
   bool valid = true;
@@ -74,7 +74,7 @@ class _PickerState extends State<PaisioColorPickerSheet> {
       child: SafeArea(
           top: false,
           child: SingleChildScrollView(
-            child: PaisioCard(
+            child: PaisoCard(
               margin: const EdgeInsets.all(12),
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,

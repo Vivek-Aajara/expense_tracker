@@ -1,5 +1,5 @@
 name: expense_tracker
-description: Paisio — Personal expense tracking and monthly budgets for Android, iOS and web.
+description: Paiso — Personal expense tracking and monthly budgets for Android, iOS and web.
 publish_to: "none"
 version: 1.0.0-beta.1+1
 
@@ -33,4 +33,4 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/branding/paisio-logo.png
+    - assets/branding/paiso-logo.png

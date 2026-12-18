@@ -25,7 +25,7 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => CategoryProvider()),
         ChangeNotifierProvider(create: (_) => ExpenseProvider()),
       ],
-      child: const PaisioApp(),
+      child: const PaisoApp(),
     ),
   );
 }
@@ -38,14 +38,14 @@ class _SmoothScrollBehavior extends MaterialScrollBehavior {
       const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics());
 }
 
-class PaisioApp extends StatelessWidget {
-  const PaisioApp({super.key});
+class PaisoApp extends StatelessWidget {
+  const PaisoApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     final themeProvider = context.watch<ThemeProvider>();
     return MaterialApp(
-      title: 'Paisio',
+      title: 'Paiso',
       themeAnimationDuration: themeProvider.isLowEndMode
           ? Duration.zero
           : const Duration(milliseconds: 240),

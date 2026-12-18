@@ -82,7 +82,7 @@ class ExpenseProvider extends ChangeNotifier {
       }
     } catch (_) {
       _errorMessage =
-          'Could not load your transactions. Check that the Paisio service is running.';
+          'Could not load your transactions. Check that the Paiso service is running.';
     }
     _isLoading = false;
     notifyListeners();

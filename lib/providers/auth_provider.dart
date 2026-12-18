@@ -33,7 +33,11 @@ class AuthProvider extends ChangeNotifier {
     final username = await SecureStorageService.instance.getUsername();
     final email = await SecureStorageService.instance.getEmail();
     _isAuthenticated = token != null && token.isNotEmpty;
-    final cleanEmail = (email ?? '').replaceAll('@ledgerly.app', '@paisio.app');
+    // Only update synthetic profile addresses from earlier releases.
+    final cleanEmail =
+        email == '$username@ledgerly.app' || email == '$username@paisio.app'
+            ? '$username@paiso.app'
+            : (email ?? '');
     _currentUser = _isAuthenticated
         ? UserModel(username: username ?? '', email: cleanEmail)
         : null;
@@ -79,7 +83,7 @@ class AuthProvider extends ChangeNotifier {
         }
       } else {
         _errorMessage =
-            'Could not reach the Paisio service at ${DioClient.instance.baseUrl}. Check the address in Settings and confirm that the API is running.';
+            'Could not reach the Paiso service at ${DioClient.instance.baseUrl}. Check the address in Settings and confirm that the API is running.';
       }
     } catch (_) {
       _errorMessage = 'Something went wrong. Please try again.';

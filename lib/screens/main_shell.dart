@@ -7,7 +7,7 @@ import '../providers/category_provider.dart';
 import '../providers/expense_provider.dart';
 import '../utils/currency_formatter.dart';
 import '../widgets/app_logo.dart';
-import '../widgets/paisio_bottom_nav.dart';
+import '../widgets/paiso_bottom_nav.dart';
 import 'analytics/analytics_screen.dart';
 import 'budget/budget_modal.dart';
 import 'categories/category_modal.dart';
@@ -46,28 +46,28 @@ class _MainShellState extends State<MainShell> {
   ];
 
   static const _navTabs = [
-    PaisioNavTab(
+    PaisoNavTab(
       icon: Icons.grid_view_outlined,
       activeIcon: Icons.grid_view_rounded,
       label: 'Home',
     ),
-    PaisioNavTab(
+    PaisoNavTab(
       icon: Icons.receipt_long_outlined,
       activeIcon: Icons.receipt_long_rounded,
       label: 'Activity',
     ),
-    PaisioNavTab(
+    PaisoNavTab(
       icon: Icons.add_rounded,
       activeIcon: Icons.add_rounded,
       label: 'Add',
       isAddButton: true,
     ),
-    PaisioNavTab(
+    PaisoNavTab(
       icon: Icons.analytics_outlined,
       activeIcon: Icons.analytics_rounded,
       label: 'Analytics',
     ),
-    PaisioNavTab(
+    PaisoNavTab(
       icon: Icons.settings_outlined,
       activeIcon: Icons.settings_rounded,
       label: 'Settings',
@@ -80,7 +80,7 @@ class _MainShellState extends State<MainShell> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Sign out of Paisio?'),
+        title: const Text('Sign out of Paiso?'),
         content:
             const Text('Are you sure you want to end your current session?'),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -138,7 +138,7 @@ class _MainShellState extends State<MainShell> {
           children: [
             const Padding(
               padding: EdgeInsets.fromLTRB(20, 20, 20, 16),
-              child: PaisioLogo(size: 40, showText: true),
+              child: PaisoLogo(size: 40, showText: true),
             ),
             const Divider(height: 1, indent: 16, endIndent: 16),
             const SizedBox(height: 12),
@@ -332,14 +332,17 @@ class _MainShellState extends State<MainShell> {
       );
     }
 
-    final content = IndexedStack(index: _selectedIndex, children: _pages);
+    final content = IndexedStack(index: _selectedIndex, children: [
+      for (final (i, page) in _pages.indexed)
+        TickerMode(enabled: i == _selectedIndex, child: page)
+    ]);
     return Scaffold(
       body: isWide
           ? Row(children: [buildSidebar(), Expanded(child: content)])
           : content,
       bottomNavigationBar: isWide
           ? null
-          : PaisioBottomNavBar(
+          : PaisoBottomNavBar(
               currentIndex: _selectedIndex,
               onTap: (idx) => setState(() => _selectedIndex = idx),
               onAddTap: () => AddEditExpenseModal.show(context),

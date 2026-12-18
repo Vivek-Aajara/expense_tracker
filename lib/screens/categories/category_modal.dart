@@ -7,7 +7,7 @@ import '../../models/category.dart';
 import '../../providers/category_provider.dart';
 import '../../providers/expense_provider.dart';
 import '../../widgets/bouncy_tap.dart';
-import '../../widgets/paisio_card.dart';
+import '../../widgets/paiso_card.dart';
 
 class CategoryModal extends StatefulWidget {
   const CategoryModal({super.key});
@@ -112,7 +112,7 @@ class _CategoryModalState extends State<CategoryModal> {
         top: false,
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: maxHeight),
-          child: PaisioCard(
+          child: PaisoCard(
             borderRadius: 28,
             padding: const EdgeInsets.fromLTRB(20, 14, 20, 18),
             margin: const EdgeInsets.fromLTRB(12, 0, 12, 10),

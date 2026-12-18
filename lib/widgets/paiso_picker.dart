@@ -3,9 +3,9 @@ import 'package:flutter/services.dart';
 
 import '../core/theme/app_theme.dart';
 import 'bouncy_tap.dart';
-import 'paisio_card.dart';
+import 'paiso_card.dart';
 
-class PaisioPickerOption<T> {
+class PaisoPickerOption<T> {
   final T value;
   final String label;
   final String? subtitle;
@@ -13,7 +13,7 @@ class PaisioPickerOption<T> {
   final String? emoji;
   final Color? color;
 
-  const PaisioPickerOption({
+  const PaisoPickerOption({
     required this.value,
     required this.label,
     this.subtitle,
@@ -23,9 +23,9 @@ class PaisioPickerOption<T> {
   });
 }
 
-/// Sleek glass-styled tap field that opens [PaisioPickerSheet] instead of
+/// Sleek glass-styled tap field that opens [PaisoPickerSheet] instead of
 /// the default boxy Material dropdown menu.
-class PaisioSelectField extends StatelessWidget {
+class PaisoSelectField extends StatelessWidget {
   final String? label;
   final String valueText;
   final IconData icon;
@@ -34,7 +34,7 @@ class PaisioSelectField extends StatelessWidget {
   final VoidCallback onTap;
   final bool compact;
 
-  const PaisioSelectField({
+  const PaisoSelectField({
     super.key,
     this.label,
     required this.valueText,
@@ -130,14 +130,14 @@ class PaisioSelectField extends StatelessWidget {
 }
 
 /// Frosted modal bottom-sheet picker replacing clunky popup dropdowns.
-class PaisioPickerSheet<T> extends StatelessWidget {
+class PaisoPickerSheet<T> extends StatelessWidget {
   final String title;
   final String? subtitle;
-  final List<PaisioPickerOption<T>> options;
+  final List<PaisoPickerOption<T>> options;
   final T? selectedValue;
   final Widget? trailingAction;
 
-  const PaisioPickerSheet({
+  const PaisoPickerSheet({
     super.key,
     required this.title,
     this.subtitle,
@@ -150,7 +150,7 @@ class PaisioPickerSheet<T> extends StatelessWidget {
     required BuildContext context,
     required String title,
     String? subtitle,
-    required List<PaisioPickerOption<T>> options,
+    required List<PaisoPickerOption<T>> options,
     required T? selectedValue,
     Widget? trailingAction,
   }) {
@@ -159,7 +159,7 @@ class PaisioPickerSheet<T> extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => PaisioPickerSheet<T>(
+      builder: (_) => PaisoPickerSheet<T>(
         title: title,
         subtitle: subtitle,
         options: options,
@@ -180,7 +180,7 @@ class PaisioPickerSheet<T> extends StatelessWidget {
       top: false,
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: maxHeight),
-        child: PaisioCard(
+        child: PaisoCard(
           borderRadius: 28,
           margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
           padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),

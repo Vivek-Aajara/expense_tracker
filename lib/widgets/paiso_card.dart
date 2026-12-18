@@ -1,7 +1,7 @@
 import 'package:expense_tracker/core/theme/material.dart';
 
 /// One opaque surface for sections and sheets, including those over a scrim.
-class PaisioCard extends StatelessWidget {
+class PaisoCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry? padding;
   final EdgeInsetsGeometry? margin;
@@ -10,12 +10,12 @@ class PaisioCard extends StatelessWidget {
   final Border? border;
   final VoidCallback? onTap;
 
-  const PaisioCard({
+  const PaisoCard({
     super.key,
     required this.child,
     this.padding,
     this.margin,
-    this.borderRadius = 18,
+    this.borderRadius = 20,
     this.color,
     this.border,
     this.onTap,
@@ -31,6 +31,12 @@ class PaisioCard extends StatelessWidget {
       margin: margin,
       decoration: BoxDecoration(
         color: color ?? colors.surface,
+        boxShadow: [
+          BoxShadow(
+              color: colors.shadow.withValues(alpha: .035),
+              blurRadius: 16,
+              offset: const Offset(0, 5))
+        ],
         borderRadius: radius,
         border: border ?? Border.all(color: colors.outlineVariant),
       ),

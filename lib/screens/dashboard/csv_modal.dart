@@ -6,7 +6,7 @@ import '../../models/expense_model.dart';
 import '../../providers/category_provider.dart';
 import '../../providers/expense_provider.dart';
 import '../../utils/csv_exporter.dart';
-import '../../widgets/paisio_card.dart';
+import '../../widgets/paiso_card.dart';
 
 class CsvModal extends StatefulWidget {
   const CsvModal({super.key});
@@ -203,7 +203,7 @@ Coffee with Team,350,Food,2026-11-18,expense''';
         child: SingleChildScrollView(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 580),
-            child: PaisioCard(
+            child: PaisoCard(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
               child: Column(
                 mainAxisSize: MainAxisSize.min,

@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:expense_tracker/core/theme/app_theme.dart';
 import 'package:expense_tracker/main.dart';
 import 'package:expense_tracker/models/category_model.dart';
 import 'package:expense_tracker/models/expense_model.dart';
@@ -9,7 +10,7 @@ import 'package:expense_tracker/providers/auth_provider.dart';
 import 'package:expense_tracker/providers/category_provider.dart';
 import 'package:expense_tracker/providers/expense_provider.dart';
 import 'package:expense_tracker/providers/theme_provider.dart';
-import 'package:expense_tracker/widgets/paisio_bottom_nav.dart';
+import 'package:expense_tracker/widgets/paiso_bottom_nav.dart';
 import 'package:expense_tracker/core/theme/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -97,9 +98,11 @@ Future<void> screenshot(WidgetTester tester, String name) async {
   await tester.runAsync(() async {
     final render =
         boundary.currentContext!.findRenderObject() as RenderRepaintBoundary;
-    final image = await render.toImage(pixelRatio: 2);
+    final image = await render.toImage(pixelRatio: name == 'desktop' ? 1 : 2);
     final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-    final file = File('docs/screenshots/$name.png');
+    const folder =
+        String.fromEnvironment('PREVIEW_DIR', defaultValue: 'docs/screenshots');
+    final file = File('$folder/$name.png');
     await file.parent.create(recursive: true);
     await file.writeAsBytes(bytes!.buffer.asUint8List());
     image.dispose();
@@ -131,6 +134,7 @@ void main() {
     addTearDown(tester.view.reset);
     SharedPreferences.setMockInitialValues({
       'app_theme_mode': 'light',
+      'paisio_flowing_circles': false,
       'app_accent_color_key': 'teal',
       'user_monthly_budget': 12000.0,
     });
@@ -145,7 +149,7 @@ void main() {
       ChangeNotifierProvider(create: (_) => AuthProvider()),
       ChangeNotifierProvider<CategoryProvider>(create: (_) => _Categories()),
       ChangeNotifierProvider<ExpenseProvider>(create: (_) => _Expenses()),
-    ], child: RepaintBoundary(key: boundary, child: const PaisioApp())));
+    ], child: RepaintBoundary(key: boundary, child: const PaisoApp())));
     await tester.pumpAndSettle();
     expect(find.text('Sunday market'), findsOneWidget);
     expect(find.text('Monthly balance'), findsOneWidget);
@@ -154,32 +158,49 @@ void main() {
     expect(tester.takeException(), isNull);
     Future<void> tab(String title) async {
       await tester.tap(find.descendant(
-          of: find.byType(PaisioBottomNavBar), matching: find.text(title)));
+          of: find.byType(PaisoBottomNavBar), matching: find.text(title)));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     }
 
+    await appearance.setCircles(true);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(tester.binding.hasScheduledFrame, isTrue);
     await tab('Activity');
+    await appearance.setCircles(false);
     expect(find.text('Metro pass'), findsOneWidget);
     await tab('Settings');
     await tester.tap(find.text('Dark'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Violet'));
+    await tester.tap(find.byTooltip('Amethyst'));
     await tester.pumpAndSettle();
     expect(appearance.accentKey, 'violet');
     await screenshot(tester, 'appearance');
     await tab('Analytics');
-    expect(Theme.of(tester.element(find.byType(PaisioBottomNavBar))).brightness,
+    expect(Theme.of(tester.element(find.byType(PaisoBottomNavBar))).brightness,
         Brightness.dark);
     await screenshot(tester, 'analytics');
     await tab('Home');
     await screenshot(tester, 'night');
     await appearance.setThemeMode(ThemeMode.light);
-    await appearance.setAccentKey('teal');
+    await appearance.setAccentKey('emerald');
     await tester.pumpAndSettle();
-    expect(Theme.of(tester.element(find.byType(PaisioBottomNavBar))).brightness,
+    expect(Theme.of(tester.element(find.byType(PaisoBottomNavBar))).brightness,
         Brightness.light);
     await screenshot(tester, 'home');
+    if (capture && const bool.fromEnvironment('GALLERY')) {
+      for (final mode in [ThemeMode.dark, ThemeMode.light]) {
+        await appearance.setThemeMode(mode);
+        for (final key in AppTheme.presets.keys) {
+          await appearance.setAccentKey(key);
+          await tester.pumpAndSettle();
+          await screenshot(tester, '$key-${mode.name}');
+        }
+      }
+      await appearance.setAccentKey('emerald');
+      await tester.pumpAndSettle();
+    }
     tester.view.physicalSize = const Size(320, 640);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
@@ -196,7 +217,8 @@ void main() {
     await tab('Home');
     tester.view.physicalSize = const Size(1280, 840);
     await tester.pumpAndSettle();
-    expect(find.byType(PaisioBottomNavBar), findsNothing);
+    await screenshot(tester, 'desktop');
+    expect(find.byType(PaisoBottomNavBar), findsNothing);
     expect(find.text('Monthly balance'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

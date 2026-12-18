@@ -9,8 +9,8 @@ import '../../models/expense_model.dart';
 import '../../providers/category_provider.dart';
 import '../../providers/expense_provider.dart';
 import '../../widgets/bouncy_tap.dart';
-import '../../widgets/paisio_card.dart';
-import '../../widgets/paisio_picker.dart';
+import '../../widgets/paiso_card.dart';
+import '../../widgets/paiso_picker.dart';
 import '../categories/category_modal.dart';
 
 class AddEditExpenseModal extends StatefulWidget {
@@ -73,7 +73,7 @@ class _AddEditExpenseModalState extends State<AddEditExpenseModal> {
 
   Future<void> _pickCategory(List<CategoryModel> categories) async {
     FocusScope.of(context).unfocus();
-    final picked = await PaisioPickerSheet.show<int>(
+    final picked = await PaisoPickerSheet.show<int>(
       context: context,
       title: 'Select Category',
       subtitle: 'Organise this entry into a budget group',
@@ -91,7 +91,7 @@ class _AddEditExpenseModalState extends State<AddEditExpenseModal> {
         final clean = CategoryEmojiHelper.getCleanName(c.name);
         final appCat = Categories.byName(c.name);
 
-        return PaisioPickerOption<int>(
+        return PaisoPickerOption<int>(
           value: c.id,
           label: clean,
           emoji: emoji,
@@ -196,7 +196,7 @@ class _AddEditExpenseModalState extends State<AddEditExpenseModal> {
         top: false,
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: maxSheetHeight),
-          child: PaisioCard(
+          child: PaisoCard(
             borderRadius: 28,
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 18),
             margin: const EdgeInsets.fromLTRB(12, 0, 12, 10),
@@ -330,7 +330,7 @@ class _AddEditExpenseModalState extends State<AddEditExpenseModal> {
                           Row(
                             children: [
                               Expanded(
-                                child: PaisioSelectField(
+                                child: PaisoSelectField(
                                   valueText:
                                       '$selectedEmoji  $selectedCleanName',
                                   icon: selectedAppCat?.icon ??
@@ -373,7 +373,7 @@ class _AddEditExpenseModalState extends State<AddEditExpenseModal> {
                           // Date Picker Field
                           const _FieldLabel(text: 'Date'),
                           const SizedBox(height: 6),
-                          PaisioSelectField(
+                          PaisoSelectField(
                             valueText: DateFormat('EEE, d MMMM yyyy')
                                 .format(_selectedDate),
                             icon: Icons.calendar_today_rounded,

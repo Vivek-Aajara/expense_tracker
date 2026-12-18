@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/app_logo.dart';
-import '../../widgets/paisio_card.dart';
+import '../../widgets/paiso_card.dart';
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
@@ -67,13 +67,13 @@ class _AuthScreenState extends State<AuthScreen> {
               transform: Matrix4.translationValues(_shakeOffset, 0, 0),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 430),
-                child: PaisioCard(
+                child: PaisoCard(
                   borderRadius: 28,
                   padding: const EdgeInsets.all(22),
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const PaisioLogo(size: 42),
+                        const PaisoLogo(size: 42),
                         const SizedBox(height: 30),
                         Text(_isSignUp ? 'Create your account' : 'Welcome back',
                             style: theme.textTheme.headlineSmall
@@ -169,7 +169,7 @@ class _AuthScreenState extends State<AuthScreen> {
                               Text(
                                   _isSignUp
                                       ? 'Already have an account? '
-                                      : 'New to Paisio? ',
+                                      : 'New to Paiso? ',
                                   style: TextStyle(
                                       fontSize: 12.5,
                                       color:

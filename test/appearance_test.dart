@@ -33,8 +33,10 @@ void main() {
     await prefs.ready;
     await prefs.setThemeMode(ThemeMode.light);
     await prefs.setCustomColor(const Color(0xff772244));
+    await prefs.setCircles(false);
     final restored = ThemeProvider();
     await restored.ready;
+    expect(restored.circles, isFalse);
     expect(restored.themeMode, ThemeMode.light);
     expect(restored.accentKey, 'custom');
     expect(restored.customColor, const Color(0xff772244));
@@ -74,7 +76,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(current().brightness, Brightness.light);
     final original = current().scaffoldBackgroundColor;
-    await tester.tap(find.byTooltip('Violet'));
+    await tester.tap(find.byTooltip('Amethyst'));
     await tester.pumpAndSettle();
     expect(current().scaffoldBackgroundColor, isNot(original));
     expect(settings.accentKey, 'violet');

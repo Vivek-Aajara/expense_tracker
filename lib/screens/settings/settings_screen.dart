@@ -11,8 +11,8 @@ import '../../utils/csv_exporter.dart';
 import '../../widgets/app_logo.dart';
 import '../../utils/currency_formatter.dart';
 import '../categories/category_modal.dart';
-import '../../widgets/paisio_card.dart';
-import '../../widgets/paisio_color_picker.dart';
+import '../../widgets/paiso_card.dart';
+import '../../widgets/paiso_color_picker.dart';
 import '../budget/budget_modal.dart';
 import '../profile/profile_screen.dart';
 
@@ -29,10 +29,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final result = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Connect to Paisio service'),
+        title: const Text('Connect to Paiso service'),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           const Text(
-              'Use a trusted server. Paisio sends your sign-in token to this address.'),
+              'Use a trusted server. Paiso sends your sign-in token to this address.'),
           const SizedBox(height: 16),
           TextField(
             controller: controller,
@@ -177,9 +177,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ]),
                 const SizedBox(height: 28),
-                const Center(child: PaisioLogo(size: 30, showText: false)),
+                const Center(child: PaisoLogo(size: 30, showText: false)),
                 const SizedBox(height: 8),
-                Text('Paisio · Made by Vivek Aajara',
+                Text('Paiso · Made by Vivek Aajara',
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodySmall
                         ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
@@ -202,7 +202,7 @@ class _Group extends StatelessWidget {
         children: [
           Text(title, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 10),
-          PaisioCard(
+          PaisoCard(
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Column(
                   children:
@@ -223,7 +223,14 @@ class AppearanceCard extends StatelessWidget {
     final key = settings.accentKey;
     final seed = AppTheme.seedFor(key, settings.customColor);
 
-    return PaisioCard(
+    Future<void> chooseCustom() async {
+      final picked = await PaisoColorPickerSheet.show(context, seed);
+      if (picked != null && context.mounted) {
+        await settings.setCustomColor(picked);
+      }
+    }
+
+    return PaisoCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text('Appearance', style: theme.textTheme.titleMedium),
         const SizedBox(height: 16),
@@ -245,67 +252,49 @@ class AppearanceCard extends StatelessWidget {
         const SizedBox(height: 18),
         Row(children: [
           Expanded(
-              child: Text('Theme colour', style: theme.textTheme.titleSmall)),
+              child: Text('Colour palette', style: theme.textTheme.titleSmall)),
           TextButton.icon(
             icon: const Icon(Icons.colorize_outlined, size: 16),
             label: const Text('Custom'),
-            onPressed: () async {
-              final picked = await PaisioColorPickerSheet.show(context, seed);
-              if (picked != null && context.mounted) {
-                await settings.setCustomColor(picked);
-              }
-            },
+            onPressed: chooseCustom,
           ),
         ]),
-        Wrap(alignment: WrapAlignment.center, spacing: 2, children: [
-          for (final entry in {
-            ...AppTheme.presets,
-            if (key == 'custom') 'custom': settings.customColor
-          }.entries)
-            Tooltip(
-              message: entry.key == 'custom'
-                  ? 'Custom colour'
-                  : '${entry.key[0].toUpperCase()}${entry.key.substring(1)}',
-              child: Semantics(
-                selected: key == entry.key,
-                button: true,
-                child: InkResponse(
+        LayoutBuilder(builder: (_, box) {
+          final columns = box.maxWidth >= 560 ? 3 : 2;
+          final width = (box.maxWidth - (columns - 1) * 8) / columns;
+          return Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final entry in AppTheme.collection.entries)
+              _Swatch(
+                  width: width,
+                  name: entry.value.name,
+                  base: entry.value.base,
+                  trim: entry.value.trim,
+                  selected: entry.key == key,
                   onTap: () {
                     HapticFeedback.selectionClick();
                     settings.setAccentKey(entry.key);
-                  },
-                  child: Container(
-                    width: 48,
-                    height: 48,
-                    alignment: Alignment.center,
-                    child: Container(
-                      width: 38,
-                      height: 38,
-                      decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                              color: key == entry.key
-                                  ? colors.onSurface
-                                  : Colors.transparent,
-                              width: 2)),
-                      padding: const EdgeInsets.all(3),
-                      child: CircleAvatar(
-                          backgroundColor: entry.value,
-                          child: key != entry.key
-                              ? null
-                              : Icon(Icons.check_rounded,
-                                  size: 18,
-                                  color: entry.value.computeLuminance() > .18
-                                      ? Colors.black
-                                      : Colors.white)),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-        ]),
+                  }),
+            if (key == 'custom')
+              _Swatch(
+                  width: width,
+                  name: 'Custom colour',
+                  base: seed,
+                  trim: colors.tertiaryContainer,
+                  selected: true,
+                  onTap: chooseCustom),
+          ]);
+        }),
         const SizedBox(height: 14),
         const Divider(height: 1),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Flowing circles'),
+          subtitle: Text(MediaQuery.disableAnimationsOf(context)
+              ? 'Paused by device settings'
+              : 'Gentle movement on Home'),
+          value: settings.circles,
+          onChanged: settings.setCircles,
+        ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
           title: const Text('Use device font'),
@@ -401,5 +390,78 @@ class _ModePreview extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+class _Swatch extends StatelessWidget {
+  const _Swatch(
+      {required this.width,
+      required this.name,
+      required this.base,
+      required this.trim,
+      required this.selected,
+      required this.onTap});
+  final double width;
+  final String name;
+  final Color base, trim;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return SizedBox(
+        width: width,
+        child: Tooltip(
+            message: name,
+            excludeFromSemantics: true,
+            child: Semantics(
+                selected: selected,
+                button: true,
+                child: Material(
+                  color: selected ? scheme.secondaryContainer : scheme.surface,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      side: BorderSide(
+                          color:
+                              selected ? scheme.primary : scheme.outlineVariant,
+                          width: selected ? 1.6 : 1)),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                      onTap: onTap,
+                      child: Padding(
+                          padding: const EdgeInsets.all(10),
+                          child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(children: [
+                                  ClipRRect(
+                                      borderRadius: BorderRadius.circular(7),
+                                      child: Row(children: [
+                                        ColoredBox(
+                                            color: base,
+                                            child: const SizedBox(
+                                                width: 26, height: 20)),
+                                        ColoredBox(
+                                            color: trim,
+                                            child: const SizedBox(
+                                                width: 16, height: 20)),
+                                      ])),
+                                  const Spacer(),
+                                  if (selected)
+                                    Icon(Icons.check_circle_rounded,
+                                        size: 17, color: scheme.primary),
+                                ]),
+                                const SizedBox(height: 6),
+                                FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(name,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .labelMedium
+                                            ?.copyWith(
+                                                fontWeight: FontWeight.w600))),
+                              ]))),
+                ))));
   }
 }

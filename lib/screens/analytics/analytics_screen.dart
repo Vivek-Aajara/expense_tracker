@@ -8,7 +8,7 @@ import '../../models/category.dart';
 import '../../models/summary_model.dart';
 import '../../providers/expense_provider.dart';
 import '../../utils/currency_formatter.dart';
-import '../../widgets/paisio_card.dart';
+import '../../widgets/paiso_card.dart';
 
 /// Helper class for exact pie chart analytics mathematics.
 class AnalyticsMath {
@@ -135,11 +135,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     final hue = HSLColor.fromColor(colors.primary);
     Color slice(int i) => i == 0
         ? colors.primary
-        : hue
-            .withHue((hue.hue + 137.5 * i) % 360)
-            .withSaturation(.52)
-            .withLightness(theme.brightness == Brightness.dark ? .68 : .41)
-            .toColor();
+        : i == 1
+            ? Color.lerp(colors.tertiaryContainer, colors.primaryContainer,
+                theme.brightness == Brightness.dark ? .46 : .28)!
+            : hue
+                .withHue((hue.hue + 137.5 * i) % 360)
+                .withSaturation(.52)
+                .withLightness(theme.brightness == Brightness.dark ? .68 : .41)
+                .toColor();
     Widget metric(String label, String amount) => Expanded(
             child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -169,7 +172,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     style: theme.textTheme.bodyMedium
                         ?.copyWith(color: colors.onSurfaceVariant)),
                 const SizedBox(height: 14),
-                PaisioCard(
+                PaisoCard(
                     child: Column(children: [
                   Row(children: [
                     metric('Income', formatINR(totalIncome)),
@@ -224,7 +227,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   }),
                 ),
                 const SizedBox(height: 14),
-                PaisioCard(
+                PaisoCard(
                   child: activeTotalSum <= 0
                       ? Text(income
                           ? 'No income this month.'

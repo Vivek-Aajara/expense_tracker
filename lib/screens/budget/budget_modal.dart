@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/expense_provider.dart';
 import '../../utils/currency_formatter.dart';
-import '../../widgets/paisio_card.dart';
+import '../../widgets/paiso_card.dart';
 
 class BudgetModal extends StatefulWidget {
   const BudgetModal({super.key});
@@ -65,7 +65,7 @@ class _BudgetModalState extends State<BudgetModal> {
         child: SafeArea(
           top: false,
           child: SingleChildScrollView(
-            child: PaisioCard(
+            child: PaisoCard(
               borderRadius: 28,
               padding: const EdgeInsets.all(22),
               margin: const EdgeInsets.fromLTRB(12, 0, 12, 10),

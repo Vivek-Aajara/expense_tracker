@@ -37,10 +37,12 @@ void main() {
           ChangeNotifierProvider(create: (_) => CategoryProvider()),
           ChangeNotifierProvider(create: (_) => ExpenseProvider()),
         ],
-        child: const PaisioApp(),
+        child: const PaisoApp(),
       ),
     );
     await tester.pumpAndSettle();
+    expect(find.text('Paiso'), findsOneWidget);
+    expect(tester.widget<MaterialApp>(find.byType(MaterialApp)).title, 'Paiso');
     expect(find.text('Welcome back'), findsOneWidget);
     await tester.enterText(find.byType(TextFormField).first, 'sample');
     await tester.enterText(find.byType(TextFormField).last, 'demo-password');

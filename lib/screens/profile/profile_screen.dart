@@ -6,7 +6,7 @@ import '../../core/theme/app_theme.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/expense_provider.dart';
 import '../../utils/currency_formatter.dart';
-import '../../widgets/paisio_card.dart';
+import '../../widgets/paiso_card.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -85,7 +85,7 @@ class ProfileScreen extends StatelessWidget {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Sign out of Paisio?'),
+        title: const Text('Sign out of Paiso?'),
         content:
             const Text('Are you sure you want to end your current session?'),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -159,7 +159,7 @@ class ProfileScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Avatar & User Details Hero Card
-              PaisioCard(
+              PaisoCard(
                 borderRadius: 26,
                 padding: const EdgeInsets.all(24),
                 child: Column(
@@ -194,7 +194,7 @@ class ProfileScreen extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: PaisioCard(
+                    child: PaisoCard(
                       borderRadius: 20,
                       padding: const EdgeInsets.all(16),
                       child: Column(
@@ -222,7 +222,7 @@ class ProfileScreen extends StatelessWidget {
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: PaisioCard(
+                    child: PaisoCard(
                       borderRadius: 20,
                       padding: const EdgeInsets.all(16),
                       child: Column(
@@ -254,7 +254,7 @@ class ProfileScreen extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: PaisioCard(
+                    child: PaisoCard(
                       borderRadius: 20,
                       padding: const EdgeInsets.all(16),
                       child: Column(
@@ -288,7 +288,7 @@ class ProfileScreen extends StatelessWidget {
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: PaisioCard(
+                    child: PaisoCard(
                       borderRadius: 20,
                       padding: const EdgeInsets.all(16),
                       child: Column(
@@ -326,7 +326,7 @@ class ProfileScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 10),
-              PaisioCard(
+              PaisoCard(
                 borderRadius: 24,
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 child: Column(
